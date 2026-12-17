@@ -48,7 +48,11 @@ const meals = [
 ];
 
 const $ = (id) => document.getElementById(id);
-const today = () => new Date().toISOString().slice(0,10);
+const today = () => {
+  const d = new Date();
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0,10);
+};
 const dateLabel = (value) => new Date(value).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
 const safeText = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -152,7 +156,11 @@ function isThisWeek(dateString) {
 }
 async function renderTraining() {
   const host=$("trainingContent");
-  host.innerHTML=plans.map((plan,index)=>`
+  const savedToday = await getRecords("workouts");
+  const completedPlans = new Set(savedToday.filter(x=>x.date===today() && x.completed).map(x=>x.plan));
+  host.innerHTML=plans.map((plan,index)=>{ 
+    const alreadyDone = completedPlans.has(plan.name);
+    return `
     <article class="panel exercise-day">
       <h3>${plan.day} · ${plan.name} <span class="tag">${plan.type}</span></h3>
       <p class="session-summary">${plan.subtitle}</p>
@@ -167,9 +175,10 @@ async function renderTraining() {
           </div>
         </div>`).join("")}
       <label>Session notes<input id="notes-${index}" type="text" placeholder="How did the session feel?"></label>
-      <button class="primary complete-workout" data-plan="${index}">Save ${plan.name}${plan.groups.length?" · +50 XP":""}</button>
-    </article>`).join("");
-  host.querySelectorAll(".complete-workout").forEach(button=>button.addEventListener("click",()=>completeWorkout(Number(button.dataset.plan),button)));
+      <button class="primary complete-workout" data-plan="${index}" ${alreadyDone?"disabled":""}>${alreadyDone?"Completed today ✓":`Save ${plan.name}${plan.groups.length?" · +50 XP":""}`}</button>
+    </article>`;
+  }).join("");
+  host.querySelectorAll(".complete-workout:not(:disabled)").forEach(button=>button.addEventListener("click",()=>completeWorkout(Number(button.dataset.plan),button)));
   await renderMuscleTracker();
 }
 async function renderTrainingHistory() {
@@ -249,14 +258,22 @@ async function renderTrainingHistory() {
 async function completeWorkout(index,button) {
   button.disabled=true;
   try {
+    // Re-check the database at click time as well, so a second tap or reload
+    // cannot create another record for the same scheduled plan on the same day.
+    const existing = await getRecords("workouts");
+    if(existing.some(x=>x.date===today() && x.plan===plans[index].name && x.completed)) {
+      button.textContent="Completed today ✓";
+      await renderTraining();
+      return;
+    }
     const exercises=plans[index].items.map((item,i)=>{
       const get=(field)=>document.querySelector(`[data-ex="${index}-${i}"][data-field="${field}"]`)?.value ?? "";
       return {name:item[0],prescription:item[1],sets:get("sets"),reps:get("reps"),weight:get("weight")};
     });
     await saveRecord("workouts",{date:today(),plan:plans[index].name,type:plans[index].type,muscleGroups:plans[index].groups,exercises,notes:$(`notes-${index}`).value,completed:true});
     if(plans[index].type==="Strength") await awardXP(50,`workout-${index}`);
-    button.textContent="Session saved ✓";
-    await refreshHome(); await renderMuscleTracker(); await renderTrainingHistory();
+    button.textContent="Completed today ✓";
+    await refreshHome(); await renderTraining(); await renderMuscleTracker(); await renderTrainingHistory();
   } catch(error) { alert(`Couldn't save workout: ${error.message}`); button.disabled=false; }
 }
 async function addWater(ml) {
@@ -308,6 +325,26 @@ async function importBackup(file) {
   await refreshAll();
   $("backupFeedback").textContent="Backup imported successfully.";
 }
+async function clearAllAppData() {
+  const approved = confirm("This will permanently delete ALL PROJECT SAIYAN data on this device: workouts, measurements, nutrition, hydration, recovery and XP/settings. Export a backup first if you may want it later. Continue?");
+  if(!approved) return;
+  const confirmation = prompt('To confirm the complete reset, type DELETE');
+  if(confirmation !== "DELETE") {
+    $("backupFeedback").textContent = "Reset cancelled. No data was deleted.";
+    return;
+  }
+  for(const name of STORES) {
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(name,"readwrite");
+      tx.objectStore(name).clear();
+      tx.oncomplete=resolve;
+      tx.onerror=()=>reject(tx.error);
+    });
+  }
+  await refreshAll();
+  await renderTraining();
+  $("backupFeedback").textContent = "All PROJECT SAIYAN data on this device has been cleared.";
+}
 async function refreshAll() {
   await refreshHome(); await renderProgress(); await renderRecoveryHistory(); await renderMuscleTracker(); await renderTrainingHistory();
 }
@@ -356,6 +393,7 @@ function bindEvents() {
     await awardXP(10,"measurement-log"); await renderProgress(); await refreshHome();
   });
   $("exportData").addEventListener("click",()=>exportBackup().catch(e=>alert(e.message)));
+  $("resetData").addEventListener("click",()=>clearAllAppData().catch(e=>alert(`Couldn't reset data: ${e.message}`)));
   $("importData").addEventListener("change",async(event)=>{
     const file=event.target.files[0]; if(!file)return;
     try{await importBackup(file);}catch(error){$("backupFeedback").textContent=error.message;}
