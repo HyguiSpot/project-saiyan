@@ -1,0 +1,312 @@
+// PROJECT SAIYAN — offline-first local database and app logic
+"use strict";
+
+const DB_NAME = "ProjectSaiyanDB";
+const DB_VERSION = 1;
+const STORES = ["workouts", "measurements", "nutrition", "hydration", "recovery", "settings"];
+let db;
+
+const muscleGroups = [
+  ["chest","Chest"],["back","Back"],["shoulders","Shoulders"],["biceps","Biceps"],
+  ["triceps","Triceps"],["forearms","Forearms"],["core","Core / Abs"],["glutes","Glutes"],
+  ["quadriceps","Quadriceps"],["hamstrings","Hamstrings"],["calves","Calves"]
+];
+
+const plans = [
+  {day:"Monday",name:"Push Day",subtitle:"Chest + Shoulders + Triceps",type:"Strength",groups:["chest","shoulders","triceps"],items:[["Machine chest press","2 × 8–12"],["Incline dumbbell press","2 × 8–12"],["Machine shoulder press","2 × 8–12"],["Lateral raise","2 × 12–15"],["Cable triceps pressdown","2 × 10–15"]]},
+  {day:"Tuesday",name:"Zone 2 Conditioning",subtitle:"Easy cardio + mobility",type:"Cardio",groups:[],items:[["Swim, cycle or brisk walk","25–35 min easy pace"],["Gentle mobility","5–10 min optional"]]},
+  {day:"Wednesday",name:"Lower Body + Core",subtitle:"Glutes + Quads + Hamstrings + Calves + Abs",type:"Strength",groups:["glutes","quadriceps","hamstrings","calves","core"],items:[["Leg press","2 × 8–12"],["Light Romanian deadlift","2 × 8–10"],["Hip thrust or glute bridge","2 × 10–12"],["Seated leg curl","2 × 10–15"],["Calf raise","2 × 10–15"],["Dead bug","2 × 8 each side"],["Plank","2 × 20–40 sec"]]},
+  {day:"Thursday",name:"Active Recovery",subtitle:"Easy movement + mobility",type:"Recovery",groups:[],items:[["Easy swim or walk","20–30 min"],["Gentle mobility","5–10 min"]]},
+  {day:"Friday",name:"Pull Day",subtitle:"Back + Biceps + Forearms",type:"Strength",groups:["back","biceps","forearms"],items:[["Lat pulldown","2 × 8–12"],["Seated cable row","2 × 8–12"],["Chest-supported row","2 × 8–12"],["Dumbbell or cable curl","2 × 10–12"],["Hammer curl","2 × 10–12"]]}
+];
+
+const meals = [
+  [
+    ["Breakfast","Oats, plain yogurt, banana and eggs","Oats 60 g, yogurt 200 g, 1 banana, 2 eggs"],
+    ["Lunch","Chicken, rice and mixed vegetables","Chicken 180 g cooked, rice 150 g cooked, vegetables 200 g"],
+    ["Snack","Tuna and wholegrain toast","1 tin tuna, 2 slices toast, fruit"],
+    ["Dinner","Bean and lean beef chilli with potatoes","Lean beef 150 g, beans 150 g, potatoes 250 g"]
+  ],
+  [
+    ["Breakfast","Greek-style yogurt, oats and apple","Yogurt 250 g, oats 60 g, 1 apple"],
+    ["Lunch","Chicken and lentil bowl","Chicken 150 g, lentils 150 g cooked, vegetables"],
+    ["Snack","Boiled eggs and fruit","2 eggs, 1 piece seasonal fruit"],
+    ["Dinner","Sardines, potatoes and salad","1 tin sardines, potatoes 300 g, salad"]
+  ],
+  [
+    ["Breakfast","Egg and cheese omelette with toast","3 eggs, modest cheese portion, 2 slices toast"],
+    ["Lunch","Turkey or chicken pasta","Chicken 170 g, pasta 160 g cooked, tomato sauce"],
+    ["Snack","Plain yogurt and banana","Yogurt 200 g, 1 banana"],
+    ["Dinner","Beef, beans and sweet potato","Lean beef 150 g, beans 120 g, sweet potato 250 g"]
+  ],
+  [
+    ["Breakfast","Overnight oats with yogurt","Oats 70 g, yogurt 200 g, seasonal fruit"],
+    ["Lunch","Tuna and chickpea rice bowl","Tuna 1 tin, chickpeas 120 g, rice 130 g cooked"],
+    ["Snack","Cottage cheese or yogurt and fruit","200 g dairy option, 1 fruit"],
+    ["Dinner","Chicken, lentils and pasta","Chicken 150 g, lentils 120 g cooked, pasta 120 g cooked"]
+  ]
+];
+
+const $ = (id) => document.getElementById(id);
+const today = () => new Date().toISOString().slice(0,10);
+const dateLabel = (value) => new Date(value).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+const safeText = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function openDatabase() {
+  return new Promise((resolve,reject) => {
+    if (!("indexedDB" in window)) return reject(new Error("This browser does not support IndexedDB."));
+    const request = indexedDB.open(DB_NAME,DB_VERSION);
+    request.onupgradeneeded = (event) => {
+      const database = event.target.result;
+      STORES.forEach(name => {
+        if (!database.objectStoreNames.contains(name)) {
+          const store = database.createObjectStore(name,{keyPath:"id",autoIncrement:true});
+          store.createIndex("date","date",{unique:false});
+        }
+      });
+    };
+    request.onsuccess = () => { db=request.result; db.onversionchange=()=>db.close(); resolve(db); };
+    request.onerror = () => reject(request.error);
+  });
+}
+function saveRecord(storeName,data) {
+  return new Promise((resolve,reject) => {
+    if (!db || !STORES.includes(storeName)) return reject(new Error("Database is not ready."));
+    const tx=db.transaction(storeName,"readwrite");
+    const req=tx.objectStore(storeName).add(data);
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+function getRecords(storeName) {
+  return new Promise((resolve,reject) => {
+    if (!db || !STORES.includes(storeName)) return reject(new Error("Database is not ready."));
+    const req=db.transaction(storeName,"readonly").objectStore(storeName).getAll();
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+function deleteRecord(storeName,id) {
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(storeName,"readwrite"); tx.objectStore(storeName).delete(id);
+    tx.oncomplete=()=>resolve(); tx.onerror=()=>reject(tx.error);
+  });
+}
+async function setSetting(key,value) {
+  const all=await getRecords("settings");
+  const existing=all.find(x=>x.key===key);
+  if(existing) {
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction("settings","readwrite");
+      tx.objectStore("settings").put({...existing,value});
+      tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
+    });
+  } else await saveRecord("settings",{key,value});
+}
+async function getSetting(key,fallback=null) {
+  return (await getRecords("settings")).find(x=>x.key===key)?.value ?? fallback;
+}
+async function awardXP(amount,reason) {
+  const key=`xp-${today()}`;
+  const awarded=await getSetting(key,[]);
+  if(awarded.includes(reason)) return;
+  awarded.push(reason);
+  await setSetting(key,awarded);
+  const total=Number(await getSetting("totalXP",0))+amount;
+  await setSetting("totalXP",total);
+  updateXP(total);
+}
+function updateXP(total) {
+  const level=Math.floor(total/100)+1;
+  $("levelLabel").textContent=`LEVEL ${level}`;
+  $("xpLabel").textContent=`${total} XP`;
+}
+async function refreshHome() {
+  const [water,workouts,measurements,xp]=await Promise.all([getRecords("hydration"),getRecords("workouts"),getRecords("measurements"),getSetting("totalXP",0)]);
+  const todayWater=water.filter(x=>x.date===today()).reduce((sum,x)=>sum+x.ml,0);
+  $("waterStat").textContent=`${todayWater.toLocaleString()} ml`;
+  $("waterBar").style.width=`${Math.min(100,todayWater/2500*100)}%`;
+  $("workoutStat").textContent=workouts.length;
+  const latest=measurements.sort((a,b)=>b.date.localeCompare(a.date))[0];
+  $("weightStat").textContent=latest?`${latest.weight} kg`:"—";
+  $("todayText").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+  updateXP(xp);
+  const day=new Date().getDay();
+  const planIndex=day===0?0:Math.min(day-1,4);
+  $("nextWorkoutTitle").textContent=plans[planIndex].name;
+  $("nextWorkoutText").textContent=plans[planIndex].type==="Strength"?"Focus on smooth reps and leave 2–3 reps in reserve.":"Keep the pace comfortable; you should be able to talk.";
+}
+async function renderMuscleTracker() {
+  const workouts=(await getRecords("workouts")).filter(x=>x.date && isThisWeek(x.date));
+  const trained=new Set(workouts.flatMap(x=>x.muscleGroups||[]));
+  $("muscleCoverage").textContent=`${trained.size} / 11 trained`;
+  document.querySelectorAll(".body-zone").forEach(zone=>zone.classList.toggle("trained",trained.has(zone.dataset.muscle)));
+  $("muscleLegend").innerHTML=muscleGroups.map(([key,label])=>`<div class="muscle-chip ${trained.has(key)?"trained":""}"><span class="muscle-dot"></span>${label}</div>`).join("");
+}
+function isThisWeek(dateString) {
+  const d=new Date(`${dateString}T12:00:00`);
+  const start=new Date(); start.setHours(0,0,0,0);
+  start.setDate(start.getDate()-((start.getDay()+6)%7));
+  const end=new Date(start); end.setDate(start.getDate()+7);
+  return d>=start && d<end;
+}
+async function renderTraining() {
+  const host=$("trainingContent");
+  host.innerHTML=plans.map((plan,index)=>`
+    <article class="panel exercise-day">
+      <h3>${plan.day} · ${plan.name} <span class="tag">${plan.type}</span></h3>
+      <p class="session-summary">${plan.subtitle}</p>
+      ${plan.groups.length?`<div class="session-groups">${plan.groups.map(group=>`<span>${muscleGroups.find(x=>x[0]===group)[1]}</span>`).join("")}</div>`:""}
+      ${plan.items.map((item,i)=>`
+        <div class="exercise">
+          <div class="exercise-top"><span class="exercise-name">${item[0]}</span><span class="exercise-prescription">${item[1]}</span></div>
+          <div class="exercise-inputs">
+            <label>Sets<input type="number" min="1" max="10" value="2" data-ex="${index}-${i}" data-field="sets"></label>
+            <label>Reps<input type="text" value="${item[1].split("×")[1]?.trim() || "—"}" data-ex="${index}-${i}" data-field="reps"></label>
+            <label>Weight kg<input type="number" min="0" step="0.5" placeholder="0" data-ex="${index}-${i}" data-field="weight"></label>
+          </div>
+        </div>`).join("")}
+      <label>Session notes<input id="notes-${index}" type="text" placeholder="How did the session feel?"></label>
+      <button class="primary complete-workout" data-plan="${index}">Save ${plan.name}${plan.groups.length?" · +50 XP":""}</button>
+    </article>`).join("");
+  host.querySelectorAll(".complete-workout").forEach(button=>button.addEventListener("click",()=>completeWorkout(Number(button.dataset.plan),button)));
+  await renderMuscleTracker();
+}
+async function completeWorkout(index,button) {
+  button.disabled=true;
+  try {
+    const exercises=plans[index].items.map((item,i)=>{
+      const get=(field)=>document.querySelector(`[data-ex="${index}-${i}"][data-field="${field}"]`)?.value ?? "";
+      return {name:item[0],prescription:item[1],sets:get("sets"),reps:get("reps"),weight:get("weight")};
+    });
+    await saveRecord("workouts",{date:today(),plan:plans[index].name,type:plans[index].type,muscleGroups:plans[index].groups,exercises,notes:$(`notes-${index}`).value,completed:true});
+    if(plans[index].type==="Strength") await awardXP(50,`workout-${index}`);
+    button.textContent="Session saved ✓";
+    await refreshHome(); await renderMuscleTracker();
+  } catch(error) { alert(`Couldn't save workout: ${error.message}`); button.disabled=false; }
+}
+async function addWater(ml) {
+  const total=(await getRecords("hydration")).filter(x=>x.date===today()).reduce((s,x)=>s+x.ml,0);
+  if(total>=2500) return;
+  await saveRecord("hydration",{date:today(),ml:Math.min(ml,2500-total)});
+  const newTotal=total+Math.min(ml,2500-total);
+  if(newTotal>=2500) await awardXP(10,"hydration-goal");
+  await refreshHome();
+}
+function renderMeals() {
+  const week=Number($("mealWeek").value);
+  $("mealContent").innerHTML=meals[week].map((meal,i)=>`
+    <article class="panel meal-card"><p class="eyebrow">MEAL ${i+1}</p><h4>${meal[0]}</h4><strong>${meal[1]}</strong><p class="meal-meta">${meal[2]}</p></article>`).join("");
+}
+async function renderRecoveryHistory() {
+  const items=(await getRecords("recovery")).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,8);
+  $("recoveryHistory").innerHTML=items.length?items.map(x=>`<div class="history-row"><div><strong>${safeText(x.activity)}</strong><small>${dateLabel(x.date)} · ${safeText(x.notes||"")}</small></div><strong>${x.minutes?`${x.minutes} min`:"—"}</strong></div>`).join(""):"<p class='muted'>No recovery sessions logged yet.</p>";
+}
+async function renderProgress() {
+  const items=(await getRecords("measurements")).sort((a,b)=>b.date.localeCompare(a.date));
+  const latest=items[0];
+  $("latestWeight").textContent=latest?`${latest.weight} kg`:"—";
+  $("latestWaist").textContent=latest?.waist?`Waist: ${latest.waist} cm`:"No waist measurement yet";
+  $("weightHistory").innerHTML=items.length?items.slice(0,12).map(x=>`<div class="history-row"><div><strong>${x.weight} kg ${x.waist?`· ${x.waist} cm waist`:""}</strong><small>${dateLabel(x.date)} ${safeText(x.note||"")}</small></div></div>`).join(""):"<p class='muted'>No check-ins yet. Add your first measurement above.</p>";
+}
+async function exportBackup() {
+  const backup={app:"PROJECT SAIYAN",version:1,exportedAt:new Date().toISOString(),data:{}};
+  for(const name of STORES) backup.data[name]=await getRecords(name);
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob); const a=document.createElement("a");
+  a.href=url; a.download=`project-saiyan-backup-${today()}.json`; a.click(); URL.revokeObjectURL(url);
+}
+async function importBackup(file) {
+  const parsed=JSON.parse(await file.text());
+  if(parsed.app!=="PROJECT SAIYAN" || !parsed.data) throw new Error("This doesn't look like a PROJECT SAIYAN backup.");
+  for(const name of STORES) if(!Array.isArray(parsed.data[name])) throw new Error(`Backup is missing ${name}.`);
+  if(!confirm("Import this backup? Existing records in this app will be replaced.")) return;
+  for(const name of STORES) {
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(name,"readwrite"); tx.objectStore(name).clear();
+      tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);
+    });
+    for(const record of parsed.data[name]) {
+      const copy={...record}; delete copy.id;
+      await saveRecord(name,copy);
+    }
+  }
+  await refreshAll();
+  $("backupFeedback").textContent="Backup imported successfully.";
+}
+async function refreshAll() {
+  await refreshHome(); await renderProgress(); await renderRecoveryHistory(); await renderMuscleTracker();
+}
+function showTab(name) {
+  document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id===name));
+  document.querySelectorAll(".tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.tab===name));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function bindEvents() {
+  document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>showTab(tab.dataset.tab)));
+  document.querySelectorAll("[data-goto]").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.goto)));
+  $("addWater").addEventListener("click",()=>addWater(250));
+  $("undoWater").addEventListener("click",async()=>{
+    const entries=(await getRecords("hydration")).filter(x=>x.date===today()).sort((a,b)=>b.id-a.id);
+    if(entries[0]) await deleteRecord("hydration",entries[0].id);
+    await refreshHome();
+  });
+  $("mealWeek").addEventListener("change",renderMeals);
+  $("saveNutrition").addEventListener("click",async()=>{
+    const calories=Number($("caloriesInput").value),protein=Number($("proteinInput").value);
+    if(!calories&&!protein){$("nutritionFeedback").textContent="Enter calories or protein first.";return;}
+    await saveRecord("nutrition",{date:today(),calories:calories||0,protein:protein||0});
+    $("nutritionFeedback").textContent="Today's nutrition totals saved.";
+    await awardXP(5,"nutrition-log"); 
+  });
+  $("saveRecovery").addEventListener("click",async()=>{
+    const minutes=Number($("recoveryMinutes").value)||0;
+    await saveRecord("recovery",{date:today(),createdAt:new Date().toISOString(),activity:$("recoveryType").value,minutes,notes:$("recoveryNotes").value});
+    $("recoveryFeedback").textContent="Recovery session saved.";
+    $("recoveryMinutes").value=""; $("recoveryNotes").value="";
+    await renderRecoveryHistory();
+  });
+  $("saveSleep").addEventListener("click",async()=>{
+    const hours=Number($("sleepHours").value);
+    if(!hours||hours>24){$("sleepFeedback").textContent="Enter a valid sleep duration.";return;}
+    await saveRecord("recovery",{date:today(),createdAt:new Date().toISOString(),activity:"Sleep",minutes:Math.round(hours*60),notes:`${hours} hours`});
+    $("sleepFeedback").textContent="Sleep logged.";
+    await renderRecoveryHistory();
+  });
+  $("saveMeasurement").addEventListener("click",async()=>{
+    const weight=Number($("weightInput").value),waist=Number($("waistInput").value)||null;
+    if(!weight||weight<1){$("measurementFeedback").textContent="Enter a valid body weight.";return;}
+    await saveRecord("measurements",{date:today(),weight,waist,note:$("measurementNote").value});
+    $("measurementFeedback").textContent="Check-in saved.";
+    $("weightInput").value="";$("waistInput").value="";$("measurementNote").value="";
+    await awardXP(10,"measurement-log"); await renderProgress(); await refreshHome();
+  });
+  $("exportData").addEventListener("click",()=>exportBackup().catch(e=>alert(e.message)));
+  $("importData").addEventListener("change",async(event)=>{
+    const file=event.target.files[0]; if(!file)return;
+    try{await importBackup(file);}catch(error){$("backupFeedback").textContent=error.message;}
+    event.target.value="";
+  });
+}
+async function init() {
+  try {
+    await openDatabase();
+  } catch(error) {
+    document.body.insertAdjacentHTML("afterbegin",`<div style="padding:12px;background:#552b25;color:white">Database couldn't start: ${safeText(error.message)}. Open the app through VS Code Live Server (localhost) or an HTTPS address, not by opening the file directly.</div>`);
+    console.error("IndexedDB startup failed:",error);
+    return;
+  }
+  try {
+    bindEvents();
+    await renderTraining();
+    renderMeals();
+    await refreshAll();
+    if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) {
+      navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Offline setup unavailable:",error));
+    }
+  } catch(error) {
+    document.body.insertAdjacentHTML("afterbegin",`<div style="padding:12px;background:#552b25;color:white">App setup error: ${safeText(error.message)}. The database opened, but part of the interface failed to load. Check the browser console for details.</div>`);
+    console.error("App interface startup failed:",error);
+  }
+}
+document.addEventListener("DOMContentLoaded",init);

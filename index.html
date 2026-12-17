@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e16">
+  <meta name="description" content="PROJECT SAIYAN — train, eat, recover, repeat.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./app.css">
+  <title>PROJECT SAIYAN</title>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">YOUR RECOMPOSITION COMPANION</p>
+      <h1>PROJECT <span>SAIYAN</span></h1>
+      <p class="tagline">Train. Eat. Recover. Repeat.</p>
+    </div>
+    <div class="level-pill"><span id="levelLabel">LEVEL 1</span><strong id="xpLabel">0 XP</strong></div>
+  </header>
+
+  <nav class="tabs" aria-label="Main navigation">
+    <button class="tab active" data-tab="home">Home</button>
+    <button class="tab" data-tab="training">Training</button>
+    <button class="tab" data-tab="nutrition">Nutrition</button>
+    <button class="tab" data-tab="recovery">Recovery</button>
+    <button class="tab" data-tab="progress">Progress</button>
+  </nav>
+
+  <main>
+    <section id="home" class="page active">
+      <div class="hero panel">
+        <div><p class="eyebrow">MISSION CONTROL</p><h2 id="greeting">Your mission starts here.</h2><p class="muted" id="todayText"></p></div>
+        <div class="hero-mark">超</div>
+      </div>
+      <div class="grid three">
+        <article class="stat panel"><span>Today's water</span><strong id="waterStat">0 ml</strong><small>Target: 2,500 ml</small></article>
+        <article class="stat panel"><span>Workouts logged</span><strong id="workoutStat">0</strong><small>Keep showing up</small></article>
+        <article class="stat panel"><span>Current weight</span><strong id="weightStat">—</strong><small>Latest entry</small></article>
+      </div>
+      <div class="grid two">
+        <article class="panel">
+          <div class="section-head"><div><p class="eyebrow">DAILY QUEST</p><h3>Hydration protocol</h3></div><span class="tag">+10 XP</span></div>
+          <p class="muted">Work towards 2.5 litres of water today.</p>
+          <div class="progress-track"><div id="waterBar" class="progress-fill"></div></div>
+          <div class="button-row"><button id="addWater" class="primary">+ 250 ml</button><button id="undoWater" class="secondary">Undo</button></div>
+        </article>
+        <article class="panel">
+          <p class="eyebrow">YOUR NEXT STEP</p><h3 id="nextWorkoutTitle">Full Body A</h3>
+          <p class="muted" id="nextWorkoutText">Start with controlled movement and good technique.</p>
+          <button class="primary" data-goto="training">Open training</button>
+        </article>
+      </div>
+      <article class="panel">
+        <div class="section-head"><div><p class="eyebrow">FIELD NOTES</p><h3>Starting targets</h3></div><span class="tag">Adjust with results</span></div>
+        <div class="grid three targets">
+          <div><small>Calories</small><strong>~2,600 kcal</strong></div>
+          <div><small>Protein</small><strong>~190 g</strong></div>
+          <div><small>Sleep</small><strong>7–9 hours</strong></div>
+        </div>
+        <p class="muted tiny">Starting estimates, not fixed prescriptions. Review your 2–3 week weight trend, waist and gym performance before adjusting.</p>
+      </article>
+    </section>
+
+    <section id="training" class="page">
+      <div class="page-title"><p class="eyebrow">BUILD YOUR BASE</p><h2>Training</h2><p class="muted">Push / Pull / Lower Body + Core, with all 11 muscle groups tracked across the week.</p></div>
+      <article class="panel body-tracker">
+        <div class="section-head"><div><p class="eyebrow">MUSCLE GROUP TRACKER</p><h3>Your weekly coverage</h3></div><span class="tag" id="muscleCoverage">0 / 11 trained</span></div>
+        <p class="muted tiny">Muscle groups light up when you save a strength session that targets them. Weekly coverage runs Monday to Sunday.</p>
+        <div class="body-map-layout">
+          <div class="body-figure-wrap"><h4>FRONT</h4>
+            <svg class="body-figure" viewBox="0 0 180 310" role="img" aria-label="Front body muscle map">
+              <circle cx="90" cy="25" r="17" class="body-base"/>
+              <path class="body-base" d="M70 46 Q55 48 49 67 L35 112 Q32 123 41 127 Q49 130 53 120 L67 85 L66 139 L57 200 Q55 211 65 213 Q74 214 77 203 L89 148 L91 148 L103 203 Q106 214 115 213 Q125 211 123 200 L114 139 L113 85 L127 120 Q131 130 139 127 Q148 123 145 112 L131 67 Q125 48 110 46 Z"/>
+              <path class="body-base" d="M66 140 L114 140 L119 207 L110 279 Q108 290 99 289 Q91 288 92 277 L89 214 L86 277 Q87 288 78 289 Q69 290 67 279 L61 207 Z"/>
+              <path class="body-zone" data-muscle="chest" d="M58 65 Q74 54 88 67 L87 95 Q70 102 55 87 Z M92 67 Q106 54 122 65 L125 87 Q110 102 93 95 Z"/>
+              <path class="body-zone" data-muscle="shoulders" d="M51 62 Q60 49 73 54 L62 79 Q52 86 47 77 Z M107 54 Q120 49 129 62 L133 77 Q128 86 118 79 Z"/>
+              <path class="body-zone" data-muscle="biceps" d="M44 81 L57 86 L49 115 Q43 122 39 115 Z M123 86 L136 81 L141 115 Q137 122 131 115 Z"/>
+              <path class="body-zone" data-muscle="forearms" d="M39 120 L49 123 L42 155 Q37 161 34 154 Z M131 123 L141 120 L146 154 Q143 161 138 155 Z"/>
+              <path class="body-zone" data-muscle="core" d="M75 98 L105 98 L110 138 L70 138 Z"/>
+              <path class="body-zone" data-muscle="quadriceps" d="M66 147 L87 147 L84 205 L65 205 Z M93 147 L114 147 L115 205 L96 205 Z"/>
+              <path class="body-zone" data-muscle="calves" d="M66 215 L84 215 L82 272 L68 272 Z M96 215 L114 215 L112 272 L98 272 Z"/>
+            </svg>
+          </div>
+          <div class="body-figure-wrap"><h4>BACK</h4>
+            <svg class="body-figure" viewBox="0 0 180 310" role="img" aria-label="Back body muscle map">
+              <circle cx="90" cy="25" r="17" class="body-base"/>
+              <path class="body-base" d="M70 46 Q55 48 49 67 L35 112 Q32 123 41 127 Q49 130 53 120 L67 85 L66 139 L57 200 Q55 211 65 213 Q74 214 77 203 L89 148 L91 148 L103 203 Q106 214 115 213 Q125 211 123 200 L114 139 L113 85 L127 120 Q131 130 139 127 Q148 123 145 112 L131 67 Q125 48 110 46 Z"/>
+              <path class="body-base" d="M66 140 L114 140 L119 207 L110 279 Q108 290 99 289 Q91 288 92 277 L89 214 L86 277 Q87 288 78 289 Q69 290 67 279 L61 207 Z"/>
+              <path class="body-zone" data-muscle="shoulders" d="M51 62 Q60 49 73 54 L62 79 Q52 86 47 77 Z M107 54 Q120 49 129 62 L133 77 Q128 86 118 79 Z"/>
+              <path class="body-zone" data-muscle="back" d="M72 64 L88 72 L88 133 L68 133 L62 89 Z M92 72 L108 64 L118 89 L112 133 L92 133 Z"/>
+              <path class="body-zone" data-muscle="triceps" d="M44 81 L57 86 L49 115 Q43 122 39 115 Z M123 86 L136 81 L141 115 Q137 122 131 115 Z"/>
+              <path class="body-zone" data-muscle="forearms" d="M39 120 L49 123 L42 155 Q37 161 34 154 Z M131 123 L141 120 L146 154 Q143 161 138 155 Z"/>
+              <path class="body-zone" data-muscle="glutes" d="M66 139 L89 139 L88 170 Q76 179 64 165 Z M91 139 L114 139 L116 165 Q104 179 92 170 Z"/>
+              <path class="body-zone" data-muscle="hamstrings" d="M64 173 L87 175 L84 212 L65 212 Z M93 175 L116 173 L115 212 L96 212 Z"/>
+              <path class="body-zone" data-muscle="calves" d="M66 215 L84 215 L82 272 L68 272 Z M96 215 L114 215 L112 272 L98 272 Z"/>
+            </svg>
+          </div>
+        </div>
+        <div id="muscleLegend" class="muscle-legend"></div>
+        <p class="tiny muted">Illustrative training-coverage graphic, not an anatomical diagram. Core and chest are shown on the front; glutes and hamstrings on the back.</p>
+      </article>
+      <div id="trainingContent"></div>
+    </section>
+
+    <section id="nutrition" class="page">
+      <div class="page-title"><p class="eyebrow">FUEL THE MISSION</p><h2>Nutrition</h2><p class="muted">An economical four-week meal rotation. Portions and macros are estimates; adjust to your needs.</p></div>
+      <div class="grid two">
+        <article class="panel">
+          <h3>Daily food log</h3>
+          <label>Calories eaten<input id="caloriesInput" type="number" min="0" placeholder="e.g. 2500"></label>
+          <label>Protein (grams)<input id="proteinInput" type="number" min="0" placeholder="e.g. 180"></label>
+          <button id="saveNutrition" class="primary">Save today's totals</button>
+          <p id="nutritionFeedback" class="feedback" aria-live="polite"></p>
+        </article>
+        <article class="panel">
+          <h3>Starting targets</h3>
+          <div class="target-line"><span>Energy</span><strong>~2,600 kcal</strong></div>
+          <div class="target-line"><span>Protein</span><strong>~190 g</strong></div>
+          <p class="muted tiny">These are provisional starting points. Use trends over several weeks, not a single weigh-in.</p>
+        </article>
+      </div>
+      <div class="section-head meal-heading"><h3>Four-week meal rotation</h3><select id="mealWeek" aria-label="Choose meal plan week"><option value="0">Week 1</option><option value="1">Week 2</option><option value="2">Week 3</option><option value="3">Week 4</option></select></div>
+      <div id="mealContent" class="grid two"></div>
+      <article class="panel">
+        <h3>Economical shopping staples</h3>
+        <div class="chips"><span>Oats</span><span>Eggs</span><span>Chicken</span><span>Tuna / sardines</span><span>Beans & lentils</span><span>Rice & pasta</span><span>Potatoes</span><span>Frozen vegetables</span><span>Seasonal fruit</span><span>Plain yogurt</span></div>
+      </article>
+    </section>
+
+    <section id="recovery" class="page">
+      <div class="page-title"><p class="eyebrow">ADAPTATION HAPPENS HERE</p><h2>Recovery</h2><p class="muted">Log low-impact movement, recovery facilities and sleep. Heat is optional, not a muscle-building shortcut.</p></div>
+      <div class="grid two">
+        <article class="panel">
+          <h3>Log recovery</h3>
+          <label>Activity<select id="recoveryType"><option>Swimming</option><option>Walking</option><option>Cycling</option><option>Sauna</option><option>Turkish bath / steam</option><option>Jacuzzi</option><option>Mobility</option><option>Rest day</option></select></label>
+          <label>Duration (minutes)<input id="recoveryMinutes" type="number" min="0" placeholder="e.g. 30"></label>
+          <label>Notes<input id="recoveryNotes" type="text" placeholder="How did it feel?"></label>
+          <button id="saveRecovery" class="primary">Save recovery session</button>
+          <p id="recoveryFeedback" class="feedback" aria-live="polite"></p>
+        </article>
+        <article class="panel">
+          <h3>Sleep log</h3>
+          <label>Hours slept<input id="sleepHours" type="number" min="0" max="24" step="0.5" placeholder="e.g. 7.5"></label>
+          <button id="saveSleep" class="secondary">Save sleep</button>
+          <p class="muted tiny">Aim for 7–9 hours when possible. Hydrate and leave heat facilities if you feel dizzy or unwell.</p>
+          <p id="sleepFeedback" class="feedback" aria-live="polite"></p>
+        </article>
+      </div>
+      <article class="panel"><div class="section-head"><h3>Recent recovery</h3><span class="tag">History</span></div><div id="recoveryHistory" class="history"></div></article>
+    </section>
+
+    <section id="progress" class="page">
+      <div class="page-title"><p class="eyebrow">MEASURE WHAT MATTERS</p><h2>Progress</h2><p class="muted">Track trends over time. One weigh-in never tells the whole story.</p></div>
+      <div class="grid two">
+        <article class="panel">
+          <h3>New check-in</h3>
+          <label>Body weight (kg)<input id="weightInput" type="number" min="1" max="500" step="0.1" placeholder="105.0"></label>
+          <label>Waist (cm, optional)<input id="waistInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
+          <label>Note (optional)<input id="measurementNote" type="text" placeholder="Energy, sleep, strength..."></label>
+          <button id="saveMeasurement" class="primary">Save check-in</button>
+          <p id="measurementFeedback" class="feedback" aria-live="polite"></p>
+        </article>
+        <article class="panel">
+          <h3>Latest check-in</h3>
+          <strong id="latestWeight" class="big-number">—</strong>
+          <p id="latestWaist" class="muted">No waist measurement yet</p>
+          <p class="muted tiny">Try weighing under similar conditions and compare weekly averages.</p>
+        </article>
+      </div>
+      <article class="panel"><div class="section-head"><h3>Weight history</h3><span class="tag">Recent entries</span></div><div id="weightHistory" class="history"></div></article>
+    </section>
+
+    <section class="panel data-panel">
+      <div class="section-head"><div><p class="eyebrow">YOUR DATA</p><h3>Backup & restore</h3></div><span class="tag">On this device</span></div>
+      <p class="muted tiny">Export a backup regularly, especially before changing phones or clearing browser data.</p>
+      <div class="button-row"><button id="exportData" class="secondary">Export backup</button><label class="file-button secondary">Import backup<input id="importData" type="file" accept="application/json"></label></div>
+      <p id="backupFeedback" class="feedback" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer><span>PROJECT SAIYAN</span><span>Built for consistency, not perfection.</span></footer>
+  <script src="./app.js"></script>
+</body>
+</html>
