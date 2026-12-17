@@ -172,6 +172,80 @@ async function renderTraining() {
   host.querySelectorAll(".complete-workout").forEach(button=>button.addEventListener("click",()=>completeWorkout(Number(button.dataset.plan),button)));
   await renderMuscleTracker();
 }
+async function renderTrainingHistory() {
+  const host=$("trainingHistory");
+  const sessions=(await getRecords("workouts")).sort((a,b)=>{
+    const dateCompare=(b.date||"").localeCompare(a.date||"");
+    return dateCompare || (b.id||0)-(a.id||0);
+  });
+  $("historySessionCount").textContent=`${sessions.length} session${sessions.length===1?"":"s"}`;
+  if(!sessions.length) {
+    host.innerHTML="<p class='muted'>No saved workouts yet. Once you complete your first session, it will appear here permanently.</p>";
+    return;
+  }
+
+  // Group sessions into Monday–Sunday calendar weeks.
+  const groups=new Map();
+  sessions.forEach(session=>{
+    const d=new Date(`${session.date}T12:00:00`);
+    const monday=new Date(d); monday.setDate(d.getDate()-((d.getDay()+6)%7));
+    const key=monday.toISOString().slice(0,10);
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(session);
+  });
+
+  const weekLabel=(mondayKey)=>{
+    const start=new Date(`${mondayKey}T12:00:00`);
+    const end=new Date(start); end.setDate(start.getDate()+6);
+    return `${dateLabel(start)} – ${end.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}`;
+  };
+
+  // Best logged working weight per exercise, based on numeric weight entries.
+  const bestByExercise=new Map();
+  sessions.forEach(session=>(session.exercises||[]).forEach(ex=>{
+    const weight=Number(ex.weight);
+    if(ex.name && Number.isFinite(weight) && weight>0) {
+      const current=bestByExercise.get(ex.name);
+      if(!current || weight>current.weight) bestByExercise.set(ex.name,{weight,date:session.date,plan:session.plan});
+    }
+  }));
+
+  const weekHtml=[...groups.entries()].map(([week,sessionsInWeek])=>`
+    <section class="history-week">
+      <div class="history-week-head"><strong>Week of ${weekLabel(week)}</strong><span>${sessionsInWeek.length} session${sessionsInWeek.length===1?"":"s"}</span></div>
+      ${sessionsInWeek.map(session=>`
+        <details class="history-session">
+          <summary>
+            <span><strong>${safeText(session.plan||"Training session")}</strong><small>${dateLabel(session.date)} · ${(session.muscleGroups||[]).map(key=>muscleGroups.find(x=>x[0]===key)?.[1]||key).join(", ")||safeText(session.type||"Activity")}</small></span>
+            <span class="history-chevron">＋</span>
+          </summary>
+          <div class="history-session-body">
+            ${(session.exercises||[]).map(ex=>{
+              const best=bestByExercise.get(ex.name);
+              const weight=Number(ex.weight);
+              const isBest=best && weight>0 && weight===best.weight && best.date===session.date;
+              return `<div class="history-exercise">
+                <div><strong>${safeText(ex.name)}</strong><small>${safeText(ex.sets||"—")} sets · ${safeText(ex.reps||"—")} reps</small></div>
+                <div class="history-weight">${weight>0?`${weight} kg`:"Weight not logged"}${isBest?` <span class="best-mark">BEST</span>`:""}</div>
+              </div>`;
+            }).join("")}
+            ${session.notes?`<p class="history-note">Note: ${safeText(session.notes)}</p>`:""}
+          </div>
+        </details>`).join("")}
+    </section>`).join("");
+
+  const progression=[...bestByExercise.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  const progressionHtml=progression.length?`
+    <div class="progression-block">
+      <div class="section-head"><div><p class="eyebrow">PERSONAL BESTS</p><h4>Exercise progression</h4></div><span class="tag">${progression.length} exercises</span></div>
+      <div class="history-best-grid">
+        ${progression.map(([name,best])=>`<div class="history-best"><span>${safeText(name)}</span><strong>${best.weight} kg</strong><small>Logged ${dateLabel(best.date)}</small></div>`).join("")}
+      </div>
+      <p class="tiny muted">Personal bests use the highest numeric working weight you've logged for each exercise. Compare like-for-like equipment and technique.</p>
+    </div>`:"<p class='muted tiny'>Log a working weight for an exercise to start building personal bests.</p>";
+
+  host.innerHTML=progressionHtml+weekHtml;
+}
 async function completeWorkout(index,button) {
   button.disabled=true;
   try {
@@ -182,7 +256,7 @@ async function completeWorkout(index,button) {
     await saveRecord("workouts",{date:today(),plan:plans[index].name,type:plans[index].type,muscleGroups:plans[index].groups,exercises,notes:$(`notes-${index}`).value,completed:true});
     if(plans[index].type==="Strength") await awardXP(50,`workout-${index}`);
     button.textContent="Session saved ✓";
-    await refreshHome(); await renderMuscleTracker();
+    await refreshHome(); await renderMuscleTracker(); await renderTrainingHistory();
   } catch(error) { alert(`Couldn't save workout: ${error.message}`); button.disabled=false; }
 }
 async function addWater(ml) {
@@ -235,7 +309,7 @@ async function importBackup(file) {
   $("backupFeedback").textContent="Backup imported successfully.";
 }
 async function refreshAll() {
-  await refreshHome(); await renderProgress(); await renderRecoveryHistory(); await renderMuscleTracker();
+  await refreshHome(); await renderProgress(); await renderRecoveryHistory(); await renderMuscleTracker(); await renderTrainingHistory();
 }
 function showTab(name) {
   document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id===name));

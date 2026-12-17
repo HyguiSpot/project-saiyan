@@ -24,3 +24,36 @@ main{padding-bottom:30px}.page{display:none}.page.active{display:block}.hero{dis
 .session-groups span{font-size:.72rem;border:1px solid #68482f;color:var(--orange2);border-radius:99px;padding:4px 8px}
 .session-summary{color:var(--muted);font-size:.84rem;margin:0 0 8px}
 @media(max-width:520px){.muscle-legend{grid-template-columns:repeat(2,minmax(0,1fr))}.body-map-layout{gap:9px}.body-figure-wrap{padding:7px}}
+
+/* Refined anatomy silhouette */
+.body-figure{max-width:205px}
+.anatomy-base circle,.anatomy-base path{fill:#344154;stroke:#8795a9;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.body-zone{fill:#66758a;stroke:#182231;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;opacity:.94}
+.body-zone.trained{fill:var(--orange);stroke:#ffd09b;filter:drop-shadow(0 0 5px #ff963877)}
+
+/* Permanent workout history and exercise progression */
+.history-week{margin-top:14px}
+.history-week-head{display:flex;justify-content:space-between;gap:12px;padding:12px 0;color:var(--text);border-bottom:1px solid var(--line);font-size:.88rem}
+.history-week-head span{color:var(--muted);font-size:.78rem}
+.history-session{border-bottom:1px solid var(--line)}
+.history-session summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:13px 2px}
+.history-session summary::-webkit-details-marker{display:none}
+.history-session summary strong{display:block}
+.history-session summary small{display:block;color:var(--muted);font-size:.75rem;margin-top:3px}
+.history-chevron{color:var(--orange);font-size:1.15rem}
+.history-session[open] .history-chevron{transform:rotate(45deg)}
+.history-session-body{padding:0 4px 12px}
+.history-exercise{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #293345}
+.history-exercise strong{display:block;font-size:.86rem}
+.history-exercise small{display:block;color:var(--muted);font-size:.74rem}
+.history-weight{font-size:.82rem;text-align:right;white-space:nowrap}
+.best-mark{display:inline-block;background:#49311f;color:#ffbd78;border-radius:5px;padding:2px 5px;font-size:.62rem;font-weight:800;margin-left:4px}
+.history-note{color:var(--muted);font-size:.8rem;margin:10px 0 0}
+.progression-block{padding:12px 0 18px;border-bottom:1px solid var(--line)}
+.progression-block h4{margin:0 0 8px}
+.history-best-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.history-best{background:#101722;border:1px solid var(--line);border-radius:11px;padding:10px;display:grid;gap:3px}
+.history-best span{font-size:.78rem;color:var(--muted)}
+.history-best strong{font-size:1.15rem;color:var(--orange)}
+.history-best small{font-size:.7rem}
+@media(min-width:760px){.history-best-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

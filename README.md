@@ -34,3 +34,7 @@ IndexedDB and service workers work on `localhost` for development and on HTTPS w
 
 ## Fitness notes
 The calorie and protein numbers shown are provisional estimates, not medical advice. Reassess using several weeks of bodyweight trend, waist and training performance. Start conservatively, prioritize technique, and leave around 2–3 reps in reserve.
+
+
+## Training history update
+Completed workout sessions are retained in IndexedDB and shown in Training History, grouped by Monday–Sunday week. Exercise personal bests are calculated from the highest numeric logged working weight for each exercise. The weekly muscle tracker is a separate current-week view and does not delete history.
