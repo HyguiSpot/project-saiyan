@@ -258,3 +258,21 @@ body[data-theme="neutral"] .page-title h2 { color:var(--accent2); }
   .body-type-control { align-items:flex-start; flex-direction:column; gap:6px; }
   .body-type-control select { width:100%; max-width:none; }
 }
+
+/* Stage 1.4 — anime body artwork with transparent interactive muscle overlays */
+.body-illustration { position:relative; width:100%; max-width:245px; height:auto; margin:0 auto; aspect-ratio:3/5; }
+.body-figure-image { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; }
+.body-zone-overlay { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.body-zone-overlay .body-zone { fill:rgba(160,177,198,.10); stroke:rgba(255,255,255,.52); stroke-width:1.6; cursor:pointer; }
+.body-zone-overlay .body-zone:hover { fill:rgba(255,255,255,.23); }
+.body-zone-overlay .body-zone.trained { fill:color-mix(in srgb,var(--accent) 48%,transparent)!important; stroke:var(--accent); stroke-width:2.4; }
+.body-illustration.back [data-muscle="chest"],
+.body-illustration.back [data-muscle="biceps"],
+.body-illustration.back [data-muscle="core"],
+.body-illustration.front [data-muscle="back"],
+.body-illustration.front [data-muscle="triceps"],
+.body-illustration.front [data-muscle="glutes"],
+.body-illustration.front [data-muscle="hamstrings"] { display:none; }
+.body-figure-wrap { overflow:hidden; }
+.body-tracker[data-body-type="feminine"] .body-illustration { max-width:245px; }
+.body-tracker[data-body-type="neutral"] .body-illustration { max-width:245px; }

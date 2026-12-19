@@ -209,8 +209,14 @@ function playPreviewTone(effect) {
   try { const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)return; const ctx=new Ctx(); const osc=ctx.createOscillator(),gain=ctx.createGain(); osc.type="sine"; osc.frequency.value=effect==="rose"?660:effect==="ssj2"?520:440; gain.gain.setValueAtTime(.0001,ctx.currentTime); gain.gain.exponentialRampToValueAtTime(.045,ctx.currentTime+.03); gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.22); osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.23);osc.onended=()=>ctx.close(); } catch(e) { console.warn("Audio preview unavailable",e); }
 }
 function applyBodyType(type="masculine") {
+  const value=["masculine","feminine","neutral"].includes(type)?type:"masculine";
   const tracker=document.querySelector(".body-tracker");
-  if(tracker) tracker.dataset.bodyType=["masculine","feminine","neutral"].includes(type)?type:"masculine";
+  if(tracker) tracker.dataset.bodyType=value;
+  const choice=$("bodyTypeChoice"); if(choice) choice.value=value;
+  ["Front","Back"].forEach(side=>{
+    const image=$("body"+side+"Image");
+    if(image) image.src=`./images/${value}-${side.toLowerCase()}.jpg`;
+  });
 }
 async function applyAppearance() {
   const theme=await getSetting("theme","classic");
