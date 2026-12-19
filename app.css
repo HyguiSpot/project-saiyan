@@ -383,3 +383,41 @@ body[data-theme="neutral"] .page-title h2 { color:var(--accent2); }
   transform:scaleX(.93);
   transform-origin:150px 250px;
 }
+
+/* Stage 1.11 — simple weekly muscle checklist (body illustration retired) */
+.muscle-checklist { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:14px; }
+.muscle-check-row { display:flex; align-items:center; gap:10px; min-width:0; padding:11px 12px; border:1px solid var(--line); border-radius:11px; background:var(--panel-soft,rgba(255,255,255,.025)); }
+.muscle-check-mark { display:grid; place-items:center; flex:0 0 25px; width:25px; height:25px; border:1px solid var(--line); border-radius:50%; color:var(--muted); font-weight:800; }
+.muscle-check-row.trained { border-color:color-mix(in srgb,var(--accent) 65%,var(--line)); background:color-mix(in srgb,var(--accent) 9%,transparent); }
+.muscle-check-row.trained .muscle-check-mark { color:var(--accent); border-color:var(--accent); }
+.muscle-check-row > span:nth-child(2) { font-weight:650; }
+.muscle-check-status { margin-left:auto; color:var(--muted); font-size:.72rem; text-align:right; }
+.muscle-check-row.trained .muscle-check-status { color:var(--accent2); }
+@media(max-width:620px) { .muscle-checklist { grid-template-columns:1fr; } }
+
+/* Stage 2 — nutrition diary, charts, calendar and accessible touch controls */
+.food-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; max-height:250px; overflow:auto; margin:10px 0; }
+.food-result { display:flex; flex-direction:column; gap:4px; text-align:left; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--text); }
+.food-result small { color:var(--muted); font-size:.72rem; }
+.macro-preview,.macro-totals { padding:12px; border:1px solid var(--line); border-radius:10px; align-self:end; font-size:.9rem; }
+.macro-totals { margin-top:12px; color:var(--accent); font-weight:700; }
+.stats-summary { margin:8px 0 16px; color:var(--muted); }
+.mini-chart { display:flex; flex-direction:column; gap:8px; min-height:50px; margin:8px 0 16px; }
+.chart-row { display:grid; grid-template-columns:72px 1fr auto; gap:8px; align-items:center; font-size:.75rem; }
+.chart-track { height:9px; border-radius:20px; overflow:hidden; background:var(--line); }
+.chart-track i { display:block; height:100%; border-radius:20px; background:var(--accent); }
+.quest-board,.achievement-board { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0; }
+.quest-row,.achievement-row { display:flex; flex-direction:column; gap:4px; border:1px solid var(--line); border-radius:10px; padding:10px; font-size:.85rem; }
+.quest-row strong,.achievement-row small { color:var(--muted); font-size:.75rem; }
+.quest-row.done,.achievement-row.unlocked { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 8%,transparent); }
+.stepper-wrap { display:flex; align-items:center; gap:5px; width:100%; }
+.stepper-wrap input { min-width:0; flex:1; }
+.stepper-btn { flex:0 0 34px; min-height:38px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--text); font-size:1.15rem; touch-action:manipulation; }
+.body-zone-overlay { display:none !important; }
+@media(max-width:620px) {
+ .food-results,.quest-board,.achievement-board { grid-template-columns:1fr; }
+ .chart-row { grid-template-columns:62px 1fr auto; }
+}
+
+.target-editors { margin-top:12px; }
+.target-editors input { min-width:0; }

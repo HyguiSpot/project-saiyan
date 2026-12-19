@@ -49,3 +49,14 @@ Completed workout sessions are retained in IndexedDB and shown in Training Histo
 - All profile and appearance settings remain on this device. No account, cloud database, analytics or remote food API is used.
 
 Existing database name and version are unchanged; this update does not clear existing records. Export a JSON backup before updating as a precaution.
+
+
+## v3.1 Stage 2 update
+- Character artwork retained (male/female); inaccurate muscle-outline overlays hidden.
+- Training date selector enforces the scheduled weekday, blocks future dates, and permits backdating to the correct weekday.
+- Added an offline bundled food catalogue and gram-based calorie/protein/carbohydrate/fat calculations.
+- Added date-range evolution summaries and weight/waist/nutrition visual summaries.
+- Added touch-friendly plus/minus steppers for numeric exercise fields.
+- Added personalized estimated daily targets and quest/achievement boards.
+- All personal records remain in local IndexedDB. No account, server database, analytics or cloud sync.
+Food nutrition values are estimates per 100 g; check product labels and adjust portions/entries as needed.

@@ -61,7 +61,15 @@
         </article>
       </div>
       <article class="panel">
-        <div class="section-head"><div><p class="eyebrow">FIELD NOTES</p><h3>Starting targets</h3></div><span class="tag">Adjust with results</span></div>
+        <div class="section-head"><div><p class="eyebrow">FIELD NOTES</p><h3>Personalized daily targets</h3><div id="personalTargets"></div>
+          <div class="grid two target-editors">
+            <label>Daily calorie target <input id="targetCalories" type="number" min="1200" max="6000" step="50"></label>
+            <label>Protein target (g) <input id="targetProtein" type="number" min="50" max="350" step="5"></label>
+            <label>Water target (ml) <input id="targetWater" type="number" min="500" max="6000" step="250"></label>
+            <label>Daily step target <input id="targetSteps" type="number" min="1000" max="30000" step="500"></label>
+          </div>
+          <button id="saveTargets" class="secondary">Save target adjustments</button>
+          <p id="targetFeedback" class="feedback" aria-live="polite"></p></div><span class="tag">Adjust with results</span></div>
         <div class="grid three targets">
           <div><small>Calories</small><strong id="targetCalories">~2,600 kcal</strong></div>
           <div><small>Protein</small><strong id="targetProtein">~190 g</strong></div>
@@ -69,13 +77,18 @@
         </div>
         <p class="muted tiny">Starting estimates, not fixed prescriptions. Review your 2–3 week weight trend, waist and gym performance before adjusting.</p>
       </article>
-    </section>
+    <article class="panel">
+        <div class="section-head"><h3>Saiyan quests & achievements</h3><span class="tag">Earn XP</span></div>
+        <div id="questBoard" class="quest-board"></div>
+        <div id="achievementBoard" class="achievement-board"></div>
+      </article>
+      </section>
 
     <section id="training" class="page">
       <div class="page-title"><p class="eyebrow">BUILD YOUR BASE</p><h2>Training</h2><p class="muted">Push / Pull / Lower Body + Core, with all 11 muscle groups tracked across the week.</p></div>
       <article class="panel body-tracker" data-body-type="masculine">
         <div class="section-head"><div><p class="eyebrow">MUSCLE GROUP TRACKER</p><h3>Your weekly coverage</h3></div><span class="tag" id="muscleCoverage">0 / 11 trained</span></div>
-        <p class="muted tiny">Choose your body illustration. Muscle groups light up when you save a strength session that targets them.</p>
+        <p class="muted tiny">Your chosen character stays on display. Weekly muscle coverage is tracked in the checklist below.</p>
         <label class="body-type-control">Body illustration
           <select id="bodyTypeChoice"><option value="masculine">Masculine</option><option value="feminine">Feminine</option></select>
         </label>
@@ -83,38 +96,22 @@
           <div class="body-figure-wrap"><h4>FRONT</h4>
             <div class="body-illustration front">
       <img class="body-figure-image" id="bodyFrontImage" src="" alt="Front athletic body illustration" />
-      <svg class="body-zone-overlay" viewBox="0 0 300 500" aria-label="Selectable muscle regions">
-<g class="body-zones body-zones-front">
-<g class="body-zone" data-muscle="shoulders"><path d="M78 139 C82 124 94 119 110 124 L119 145 C115 160 101 168 86 162 C78 157 75 149 78 139 Z M190 124 C206 119 218 124 222 139 C225 149 222 157 214 162 C199 168 185 160 181 145 Z"/></g>
-<g class="body-zone" data-muscle="chest"><path d="M108 151 C120 144 137 145 150 153 C163 145 180 144 192 151 L190 180 C178 191 163 192 150 184 C137 192 122 191 110 180 Z"/></g>
-<g class="body-zone" data-muscle="biceps"><path d="M79 164 C88 159 99 164 101 178 L96 215 C91 226 80 226 73 216 L70 190 Z M221 164 C212 159 201 164 199 178 L204 215 C209 226 220 226 227 216 L230 190 Z"/></g>
-<g class="body-zone" data-muscle="forearms"><path d="M71 220 C79 226 89 225 96 215 L89 257 C85 273 76 286 66 284 C57 281 55 269 59 256 Z M229 220 C221 226 211 225 204 215 L211 257 C215 273 224 286 234 284 C243 281 245 269 241 256 Z"/></g>
-<g class="body-zone" data-muscle="core"><path d="M111 185 C124 191 139 192 150 187 C161 192 176 191 189 185 L190 268 C180 279 164 282 150 277 C136 282 120 279 110 268 Z"/></g>
-<g class="body-zone" data-muscle="quadriceps"><path d="M96 286 C111 291 130 292 145 284 L143 372 C139 390 124 400 109 394 C96 389 91 365 92 340 Z M155 284 C170 292 189 291 204 286 L208 340 C209 365 204 389 191 394 C176 400 161 390 157 372 Z"/></g>
-<g class="body-zone" data-muscle="calves"><path d="M105 397 C117 403 132 401 141 391 L139 455 C136 472 124 480 112 473 C102 466 100 445 101 426 Z M159 391 C168 401 183 403 195 397 L199 426 C200 445 198 466 188 473 C176 480 164 472 161 455 Z"/></g>
-</g>
-</svg>
     </div>
           </div>
           <div class="body-figure-wrap"><h4>BACK</h4>
             <div class="body-illustration back">
       <img class="body-figure-image" id="bodyBackImage" src="" alt="Back athletic body illustration" />
-      <svg class="body-zone-overlay" viewBox="0 0 300 500" aria-label="Selectable muscle regions">
-<g class="body-zones body-zones-back">
-<g class="body-zone" data-muscle="shoulders"><path d="M78 139 C82 124 94 119 110 124 L119 145 C115 160 101 168 86 162 C78 157 75 149 78 139 Z M190 124 C206 119 218 124 222 139 C225 149 222 157 214 162 C199 168 185 160 181 145 Z"/></g>
-<g class="body-zone" data-muscle="back"><path d="M111 151 C123 143 139 146 150 154 C161 146 177 143 189 151 L193 240 C184 257 167 267 150 259 C133 267 116 257 107 240 Z"/></g>
-<g class="body-zone" data-muscle="triceps"><path d="M79 164 C88 159 99 164 101 178 L96 215 C91 226 80 226 73 216 L70 190 Z M221 164 C212 159 201 164 199 178 L204 215 C209 226 220 226 227 216 L230 190 Z"/></g>
-<g class="body-zone" data-muscle="forearms"><path d="M71 220 C79 226 89 225 96 215 L89 257 C85 273 76 286 66 284 C57 281 55 269 59 256 Z M229 220 C221 226 211 225 204 215 L211 257 C215 273 224 286 234 284 C243 281 245 269 241 256 Z"/></g>
-<g class="body-zone" data-muscle="glutes"><path d="M108 264 C121 270 138 271 150 265 C162 271 179 270 192 264 L195 307 C184 321 166 328 150 318 C134 328 116 321 105 307 Z"/></g>
-<g class="body-zone" data-muscle="hamstrings"><path d="M102 312 C116 321 135 322 145 313 L143 389 C135 401 119 405 108 396 C98 385 97 350 102 312 Z M155 313 C165 322 184 321 198 312 C203 350 202 385 192 396 C181 405 165 401 157 389 Z"/></g>
-<g class="body-zone" data-muscle="calves"><path d="M105 398 C117 405 132 402 141 391 L139 455 C136 472 124 480 112 473 C102 466 100 445 101 426 Z M159 391 C168 402 183 405 195 398 L199 426 C200 445 198 466 188 473 C176 480 164 472 161 455 Z"/></g>
-</g>
-</svg>
     </div>
           </div>
         </div>
         <div id="muscleLegend" class="muscle-legend"></div>
         <p class="tiny muted">Simplified illustration for training coverage, not a medical anatomy reference. Front and back views show the muscle groups you train.</p>
+      </article>
+      <article class="panel training-calendar-panel">
+        <div class="section-head"><h3>Training calendar</h3><span class="tag">Scheduled days only</span></div>
+        <label>Workout date <input id="trainingDate" type="date"></label>
+        <p class="tiny muted">Choose today's scheduled session or backdate a missed session to its original scheduled weekday. Future dates and mismatched weekdays are blocked.</p>
+        <p id="trainingDateFeedback" class="feedback" aria-live="polite"></p>
       </article>
       <div id="trainingContent"></div>
       <article class="panel training-history-panel">
@@ -139,12 +136,34 @@
           <p id="nutritionFeedback" class="feedback" aria-live="polite"></p>
         </article>
         <article class="panel">
-          <h3>Starting targets</h3>
+          <h3>Personalized daily targets</h3><div id="personalTargets"></div>
+          <div class="grid two target-editors">
+            <label>Daily calorie target <input id="targetCalories" type="number" min="1200" max="6000" step="50"></label>
+            <label>Protein target (g) <input id="targetProtein" type="number" min="50" max="350" step="5"></label>
+            <label>Water target (ml) <input id="targetWater" type="number" min="500" max="6000" step="250"></label>
+            <label>Daily step target <input id="targetSteps" type="number" min="1000" max="30000" step="500"></label>
+          </div>
+          <button id="saveTargets" class="secondary">Save target adjustments</button>
+          <p id="targetFeedback" class="feedback" aria-live="polite"></p>
           <div class="target-line"><span>Energy</span><strong>~2,600 kcal</strong></div>
           <div class="target-line"><span>Protein</span><strong>~190 g</strong></div>
           <p class="muted tiny">These are provisional starting points. Use trends over several weeks, not a single weigh-in.</p>
         </article>
       </div>
+      <article class="panel">
+        <div class="section-head"><h3>Food diary & macro calculator</h3><span class="tag">Offline food library</span></div>
+        <label>Search foods <input id="foodSearch" type="search" placeholder="Search oats, eggs, chicken, rice…"></label>
+        <div id="foodResults" class="food-results"></div>
+        <div class="grid two">
+          <label>Selected food <input id="selectedFoodName" readonly placeholder="Choose a food above"></label>
+          <label>Meal <select id="foodMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label>
+          <label>Amount (g) <input id="foodGrams" type="number" min="1" max="2000" step="1" value="100"></label>
+          <div class="macro-preview" id="foodMacroPreview">Choose a food to calculate macros.</div>
+        </div>
+        <button id="addFoodEntry" class="primary" disabled>Add to today's diary</button>
+        <div id="foodDiary" class="history"></div>
+        <div id="dailyMacroTotals" class="macro-totals"></div>
+      </article>
       <div class="section-head meal-heading"><h3>Four-week meal rotation</h3><select id="mealWeek" aria-label="Choose meal plan week"><option value="0">Week 1</option><option value="1">Week 2</option><option value="2">Week 3</option><option value="3">Week 4</option></select></div>
       <div id="mealContent" class="grid two"></div>
       <article class="panel">
@@ -193,6 +212,12 @@
           <p class="muted tiny">Try weighing under similar conditions and compare weekly averages.</p>
         </article>
       </div>
+      <article class="panel">
+        <div class="section-head"><h3>Evolution dashboard</h3><select id="statsRange"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="all">All time</option></select></div>
+        <div id="statsSummary" class="stats-summary"></div>
+        <div class="grid two"><div><h4>Weight trend</h4><div id="weightChart" class="mini-chart"></div></div><div><h4>Waist trend</h4><div id="waistChart" class="mini-chart"></div></div></div>
+        <div><h4>Nutrition averages</h4><div id="nutritionChart" class="mini-chart"></div></div>
+      </article>
       <article class="panel"><div class="section-head"><h3>Weight history</h3><span class="tag">Recent entries</span></div><div id="weightHistory" class="history"></div></article>
     </section>
 
