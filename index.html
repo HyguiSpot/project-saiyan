@@ -73,55 +73,70 @@
 
     <section id="training" class="page">
       <div class="page-title"><p class="eyebrow">BUILD YOUR BASE</p><h2>Training</h2><p class="muted">Push / Pull / Lower Body + Core, with all 11 muscle groups tracked across the week.</p></div>
-      <article class="panel body-tracker">
+      <article class="panel body-tracker" data-body-type="masculine">
         <div class="section-head"><div><p class="eyebrow">MUSCLE GROUP TRACKER</p><h3>Your weekly coverage</h3></div><span class="tag" id="muscleCoverage">0 / 11 trained</span></div>
-        <p class="muted tiny">Muscle groups light up when you save a strength session that targets them. Weekly coverage runs Monday to Sunday.</p>
+        <p class="muted tiny">Choose your body illustration. Muscle groups light up when you save a strength session that targets them.</p>
+        <label class="body-type-control">Body illustration
+          <select id="bodyTypeChoice"><option value="masculine">Masculine</option><option value="feminine">Feminine</option><option value="neutral">Neutral</option></select>
+        </label>
         <div class="body-map-layout">
           <div class="body-figure-wrap"><h4>FRONT</h4>
-            <svg class="body-figure front" viewBox="0 0 220 450" role="img" aria-label="Front muscular body map">
-      <defs>
-        <linearGradient id="basefront" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#263449"/><stop offset=".25" stop-color="#788ba3"/><stop offset=".5" stop-color="#c5d0dc"/><stop offset=".75" stop-color="#71849b"/><stop offset="1" stop-color="#263449"/></linearGradient>
-        <linearGradient id="zonefront" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6c4d5"/><stop offset=".5" stop-color="#71839a"/><stop offset="1" stop-color="#34445a"/></linearGradient>
-      </defs>
-      <g class="anatomy-base" fill="url(#basefront)" stroke="#a9b8ca" stroke-width="2.2" stroke-linejoin="round">
-    <circle cx="110" cy="35" r="20"/>
-    <path d="M94 58 Q77 55 61 65 Q45 75 40 95 L25 143 Q21 158 31 165 Q42 171 49 156 L61 123 L57 180 Q57 198 67 216 L58 238 Q54 249 65 257 L68 323 Q69 338 82 340 Q95 342 98 327 L108 247 L112 247 L122 327 Q125 342 138 340 Q151 338 152 323 L155 257 Q166 249 162 238 L153 216 Q163 198 163 180 L159 123 L171 156 Q178 171 189 165 Q199 158 195 143 L180 95 Q175 75 159 65 Q143 55 126 58 L126 54 L94 54 Z"/>
-    <path d="M69 324 Q84 333 101 326 L99 420 Q97 436 84 436 Q71 436 70 420 Z"/>
-    <path d="M119 326 Q136 333 151 324 L150 420 Q149 436 136 436 Q123 436 121 420 Z"/>
-    </g>
-      <g class="body-zones"><g class="body-zone" data-muscle="shoulders"><path d="M75 91 C58 76 43 79 35 97 L28 125 Q35 139 51 130 L77 116 Z"/><path d="M145 91 C162 76 177 79 185 97 L192 125 Q185 139 169 130 L143 116 Z"/></g><g class="body-zone" data-muscle="chest"><path d="M78 91 Q110 78 142 91 L151 124 Q132 145 110 139 Q88 145 69 124 Z"/></g><g class="body-zone" data-muscle="biceps"><path d="M37 126 Q51 125 61 139 L53 183 Q42 193 31 178 L27 151 Z"/><path d="M183 126 Q169 125 159 139 L167 183 Q178 193 189 178 L193 151 Z"/></g><g class="body-zone" data-muscle="forearms"><path d="M30 184 Q43 191 53 183 L47 242 Q42 256 30 249 L20 231 Z"/><path d="M190 184 Q177 191 167 183 L173 242 Q178 256 190 249 L200 231 Z"/></g><g class="body-zone" data-muscle="core"><path d="M83 139 Q110 147 137 139 L143 211 Q110 228 77 211 Z"/></g><g class="body-zone" data-muscle="quadriceps"><path d="M77 220 Q94 228 107 221 L103 326 Q89 339 73 322 L67 255 Z"/><path d="M113 221 Q126 228 143 220 L153 255 L147 322 Q131 339 117 326 Z"/></g><g class="body-zone" data-muscle="calves"><path d="M73 331 Q88 340 103 330 L99 404 Q90 418 78 407 L69 365 Z"/><path d="M117 330 Q132 340 147 331 L151 365 L142 407 Q130 418 121 404 Z"/></g></g>
-      <g class="anatomy-detail" fill="none" stroke="#e0e8f1" stroke-opacity=".45" stroke-width="2.2" stroke-linecap="round">
-        <path d="M73 92 Q90 77 108 86 M112 86 Q132 77 147 92"/>
-        <path d="M84 151 Q110 160 136 151 M110 155 L110 211"/>
-        <path d="M78 229 Q90 239 104 231 M116 231 Q130 239 142 229"/>
-        <path d="M82 278 Q91 286 101 279 M119 279 Q129 286 138 278"/>
-      </g>
-    </svg>
+            <svg class="body-figure front" viewBox="0 0 240 500" role="img" aria-label="Front body muscle map">
+              <g class="silhouette masculine">
+                <circle cx="120" cy="48" r="22"/>
+                <path d="M101 75 L139 75 L143 91 Q168 89 184 104 Q199 119 204 151 L194 184 L181 174 L174 143 L178 204 Q177 229 163 247 L170 279 L164 337 L157 410 Q155 429 140 429 Q127 429 126 411 L120 310 L114 310 L108 411 Q106 429 92 429 Q77 429 75 410 L68 337 L62 279 L77 247 Q63 229 62 204 L66 143 L59 174 L46 184 L36 151 Q41 119 56 104 Q72 89 97 91 Z"/>
+                <path d="M46 183 L35 244 Q32 260 44 264 Q56 267 61 251 L78 197 Z M194 183 L205 244 Q208 260 196 264 Q184 267 179 251 L162 197 Z"/>
+                <path d="M85 429 L108 429 L106 470 Q104 484 91 484 Q78 484 78 470 Z M132 429 L155 429 L162 470 Q162 484 149 484 Q136 484 134 470 Z"/>
+              </g>
+              <g class="silhouette feminine">
+                <circle cx="120" cy="48" r="22"/>
+                <path d="M102 75 L138 75 L142 92 Q163 91 177 105 Q191 120 195 151 L187 184 L176 174 L170 143 L174 204 Q174 230 160 249 L171 280 L165 337 L157 410 Q155 429 140 429 Q127 429 126 411 L120 310 L114 310 L108 411 Q106 429 92 429 Q77 429 75 410 L67 337 L61 280 L80 249 Q66 230 66 204 L70 143 L64 174 L53 184 L45 151 Q49 120 63 105 Q77 91 98 92 Z"/>
+                <path d="M53 183 L42 244 Q39 260 51 264 Q63 267 68 251 L82 197 Z M187 183 L198 244 Q201 260 189 264 Q177 267 172 251 L158 197 Z"/>
+                <path d="M85 429 L108 429 L106 470 Q104 484 91 484 Q78 484 78 470 Z M132 429 L155 429 L162 470 Q162 484 149 484 Q136 484 134 470 Z"/>
+              </g>
+              <g class="muscle-zones">
+                <g class="body-zone" data-muscle="shoulders"><path d="M62 112 Q76 94 98 104 L91 143 Q75 155 57 143 Z M142 104 Q164 94 178 112 L183 143 Q165 155 149 143 Z"/></g>
+                <g class="body-zone" data-muscle="chest"><path d="M91 111 Q120 100 149 111 L153 153 Q138 168 120 161 Q102 168 87 153 Z"/></g>
+                <g class="body-zone" data-muscle="biceps"><path d="M61 151 Q75 151 85 165 L77 207 Q64 216 55 199 Z M179 151 Q165 151 155 165 L163 207 Q176 216 185 199 Z"/></g>
+                <g class="body-zone" data-muscle="forearms"><path d="M52 211 Q65 218 77 207 L65 252 Q57 267 45 258 L39 245 Z M188 211 Q175 218 163 207 L175 252 Q183 267 195 258 L201 245 Z"/></g>
+                <g class="body-zone" data-muscle="core"><path d="M91 165 Q120 174 149 165 L153 244 Q120 259 87 244 Z"/></g>
+                <g class="body-zone" data-muscle="quadriceps"><path d="M78 260 Q98 269 116 260 L111 335 Q97 350 78 337 L69 286 Z M124 260 Q142 269 162 260 L171 286 L162 337 Q143 350 129 335 Z"/></g>
+                <g class="body-zone" data-muscle="calves"><path d="M78 345 Q94 353 110 343 L105 412 Q96 426 84 416 L75 375 Z M130 343 Q146 353 162 345 L165 375 L156 416 Q144 426 135 412 Z"/></g>
+              </g>
+              <g class="figure-lines"><path d="M120 166 L120 245 M89 181 Q120 190 151 181 M92 276 Q103 284 112 277 M128 277 Q137 284 148 276"/></g>
+              <g class="fists"><path d="M39 255 Q27 254 26 266 L29 283 Q40 293 51 283 L53 267 Q50 256 39 255 Z M201 255 Q213 254 214 266 L211 283 Q200 293 189 283 L187 267 Q190 256 201 255 Z"/></g>
+            </svg>
           </div>
           <div class="body-figure-wrap"><h4>BACK</h4>
-            <svg class="body-figure back" viewBox="0 0 220 450" role="img" aria-label="Back muscular body map">
-      <defs>
-        <linearGradient id="baseback" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#263449"/><stop offset=".25" stop-color="#788ba3"/><stop offset=".5" stop-color="#c5d0dc"/><stop offset=".75" stop-color="#71849b"/><stop offset="1" stop-color="#263449"/></linearGradient>
-        <linearGradient id="zoneback" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6c4d5"/><stop offset=".5" stop-color="#71839a"/><stop offset="1" stop-color="#34445a"/></linearGradient>
-      </defs>
-      <g class="anatomy-base" fill="url(#baseback)" stroke="#a9b8ca" stroke-width="2.2" stroke-linejoin="round">
-    <circle cx="110" cy="35" r="20"/>
-    <path d="M94 58 Q77 55 61 65 Q45 75 40 95 L25 143 Q21 158 31 165 Q42 171 49 156 L61 123 L57 180 Q57 198 67 216 L58 238 Q54 249 65 257 L68 323 Q69 338 82 340 Q95 342 98 327 L108 247 L112 247 L122 327 Q125 342 138 340 Q151 338 152 323 L155 257 Q166 249 162 238 L153 216 Q163 198 163 180 L159 123 L171 156 Q178 171 189 165 Q199 158 195 143 L180 95 Q175 75 159 65 Q143 55 126 58 L126 54 L94 54 Z"/>
-    <path d="M69 324 Q84 333 101 326 L99 420 Q97 436 84 436 Q71 436 70 420 Z"/>
-    <path d="M119 326 Q136 333 151 324 L150 420 Q149 436 136 436 Q123 436 121 420 Z"/>
-    <path d="M82 141 Q110 153 138 141 L141 214 Q110 229 79 214 Z" fill="#263449" opacity=".22"/></g>
-      <g class="body-zones"><g class="body-zone" data-muscle="shoulders"><path d="M75 91 C58 76 43 79 35 97 L28 125 Q35 139 51 130 L77 116 Z"/><path d="M145 91 C162 76 177 79 185 97 L192 125 Q185 139 169 130 L143 116 Z"/></g><g class="body-zone" data-muscle="back"><path d="M77 91 Q110 78 143 91 L151 153 Q132 176 110 171 Q88 176 69 153 Z"/></g><g class="body-zone" data-muscle="triceps"><path d="M37 126 Q51 125 61 139 L53 183 Q42 193 31 178 L27 151 Z"/><path d="M183 126 Q169 125 159 139 L167 183 Q178 193 189 178 L193 151 Z"/></g><g class="body-zone" data-muscle="forearms"><path d="M30 184 Q43 191 53 183 L47 242 Q42 256 30 249 L20 231 Z"/><path d="M190 184 Q177 191 167 183 L173 242 Q178 256 190 249 L200 231 Z"/></g><g class="body-zone" data-muscle="glutes"><path d="M75 211 Q92 221 108 215 L108 262 Q88 274 69 255 Z"/><path d="M112 215 Q128 221 145 211 L151 255 Q132 274 112 262 Z"/></g><g class="body-zone" data-muscle="hamstrings"><path d="M72 266 Q91 275 107 266 L103 331 Q88 342 72 325 Z"/><path d="M113 266 Q129 275 148 266 L148 325 Q132 342 117 331 Z"/></g><g class="body-zone" data-muscle="calves"><path d="M73 336 Q88 345 103 334 L99 404 Q90 418 78 407 L69 365 Z"/><path d="M117 334 Q132 345 147 336 L151 365 L142 407 Q130 418 121 404 Z"/></g></g>
-      <g class="anatomy-detail" fill="none" stroke="#e0e8f1" stroke-opacity=".45" stroke-width="2.2" stroke-linecap="round">
-        <path d="M73 92 Q90 77 108 86 M112 86 Q132 77 147 92"/>
-        <path d="M84 151 Q110 160 136 151 M110 155 L110 211"/>
-        <path d="M78 229 Q90 239 104 231 M116 231 Q130 239 142 229"/>
-        <path d="M82 278 Q91 286 101 279 M119 279 Q129 286 138 278"/>
-      </g>
-    </svg>
+            <svg class="body-figure back" viewBox="0 0 240 500" role="img" aria-label="Back body muscle map">
+              <g class="silhouette masculine">
+                <circle cx="120" cy="48" r="22"/>
+                <path d="M101 75 L139 75 L143 91 Q168 89 184 104 Q199 119 204 151 L194 184 L181 174 L174 143 L178 204 Q177 229 163 247 L170 279 L164 337 L157 410 Q155 429 140 429 Q127 429 126 411 L120 310 L114 310 L108 411 Q106 429 92 429 Q77 429 75 410 L68 337 L62 279 L77 247 Q63 229 62 204 L66 143 L59 174 L46 184 L36 151 Q41 119 56 104 Q72 89 97 91 Z"/>
+                <path d="M46 183 L35 244 Q32 260 44 264 Q56 267 61 251 L78 197 Z M194 183 L205 244 Q208 260 196 264 Q184 267 179 251 L162 197 Z"/>
+                <path d="M85 429 L108 429 L106 470 Q104 484 91 484 Q78 484 78 470 Z M132 429 L155 429 L162 470 Q162 484 149 484 Q136 484 134 470 Z"/>
+              </g>
+              <g class="silhouette feminine">
+                <circle cx="120" cy="48" r="22"/>
+                <path d="M102 75 L138 75 L142 92 Q163 91 177 105 Q191 120 195 151 L187 184 L176 174 L170 143 L174 204 Q174 230 160 249 L171 280 L165 337 L157 410 Q155 429 140 429 Q127 429 126 411 L120 310 L114 310 L108 411 Q106 429 92 429 Q77 429 75 410 L67 337 L61 280 L80 249 Q66 230 66 204 L70 143 L64 174 L53 184 L45 151 Q49 120 63 105 Q77 91 98 92 Z"/>
+                <path d="M53 183 L42 244 Q39 260 51 264 Q63 267 68 251 L82 197 Z M187 183 L198 244 Q201 260 189 264 Q177 267 172 251 L158 197 Z"/>
+                <path d="M85 429 L108 429 L106 470 Q104 484 91 484 Q78 484 78 470 Z M132 429 L155 429 L162 470 Q162 484 149 484 Q136 484 134 470 Z"/>
+              </g>
+              <g class="muscle-zones">
+                <g class="body-zone" data-muscle="shoulders"><path d="M62 112 Q76 94 98 104 L91 143 Q75 155 57 143 Z M142 104 Q164 94 178 112 L183 143 Q165 155 149 143 Z"/></g>
+                <g class="body-zone" data-muscle="back"><path d="M91 111 Q120 101 149 111 L158 204 Q143 225 120 218 Q97 225 82 204 Z"/></g>
+                <g class="body-zone" data-muscle="triceps"><path d="M61 151 Q75 151 85 165 L77 207 Q64 216 55 199 Z M179 151 Q165 151 155 165 L163 207 Q176 216 185 199 Z"/></g>
+                <g class="body-zone" data-muscle="forearms"><path d="M52 211 Q65 218 77 207 L65 252 Q57 267 45 258 L39 245 Z M188 211 Q175 218 163 207 L175 252 Q183 267 195 258 L201 245 Z"/></g>
+                <g class="body-zone" data-muscle="glutes"><path d="M79 251 Q99 264 117 256 L117 300 Q96 316 73 291 Z M123 256 Q141 264 161 251 L167 291 Q144 316 123 300 Z"/></g>
+                <g class="body-zone" data-muscle="hamstrings"><path d="M76 304 Q96 316 116 306 L111 342 Q96 355 78 340 Z M124 306 Q144 316 164 304 L162 340 Q144 355 129 342 Z"/></g>
+                <g class="body-zone" data-muscle="calves"><path d="M78 345 Q94 353 110 343 L105 412 Q96 426 84 416 L75 375 Z M130 343 Q146 353 162 345 L165 375 L156 416 Q144 426 135 412 Z"/></g>
+              </g>
+              <g class="figure-lines"><path d="M120 112 L120 245 M88 147 Q120 164 152 147 M91 277 Q103 285 112 278 M128 278 Q137 285 149 277"/></g>
+              <g class="fists"><path d="M39 255 Q27 254 26 266 L29 283 Q40 293 51 283 L53 267 Q50 256 39 255 Z M201 255 Q213 254 214 266 L211 283 Q200 293 189 283 L187 267 Q190 256 201 255 Z"/></g>
+            </svg>
           </div>
         </div>
         <div id="muscleLegend" class="muscle-legend"></div>
-        <p class="tiny muted">Illustrative training-coverage graphic, not an anatomical diagram. Core and chest are shown on the front; glutes and hamstrings on the back.</p>
+        <p class="tiny muted">Simplified illustration for training coverage, not a medical anatomy reference. Front and back views show the muscle groups you train.</p>
       </article>
       <div id="trainingContent"></div>
       <article class="panel training-history-panel">

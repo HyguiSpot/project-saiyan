@@ -237,3 +237,24 @@ body[data-theme="rose"] .page-title h2 { color:var(--accent2); }
 body[data-theme="neutral"] .topbar h1 span,
 body[data-theme="neutral"] .eyebrow,
 body[data-theme="neutral"] .page-title h2 { color:var(--accent2); }
+
+/* v3.1 Stage 1.3 — clean, flat Saiyan-pose body map */
+.body-type-control { display:flex; align-items:center; gap:12px; margin:12px 0 4px; font-size:.84rem; color:var(--text); }
+.body-type-control select { max-width:180px; }
+.body-figure-wrap { background:#101722; border:1px solid var(--line); border-radius:14px; padding:12px 8px; }
+.body-figure { width:100%; max-width:230px; height:auto; display:block; margin:auto; }
+.body-figure .silhouette { display:none; fill:#c8cdd4; stroke:#e7edf4; stroke-width:2.2; stroke-linejoin:round; }
+.body-tracker[data-body-type="masculine"] .silhouette.masculine,
+.body-tracker[data-body-type="neutral"] .silhouette.masculine { display:inline; }
+.body-tracker[data-body-type="feminine"] .silhouette.feminine { display:inline; }
+.body-figure .body-zone { fill:#8793a1; stroke:#253244; stroke-width:2; stroke-linejoin:round; opacity:1; filter:none; }
+.body-figure .body-zone.trained { fill:var(--accent)!important; stroke:var(--accent2); stroke-width:2.5; filter:none; }
+.body-figure .figure-lines { fill:none; stroke:#697789; stroke-width:2; stroke-linecap:round; opacity:.65; pointer-events:none; }
+.body-figure .fists { fill:#c8cdd4; stroke:#e7edf4; stroke-width:2; stroke-linejoin:round; }
+.body-tracker[data-body-type="feminine"] .body-figure .muscle-zones { transform:translateX(0) scaleX(.96); transform-origin:120px 250px; }
+.body-figure .muscle-zones, .body-figure .silhouette { transition:opacity .15s ease; }
+@media (max-width:520px) {
+  .body-map-layout { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .body-type-control { align-items:flex-start; flex-direction:column; gap:6px; }
+  .body-type-control select { width:100%; max-width:none; }
+}

@@ -513,11 +513,20 @@ function bindEvents() {
     try{await importBackup(file);}catch(error){$("backupFeedback").textContent=error.message;}
     event.target.value="";
   });
+  $("bodyTypeChoice").addEventListener("change",async e=>{
+    const value=e.target.value;
+    const profile=await getSetting("profile",{});
+    profile.bodyType=value;
+    await setSetting("profile",profile);
+    if($("profileBodyType")) $("profileBodyType").value=value;
+    applyBodyType(value);
+  });
   $("saveProfile").addEventListener("click",async()=>{
     const age=Number($("profileAge").value)||null, height=Number($("profileHeight").value)||null;
     if(age!==null&&(age<13||age>100)){ $("profileFeedback").textContent="Enter an age between 13 and 100."; return; }
     if(height!==null&&(height<100||height>230)){ $("profileFeedback").textContent="Enter a height between 100 and 230 cm."; return; }
     await setSetting("profile",{...(await getSetting("profile",{})),name:$("profileName").value.trim(),age,height,weight:Number($("profileWeight").value)||null,experience:$("profileExperience").value,units:$("profileUnits").value,activity:$("profileActivity").value,goal:$("profileGoal").value,bodyType:$("profileBodyType")?.value||"masculine"});
+    applyBodyType($("profileBodyType")?.value||"masculine");
     await applyProfileGreeting();
     $("profileFeedback").textContent="Profile saved on this device."; applyBodyType($("profileBodyType")?.value||"masculine");
   });
