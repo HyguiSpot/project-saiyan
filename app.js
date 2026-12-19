@@ -216,7 +216,8 @@ function applyBodyType(type="masculine") {
   const choice=$("bodyTypeChoice"); if(choice) choice.value=value;
   ["Front","Back"].forEach(side=>{
     const image=$("body"+side+"Image");
-    const key=value+"-"+side.toLowerCase();
+    const artworkType = value==="masculine" ? "male" : value==="feminine" ? "female" : "neutral";
+    const key=artworkType+"-"+side.toLowerCase();
     if(image && BODY_ARTWORK[key]) image.src=BODY_ARTWORK[key];
   });
 }

@@ -284,3 +284,21 @@ body[data-theme="neutral"] .page-title h2 { color:var(--accent2); }
 .body-zone-overlay .body-zone { pointer-events:all; fill:rgba(255,255,255,.025); stroke:rgba(255,255,255,.68); stroke-width:1.55; cursor:pointer; }
 .body-zone-overlay .body-zone:hover { fill:rgba(255,255,255,.20); }
 .body-zone-overlay .body-zone.trained { fill:color-mix(in srgb,var(--accent) 48%,transparent)!important; stroke:var(--accent); stroke-width:2.4; }
+
+/* Stage 1.6 — muscle overlays should read as highlighted anatomy, not a second mannequin */
+.body-zone-overlay .body-zone {
+  fill: rgba(15,22,34,.10);
+  stroke: rgba(255,255,255,.76);
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.body-zone-overlay .body-zone:hover {
+  fill: color-mix(in srgb, var(--accent) 25%, transparent);
+  stroke: var(--accent);
+}
+.body-zone-overlay .body-zone.trained {
+  fill: color-mix(in srgb, var(--accent) 62%, transparent) !important;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
