@@ -12,6 +12,26 @@ const muscleGroups = [
   ["quadriceps","Quadriceps"],["hamstrings","Hamstrings"],["calves","Calves"]
 ];
 
+const rankTiers = [
+  {min:1,max:5,classic:"Saiyan Initiate",rose:"Rising Saiyan",neutral:"Warrior Initiate"},
+  {min:6,max:10,classic:"Saiyan Warrior",rose:"Radiant Warrior",neutral:"Warrior Adept"},
+  {min:11,max:20,classic:"Elite Warrior",rose:"Super Saiyan Rose",neutral:"Elite Warrior"},
+  {min:21,max:30,classic:"Super Saiyan",rose:"Rose Ascendant",neutral:"Ascendant Warrior"},
+  {min:31,max:40,classic:"Super Saiyan 2",rose:"Eternal Radiance",neutral:"Ascended Warrior"},
+  {min:41,max:50,classic:"Super Saiyan 3",rose:"Divine Radiance",neutral:"Master Warrior"},
+  {min:51,max:75,classic:"God Ki",rose:"Divine Saiyan Rose",neutral:"God Ki"},
+  {min:76,max:99,classic:"Super Saiyan Blue",rose:"Celestial Rose",neutral:"Azure Warrior"},
+  {min:100,max:Infinity,classic:"Legendary Saiyan",rose:"Legendary Rose",neutral:"Legendary Warrior"}
+];
+const achievements = [
+  {id:"first-workout",name:"First Battle",desc:"Complete your first workout",test:s=>s.workouts.length>=1},
+  {id:"five-workouts",name:"Consistency Warrior",desc:"Complete five workouts",test:s=>s.workouts.length>=5},
+  {id:"ten-workouts",name:"Limit Breaker",desc:"Complete ten workouts",test:s=>s.workouts.length>=10},
+  {id:"hydration",name:"Hydration Master",desc:"Reach the daily water target",test:s=>s.water>=2500},
+  {id:"recovery",name:"Recovery Protocol",desc:"Log a recovery session",test:s=>s.recovery.length>=1},
+  {id:"check-in",name:"Self Knowledge",desc:"Save a progress check-in",test:s=>s.measurements.length>=1}
+];
+
 const plans = [
   {day:"Monday",name:"Push Day",subtitle:"Chest + Shoulders + Triceps",type:"Strength",groups:["chest","shoulders","triceps"],items:[["Machine chest press","2 × 8–12"],["Incline dumbbell press","2 × 8–12"],["Machine shoulder press","2 × 8–12"],["Lateral raise","2 × 12–15"],["Cable triceps pressdown","2 × 10–15"]]},
   {day:"Tuesday",name:"Zone 2 Conditioning",subtitle:"Easy cardio + mobility",type:"Cardio",groups:[],items:[["Swim, cycle or brisk walk","25–35 min easy pace"],["Gentle mobility","5–10 min optional"]]},
@@ -119,11 +139,58 @@ async function awardXP(amount,reason) {
   const total=Number(await getSetting("totalXP",0))+amount;
   await setSetting("totalXP",total);
   updateXP(total);
+  renderJourney(total).catch(error=>console.warn("Journey display unavailable:",error));
 }
 function updateXP(total) {
   const level=Math.floor(total/100)+1;
   $("levelLabel").textContent=`LEVEL ${level}`;
   $("xpLabel").textContent=`${total} XP`;
+}
+function currentRank(level,theme="classic") {
+  const tier=rankTiers.find(x=>level>=x.min && level<=x.max)||rankTiers[rankTiers.length-1];
+  return tier[theme]||tier.classic;
+}
+async function renderJourney(total=null) {
+  if(!$("rankTitle")) return;
+  if(total===null) total=Number(await getSetting("totalXP",0));
+  const level=Math.floor(total/100)+1, within=total%100;
+  const theme=await getSetting("theme","classic");
+  const [workouts,recovery,measurements,water]=await Promise.all([
+    getRecords("workouts"),getRecords("recovery"),getRecords("measurements"),getRecords("hydration")
+  ]);
+  const todayWater=water.filter(x=>x.date===today()).reduce((sum,x)=>sum+(Number(x.ml)||0),0);
+  const state={workouts,recovery,measurements,water:todayWater};
+  const power=Math.max(0,Math.round(total+workouts.length*25+recovery.length*5));
+  $("rankTitle").textContent=currentRank(level,theme);
+  $("rankDescription").textContent=`Level ${level} · ${total} total XP. Keep training, recovering and showing up.`;
+  $("powerLevel").textContent=`POWER LEVEL ${power.toLocaleString()}`;
+  $("rankProgress").style.width=`${within}%`;
+  $("rankCurrent").textContent=`LEVEL ${level}`;
+  $("rankNext").textContent=`${100-within} XP to next level`;
+  $("questBoard").innerHTML=`
+    <div class="quest"><div><strong>Daily · Hydration Protocol</strong><small>${Math.min(todayWater,2500).toLocaleString()} / 2,500 ml</small></div><div class="quest-mini-track"><span style="width:${Math.min(100,todayWater/2500*100)}%"></span></div></div>
+    <div class="quest"><div><strong>Weekly · Strength Training</strong><small>${workouts.filter(x=>x.completed&&x.type==="Strength"&&isThisWeek(x.date)).length} / 3 sessions</small></div><div class="quest-mini-track"><span style="width:${Math.min(100,workouts.filter(x=>x.completed&&x.type==="Strength"&&isThisWeek(x.date)).length/3*100)}%"></span></div></div>`;
+  $("achievementStrip").innerHTML=achievements.map(a=>`<span class="achievement ${a.test(state)?"unlocked":""}" title="${a.desc}">${a.test(state)?"★":"◇"} ${a.name}</span>`).join("");
+  if($("rankRoadmap")) $("rankRoadmap").innerHTML=rankTiers.map(t=>`<div class="rank-item ${level>=t.min&&level<=t.max?"current":""}"><span>${t[theme]||t.classic}</span><small>Lv. ${t.min}${Number.isFinite(t.max)?`–${t.max}`:"+"}</small></div>`).join("");
+}
+async function applyAppearance() {
+  const theme=await getSetting("theme","classic");
+  document.body.dataset.theme=["classic","rose","neutral"].includes(theme)?theme:"classic";
+  const reduce=Boolean(await getSetting("reduceMotion",false));
+  document.body.classList.toggle("reduce-motion",reduce);
+  const choice=document.querySelector(`input[name="themeChoice"][value="${theme}"]`);
+  if(choice) choice.checked=true;
+  if($("reduceMotion")) $("reduceMotion").checked=reduce;
+}
+async function loadProfile() {
+  const profile=await getSetting("profile",{});
+  $("profileName").value=profile.name||"";
+  $("profileAge").value=profile.age||"";
+  $("profileHeight").value=profile.height||"";
+  $("profileActivity").value=profile.activity||"low";
+  $("profileGoal").value=profile.goal||"recomposition";
+  await applyAppearance();
+  await renderJourney();
 }
 async function refreshHome() {
   const [water,workouts,measurements,xp]=await Promise.all([getRecords("hydration"),getRecords("workouts"),getRecords("measurements"),getSetting("totalXP",0)]);
@@ -399,6 +466,20 @@ function bindEvents() {
     try{await importBackup(file);}catch(error){$("backupFeedback").textContent=error.message;}
     event.target.value="";
   });
+  $("saveProfile").addEventListener("click",async()=>{
+    const age=Number($("profileAge").value)||null, height=Number($("profileHeight").value)||null;
+    if(age!==null&&(age<13||age>100)){ $("profileFeedback").textContent="Enter an age between 13 and 100."; return; }
+    if(height!==null&&(height<100||height>230)){ $("profileFeedback").textContent="Enter a height between 100 and 230 cm."; return; }
+    await setSetting("profile",{name:$("profileName").value.trim(),age,height,activity:$("profileActivity").value,goal:$("profileGoal").value});
+    $("profileFeedback").textContent="Profile saved on this device.";
+  });
+  $("saveAppearance").addEventListener("click",async()=>{
+    const theme=document.querySelector('input[name="themeChoice"]:checked')?.value||"classic";
+    await setSetting("theme",theme);
+    await setSetting("reduceMotion",$("reduceMotion").checked);
+    await applyAppearance(); await renderJourney();
+    $("appearanceFeedback").textContent="Transformation theme saved.";
+  });
 }
 async function init() {
   try {
@@ -410,6 +491,7 @@ async function init() {
   }
   try {
     bindEvents();
+    await loadProfile();
     await renderTraining();
     renderMeals();
     await refreshAll();

@@ -26,6 +26,7 @@
     <button class="tab" data-tab="nutrition">Nutrition</button>
     <button class="tab" data-tab="recovery">Recovery</button>
     <button class="tab" data-tab="progress">Progress</button>
+     <button class="tab" data-tab="profile">Profile</button>
   </nav>
 
   <main>
@@ -34,6 +35,13 @@
         <div><p class="eyebrow">MISSION CONTROL</p><h2 id="greeting">Your mission starts here.</h2><p class="muted" id="todayText"></p></div>
         <div class="hero-mark">超</div>
       </div>
+      <article class="panel journey-panel">
+        <div class="section-head"><div><p class="eyebrow">SAIYAN JOURNEY</p><h3 id="rankTitle">Saiyan Initiate</h3></div><span class="tag" id="powerLevel">POWER LEVEL 0</span></div>
+        <p class="muted tiny" id="rankDescription">Your journey begins with consistency.</p>
+        <div class="journey-track"><div id="rankProgress" class="progress-fill"></div></div>
+        <div class="journey-meta"><span id="rankCurrent">LEVEL 1</span><span id="rankNext">100 XP to next level</span></div>
+        <div class="quest-board" id="questBoard"></div><div class="achievement-strip" id="achievementStrip"></div>
+      </article>
       <div class="grid three">
         <article class="stat panel"><span>Today's water</span><strong id="waterStat">0 ml</strong><small>Target: 2,500 ml</small></article>
         <article class="stat panel"><span>Workouts logged</span><strong id="workoutStat">0</strong><small>Keep showing up</small></article>
@@ -234,6 +242,37 @@
         </article>
       </div>
       <article class="panel"><div class="section-head"><h3>Weight history</h3><span class="tag">Recent entries</span></div><div id="weightHistory" class="history"></div></article>
+    </section>
+
+    <section id="profile" class="page">
+      <div class="page-title"><p class="eyebrow">YOUR SAIYAN IDENTITY</p><h2>Profile &amp; Settings</h2><p class="muted">Personalize your journey, targets and transformation style. You can change these choices at any time.</p></div>
+      <article class="panel">
+        <div class="section-head"><h3>Personal profile</h3><span class="tag">Stored on this device</span></div>
+        <div class="profile-grid">
+          <label>Display name<input id="profileName" type="text" maxlength="40" placeholder="Your name or nickname"></label>
+          <label>Age<input id="profileAge" type="number" min="13" max="100" placeholder="Years"></label>
+          <label>Height (cm)<input id="profileHeight" type="number" min="100" max="230" step="0.1" placeholder="e.g. 175"></label>
+          <label>Activity outside training<select id="profileActivity"><option value="low">Mostly sitting</option><option value="light">Lightly active</option><option value="moderate">Moderately active</option><option value="high">Very active</option></select></label>
+          <label>Primary goal<select id="profileGoal"><option value="recomposition">Lose fat &amp; build/maintain muscle</option><option value="muscle">Build muscle</option><option value="fat-loss">Lose body fat</option><option value="fitness">Improve general fitness</option><option value="strength">Build strength</option></select></label>
+        </div>
+        <button id="saveProfile" class="primary">Save profile</button><p id="profileFeedback" class="feedback" aria-live="polite"></p>
+        <p class="tiny muted">Profile details are optional. Your saved training and progress history is not changed when you edit them.</p>
+      </article>
+      <article class="panel">
+        <div class="section-head"><h3>Transformation theme</h3><span class="tag">Choose your style</span></div>
+        <div class="theme-options">
+          <label class="theme-choice"><input type="radio" name="themeChoice" value="classic"><span><strong>Classic Saiyan</strong><small>Black · orange · gold. The original battle-ready energy.</small></span></label>
+          <label class="theme-choice"><input type="radio" name="themeChoice" value="rose"><span><strong>Saiyan Rose</strong><small>Black · deep pink · silver. Fierce female-Saiyan-inspired energy.</small></span></label>
+          <label class="theme-choice"><input type="radio" name="themeChoice" value="neutral"><span><strong>Neutral</strong><small>Black · electric blue · silver.</small></span></label>
+        </div>
+        <label class="toggle-line"><input id="reduceMotion" type="checkbox"> Reduce transformation and interface animations</label>
+        <button id="saveAppearance" class="secondary">Save appearance</button><p id="appearanceFeedback" class="feedback" aria-live="polite"></p>
+        <p class="tiny muted">Every theme has the same training tools, quests, transformations and rewards. Any user can choose any theme.</p>
+      </article>
+      <article class="panel">
+        <div class="section-head"><h3>Rank progression</h3><span class="tag">Earn XP through consistency</span></div>
+        <div id="rankRoadmap" class="rank-roadmap"></div>
+      </article>
     </section>
 
     <section class="panel data-panel">

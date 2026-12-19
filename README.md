@@ -38,3 +38,13 @@ The calorie and protein numbers shown are provisional estimates, not medical adv
 
 ## Training history update
 Completed workout sessions are retained in IndexedDB and shown in Training History, grouped by Monday–Sunday week. Exercise personal bests are calculated from the highest numeric logged working weight for each exercise. The weekly muscle tracker is a separate current-week view and does not delete history.
+
+
+## Version 3.0 — Saiyan Journey and personalization
+- Added a profile page with optional display name, age, height, activity and goal settings.
+- Added Classic Saiyan, Saiyan Rose and Neutral colour themes. Themes change presentation only; features and progression remain identical.
+- Added rank progression, Power Level and achievement milestones. Progress is derived from existing XP and saved activity.
+- Added an optional reduced-motion setting.
+- Existing IndexedDB database name, version and stores are preserved. No database reset or migration is required.
+- The profile and appearance settings are saved in the existing `settings` store.
+- The app remains offline-first; the service-worker cache was incremented to v9 so updated files replace the previous shell.
