@@ -63,9 +63,9 @@
       <article class="panel">
         <div class="section-head"><div><p class="eyebrow">FIELD NOTES</p><h3>Starting targets</h3></div><span class="tag">Adjust with results</span></div>
         <div class="grid three targets">
-          <div><small>Calories</small><strong>~2,600 kcal</strong></div>
-          <div><small>Protein</small><strong>~190 g</strong></div>
-          <div><small>Sleep</small><strong>7–9 hours</strong></div>
+          <div><small>Calories</small><strong id="targetCalories">~2,600 kcal</strong></div>
+          <div><small>Protein</small><strong id="targetProtein">~190 g</strong></div>
+          <div><small>Sleep</small><strong id="targetSleep">7–9 hours</strong></div>
         </div>
         <p class="muted tiny">Starting estimates, not fixed prescriptions. Review your 2–3 week weight trend, waist and gym performance before adjusting.</p>
       </article>
@@ -251,6 +251,9 @@
         <div class="profile-grid">
           <label>Display name<input id="profileName" type="text" maxlength="40" placeholder="Your name or nickname"></label>
           <label>Age<input id="profileAge" type="number" min="13" max="100" placeholder="Years"></label>
+          <label>Current weight (kg)<input id="profileWeight" type="number" min="30" max="350" step="0.1" placeholder="Optional"></label>
+          <label>Experience level<select id="profileExperience"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
+          <label>Units<select id="profileUnits"><option value="metric">Metric (kg, cm)</option><option value="imperial">Imperial (lb, ft/in)</option></select></label>
           <label>Height (cm)<input id="profileHeight" type="number" min="100" max="230" step="0.1" placeholder="e.g. 175"></label>
           <label>Activity outside training<select id="profileActivity"><option value="low">Mostly sitting</option><option value="light">Lightly active</option><option value="moderate">Moderately active</option><option value="high">Very active</option></select></label>
           <label>Primary goal<select id="profileGoal"><option value="recomposition">Lose fat &amp; build/maintain muscle</option><option value="muscle">Build muscle</option><option value="fat-loss">Lose body fat</option><option value="fitness">Improve general fitness</option><option value="strength">Build strength</option></select></label>
@@ -265,9 +268,18 @@
           <label class="theme-choice"><input type="radio" name="themeChoice" value="rose"><span><strong>Saiyan Rose</strong><small>Black · deep pink · silver. Fierce female-Saiyan-inspired energy.</small></span></label>
           <label class="theme-choice"><input type="radio" name="themeChoice" value="neutral"><span><strong>Neutral</strong><small>Black · electric blue · silver.</small></span></label>
         </div>
-        <label class="toggle-line"><input id="reduceMotion" type="checkbox"> Reduce transformation and interface animations</label>
+        <label>Animation intensity<select id="animationIntensity"><option value="off">Off</option><option value="reduced">Reduced</option><option value="normal" selected>Normal</option><option value="full">Full</option></select></label>
+        <label class="toggle-line"><input id="soundEffects" type="checkbox"> Sound effects</label>
+        <label class="toggle-line"><input id="reduceMotion" type="checkbox"> Respect reduced-motion accessibility preference</label>
         <button id="saveAppearance" class="secondary">Save appearance</button><p id="appearanceFeedback" class="feedback" aria-live="polite"></p>
         <p class="tiny muted">Every theme has the same training tools, quests, transformations and rewards. Any user can choose any theme.</p>
+      </article>
+      <article class="panel animation-chamber">
+        <div class="section-head"><h3>Animation Test Chamber</h3><span class="tag">Preview effects</span></div>
+        <p class="muted tiny">Preview the visual effects before choosing your settings. Effects are local and optional.</p>
+        <div id="transformationPreview" class="transformation-preview" aria-live="polite"><div class="aura-ring"></div><strong id="previewTitle">BASE FORM</strong><span id="previewCaption">Ready when you are.</span></div>
+        <div class="button-row preview-buttons"><button class="secondary preview-effect" data-effect="ssj">Super Saiyan</button><button class="secondary preview-effect" data-effect="ssj2">Super Saiyan 2</button><button class="secondary preview-effect" data-effect="rose">Saiyan Rose</button></div>
+        <div class="button-row preview-buttons"><button class="secondary preview-effect" data-effect="level">Level up</button><button class="secondary preview-effect" data-effect="achievement">Achievement</button><button class="secondary preview-effect" data-effect="quest">Quest complete</button></div>
       </article>
       <article class="panel">
         <div class="section-head"><h3>Rank progression</h3><span class="tag">Earn XP through consistency</span></div>
@@ -285,6 +297,29 @@
     </section>
   </main>
 
+  <div id="onboarding" class="onboarding-backdrop" hidden>
+    <section class="onboarding-card" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+      <p class="eyebrow">YOUR SAIYAN JOURNEY BEGINS</p><h2 id="onboardingTitle">Awaken your potential.</h2>
+      <p class="muted">Choose your identity and style. You can change everything later in Profile.</p>
+      <label>Saiyan name / nickname<input id="onboardName" maxlength="40" placeholder="e.g. Kakarot" autocomplete="nickname"></label>
+      <div class="profile-grid">
+        <label>Age (optional)<input id="onboardAge" type="number" min="13" max="100" placeholder="Years"></label>
+        <label>Height in cm (optional)<input id="onboardHeight" type="number" min="100" max="230" step="0.1" placeholder="e.g. 175"></label>
+        <label>Experience<select id="onboardExperience"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
+        <label>Main goal<select id="onboardGoal"><option value="recomposition">Lose fat & build/maintain muscle</option><option value="muscle">Build muscle</option><option value="fat-loss">Lose body fat</option><option value="fitness">Improve general fitness</option><option value="strength">Build strength</option></select></label>
+      </div>
+      <p class="eyebrow">CHOOSE YOUR AURA</p>
+      <div class="theme-options onboarding-themes">
+        <label class="theme-choice"><input type="radio" name="onboardTheme" value="classic" checked><span><strong>Classic Saiyan</strong><small>Orange · gold</small></span></label>
+        <label class="theme-choice"><input type="radio" name="onboardTheme" value="rose"><span><strong>Saiyan Rose</strong><small>Pink · silver</small></span></label>
+        <label class="theme-choice"><input type="radio" name="onboardTheme" value="neutral"><span><strong>Neutral</strong><small>Blue · silver</small></span></label>
+      </div>
+      <label>Animation intensity<select id="onboardIntensity"><option value="off">Off</option><option value="reduced">Reduced</option><option value="normal" selected>Normal</option><option value="full">Full</option></select></label>
+      <label class="toggle-line"><input id="onboardSound" type="checkbox"> Enable sound effects</label>
+      <button id="finishOnboarding" class="primary">Enter my journey</button>
+      <p class="tiny muted">All information is saved only in this browser on this device. Optional details can be skipped.</p>
+    </section>
+  </div>
   <footer><span>PROJECT SAIYAN</span><span>Built for consistency, not perfection.</span></footer>
   <script src="./app.js"></script>
 </body>

@@ -92,3 +92,27 @@ body[data-theme="neutral"] .journey-panel{background:linear-gradient(130deg,#192
 .quest strong,.quest small{display:block}.quest strong{font-size:.78rem}.quest small{font-size:.7rem;color:var(--muted);margin-top:3px}
 .quest-mini-track{height:6px;border-radius:99px;background:#30394a;overflow:hidden}.quest-mini-track span{display:block;height:100%;background:var(--accent);border-radius:99px}
 @media(max-width:600px){.quest-board{grid-template-columns:1fr}}
+
+/* v3.1 Stage 1 — onboarding, profile controls and transformation previews */
+.onboarding-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:rgba(3,6,12,.88);backdrop-filter:blur(12px);overflow:auto}
+.onboarding-backdrop[hidden]{display:none}
+.onboarding-card{width:min(720px,100%);max-height:94vh;overflow:auto;background:#111925;border:1px solid var(--accent);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 20px 90px #000b}
+.onboarding-card h2{margin:5px 0 8px;font-size:clamp(1.7rem,5vw,2.4rem)}
+.onboarding-card>label,.onboarding-card .profile-grid label{display:grid;gap:7px;margin:12px 0;color:var(--text);font-size:.84rem;font-weight:650}
+.onboarding-card input:not([type=checkbox]),.onboarding-card select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b111b;color:var(--text);font:inherit}
+.onboarding-card .primary{width:100%;margin-top:14px;min-height:48px}
+.onboarding-themes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.animation-chamber{overflow:hidden}
+.transformation-preview{position:relative;isolation:isolate;min-height:170px;margin:14px 0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:radial-gradient(ellipse at center,#29364b 0,#111925 65%);text-align:center}
+.transformation-preview strong{font-size:clamp(1.25rem,4vw,2rem);letter-spacing:.1em;color:#fff;text-shadow:0 0 16px var(--accent)}
+.transformation-preview span{color:var(--muted);font-size:.82rem}
+.aura-ring{position:absolute;z-index:-1;width:115px;height:115px;border:3px solid var(--accent);border-radius:50%;box-shadow:0 0 22px var(--accent),inset 0 0 20px var(--accent);opacity:.2;transform:scale(.7)}
+.transformation-preview[class*="effect-"] .aura-ring{animation:aura-rise .85s ease-out both}
+.transformation-preview.effect-ssj{--accent:#ffc94a;background:radial-gradient(ellipse at center,#59451c,#111925 70%)}
+.transformation-preview.effect-ssj2{--accent:#9ddcff;background:radial-gradient(ellipse at center,#263f58,#111925 70%)}
+.transformation-preview.effect-rose{--accent:#ff69b4;background:radial-gradient(ellipse at center,#51213f,#111925 70%)}
+.transformation-preview.effect-level{--accent:#ffbd55}.transformation-preview.effect-achievement{--accent:#8fe0b0}.transformation-preview.effect-quest{--accent:#75b9ff}
+.transformation-preview.no-flash .aura-ring{animation:none;opacity:.65;transform:scale(1)}
+@keyframes aura-rise{0%{opacity:0;transform:scale(.35)}45%{opacity:.9}100%{opacity:.35;transform:scale(1.65)}}
+@media(max-width:600px){.onboarding-themes{grid-template-columns:1fr}.preview-buttons button{flex:1 1 42%;font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){.transformation-preview .aura-ring{animation:none!important}}

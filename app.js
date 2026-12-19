@@ -173,6 +173,41 @@ async function renderJourney(total=null) {
   $("achievementStrip").innerHTML=achievements.map(a=>`<span class="achievement ${a.test(state)?"unlocked":""}" title="${a.desc}">${a.test(state)?"★":"◇"} ${a.name}</span>`).join("");
   if($("rankRoadmap")) $("rankRoadmap").innerHTML=rankTiers.map(t=>`<div class="rank-item ${level>=t.min&&level<=t.max?"current":""}"><span>${t[theme]||t.classic}</span><small>Lv. ${t.min}${Number.isFinite(t.max)?`–${t.max}`:"+"}</small></div>`).join("");
 }
+async function applyProfileGreeting() {
+  const profile=await getSetting("profile",{});
+  const name=(profile.name||"").trim();
+  $("greeting").textContent=name?`Welcome back, ${name}. Ready to get stronger?`:"Your mission starts here.";
+  const weight=Number(profile.weight)||null;
+  if(weight && !((await getRecords("measurements")).length)) $("weightStat").textContent=`${weight} kg`;
+  const goal=profile.goal||"recomposition";
+  const calories=goal==="fat-loss"?2400:goal==="muscle"?2800:goal==="fitness"?2500:2600;
+  const protein=goal==="muscle"?190:goal==="fat-loss"?185:190;
+  $("targetCalories").textContent=`~${calories.toLocaleString()} kcal`;
+  $("targetProtein").textContent=`~${protein} g`;
+}
+function showOnboarding(show=true) { $("onboarding").hidden=!show; }
+async function finishOnboarding() {
+  const age=Number($("onboardAge").value)||null, height=Number($("onboardHeight").value)||null;
+  if(age!==null&&(age<13||age>100)){alert("Enter an age between 13 and 100, or leave it blank.");return;}
+  if(height!==null&&(height<100||height>230)){alert("Enter a height between 100 and 230 cm, or leave it blank.");return;}
+  const theme=document.querySelector('input[name="onboardTheme"]:checked')?.value||"classic";
+  await setSetting("profile",{name:$("onboardName").value.trim(),age,height,weight:null,activity:"low",goal:$("onboardGoal").value,experience:$("onboardExperience").value,units:"metric"});
+  await setSetting("theme",theme); await setSetting("animationIntensity",$("onboardIntensity").value);
+  await setSetting("soundEffects",$("onboardSound").checked); await setSetting("reduceMotion",window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||false);
+  await setSetting("onboardingComplete",true); await applyAppearance(); await loadProfile(); await applyProfileGreeting(); showOnboarding(false);
+}
+async function previewTransformation(effect) {
+  const labels={ssj:["SUPER SAIYAN","Golden aura awakened."],ssj2:["SUPER SAIYAN 2","Lightning surges through your aura."],rose:["SAIYAN ROSE","Divine rose energy unleashed."],level:["LEVEL UP!","Your power has increased."],achievement:["ACHIEVEMENT UNLOCKED","A new milestone is yours."],quest:["QUEST COMPLETE","Mission accomplished."]};
+  const [title,caption]=labels[effect]||["BASE FORM","Ready when you are."];
+  const box=$("transformationPreview"); box.className=`transformation-preview effect-${effect}`;
+  $("previewTitle").textContent=title; $("previewCaption").textContent=caption;
+  const intensity=await getSetting("animationIntensity","normal");
+  if(intensity==="off"||intensity==="reduced"||await getSetting("reduceMotion",false)) box.classList.add("no-flash");
+  if(await getSetting("soundEffects",false)) playPreviewTone(effect);
+}
+function playPreviewTone(effect) {
+  try { const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)return; const ctx=new Ctx(); const osc=ctx.createOscillator(),gain=ctx.createGain(); osc.type="sine"; osc.frequency.value=effect==="rose"?660:effect==="ssj2"?520:440; gain.gain.setValueAtTime(.0001,ctx.currentTime); gain.gain.exponentialRampToValueAtTime(.045,ctx.currentTime+.03); gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.22); osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.23);osc.onended=()=>ctx.close(); } catch(e) { console.warn("Audio preview unavailable",e); }
+}
 async function applyAppearance() {
   const theme=await getSetting("theme","classic");
   document.body.dataset.theme=["classic","rose","neutral"].includes(theme)?theme:"classic";
@@ -181,16 +216,22 @@ async function applyAppearance() {
   const choice=document.querySelector(`input[name="themeChoice"][value="${theme}"]`);
   if(choice) choice.checked=true;
   if($("reduceMotion")) $("reduceMotion").checked=reduce;
+  if($("animationIntensity")) $("animationIntensity").value=await getSetting("animationIntensity","normal");
+  if($("soundEffects")) $("soundEffects").checked=Boolean(await getSetting("soundEffects",false));
 }
 async function loadProfile() {
   const profile=await getSetting("profile",{});
   $("profileName").value=profile.name||"";
   $("profileAge").value=profile.age||"";
+  $("profileWeight").value=profile.weight||"";
+  $("profileExperience").value=profile.experience||"beginner";
+  $("profileUnits").value=profile.units||"metric";
   $("profileHeight").value=profile.height||"";
   $("profileActivity").value=profile.activity||"low";
   $("profileGoal").value=profile.goal||"recomposition";
   await applyAppearance();
   await renderJourney();
+  await applyProfileGreeting();
 }
 async function refreshHome() {
   const [water,workouts,measurements,xp]=await Promise.all([getRecords("hydration"),getRecords("workouts"),getRecords("measurements"),getSetting("totalXP",0)]);
@@ -470,16 +511,21 @@ function bindEvents() {
     const age=Number($("profileAge").value)||null, height=Number($("profileHeight").value)||null;
     if(age!==null&&(age<13||age>100)){ $("profileFeedback").textContent="Enter an age between 13 and 100."; return; }
     if(height!==null&&(height<100||height>230)){ $("profileFeedback").textContent="Enter a height between 100 and 230 cm."; return; }
-    await setSetting("profile",{name:$("profileName").value.trim(),age,height,activity:$("profileActivity").value,goal:$("profileGoal").value});
+    await setSetting("profile",{...(await getSetting("profile",{})),name:$("profileName").value.trim(),age,height,weight:Number($("profileWeight").value)||null,experience:$("profileExperience").value,units:$("profileUnits").value,activity:$("profileActivity").value,goal:$("profileGoal").value});
+    await applyProfileGreeting();
     $("profileFeedback").textContent="Profile saved on this device.";
   });
   $("saveAppearance").addEventListener("click",async()=>{
     const theme=document.querySelector('input[name="themeChoice"]:checked')?.value||"classic";
     await setSetting("theme",theme);
     await setSetting("reduceMotion",$("reduceMotion").checked);
+    await setSetting("animationIntensity",$("animationIntensity").value);
+    await setSetting("soundEffects",$("soundEffects").checked);
     await applyAppearance(); await renderJourney();
-    $("appearanceFeedback").textContent="Transformation theme saved.";
+    $("appearanceFeedback").textContent="Transformation settings saved.";
   });
+  $("finishOnboarding").addEventListener("click",()=>finishOnboarding().catch(e=>alert(`Couldn't save profile: ${e.message}`)));
+  document.querySelectorAll(".preview-effect").forEach(button=>button.addEventListener("click",()=>previewTransformation(button.dataset.effect)));
 }
 async function init() {
   try {
@@ -495,6 +541,7 @@ async function init() {
     await renderTraining();
     renderMeals();
     await refreshAll();
+    if(!(await getSetting("onboardingComplete",false))) showOnboarding(true);
     if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) {
       navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Offline setup unavailable:",error));
     }
