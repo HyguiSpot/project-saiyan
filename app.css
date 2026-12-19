@@ -189,3 +189,51 @@ body[data-theme="neutral"] .journey-panel{background:linear-gradient(130deg,#192
   .body-figure { max-width: 100%; }
   .body-map-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* v3.1 Stage 1.2 — dimensional athletic pose and theme-wide accents */
+.body-figure { width:100%; max-width:225px; height:auto; display:block; margin:auto; overflow:visible; }
+.body-figure .anatomy-base { filter: drop-shadow(0 5px 5px #0009); }
+.body-figure .body-zone {
+  fill: url(#zonefront);
+  stroke: #1b293b;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  opacity: .98;
+  cursor: default;
+  filter: drop-shadow(0 2px 2px #0009);
+}
+.body-figure.back .body-zone { fill: url(#zoneback); }
+.body-figure .body-zone.trained {
+  fill: var(--accent) !important;
+  stroke: color-mix(in srgb, var(--accent) 55%, white);
+  filter: drop-shadow(0 0 7px var(--accentGlow));
+}
+.body-figure .anatomy-detail { pointer-events:none; }
+.body-figure-wrap {
+  background: radial-gradient(ellipse at 50% 35%, #29394e 0, #141e2c 55%, #101722 100%);
+  padding: 12px 8px 15px;
+}
+.body-tracker[data-body-type="feminine"] .body-figure { transform: scaleX(.94); }
+.body-tracker[data-body-type="feminine"] .body-figure .anatomy-base { filter: drop-shadow(0 5px 5px #0009) saturate(.92); }
+.body-tracker[data-body-type="neutral"] .body-figure { transform: scaleX(.97); }
+body[data-theme="classic"] .hero-mark { color:#f59b38; text-shadow:0 0 22px #f59b3855; }
+body[data-theme="rose"] .hero-mark { color:#f05a9d; text-shadow:0 0 22px #f05a9d66; }
+body[data-theme="neutral"] .hero-mark { color:#b5d9ff; text-shadow:0 0 22px #75b9ff66; }
+body[data-theme="rose"] .topbar h1 span,
+body[data-theme="rose"] .eyebrow,
+body[data-theme="rose"] .page-title h2 { color:var(--accent2); }
+body[data-theme="neutral"] .topbar h1 span,
+body[data-theme="neutral"] .eyebrow,
+body[data-theme="neutral"] .page-title h2 { color:var(--accent2); }
+
+/* Theme identity accents for the app mark and headings */
+body[data-theme="classic"] .hero-mark { color:#f59b38; }
+body[data-theme="rose"] .hero-mark { color:#f05a9d; }
+body[data-theme="neutral"] .hero-mark { color:#b5d9ff; }
+body[data-theme="rose"] .topbar h1 span,
+body[data-theme="rose"] .eyebrow,
+body[data-theme="rose"] .page-title h2 { color:var(--accent2); }
+body[data-theme="neutral"] .topbar h1 span,
+body[data-theme="neutral"] .eyebrow,
+body[data-theme="neutral"] .page-title h2 { color:var(--accent2); }

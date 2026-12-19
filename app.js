@@ -191,7 +191,7 @@ async function finishOnboarding() {
   if(age!==null&&(age<13||age>100)){alert("Enter an age between 13 and 100, or leave it blank.");return;}
   if(height!==null&&(height<100||height>230)){alert("Enter a height between 100 and 230 cm, or leave it blank.");return;}
   const theme=document.querySelector('input[name="onboardTheme"]:checked')?.value||"classic";
-  await setSetting("profile",{name:$("onboardName").value.trim(),age,height,weight:null,activity:"low",goal:$("onboardGoal").value,experience:$("onboardExperience").value,units:"metric"});
+  await setSetting("profile",{name:$("onboardName").value.trim(),age,height,weight:null,activity:"low",goal:$("onboardGoal").value,experience:$("onboardExperience").value,units:"metric",bodyType:$("onboardBodyType")?.value||"masculine"});
   await setSetting("theme",theme); await setSetting("animationIntensity",$("onboardIntensity").value);
   await setSetting("soundEffects",$("onboardSound").checked); await setSetting("reduceMotion",window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||false);
   await setSetting("onboardingComplete",true); await applyAppearance(); await loadProfile(); await applyProfileGreeting(); showOnboarding(false);
@@ -208,9 +208,14 @@ async function previewTransformation(effect) {
 function playPreviewTone(effect) {
   try { const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)return; const ctx=new Ctx(); const osc=ctx.createOscillator(),gain=ctx.createGain(); osc.type="sine"; osc.frequency.value=effect==="rose"?660:effect==="ssj2"?520:440; gain.gain.setValueAtTime(.0001,ctx.currentTime); gain.gain.exponentialRampToValueAtTime(.045,ctx.currentTime+.03); gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.22); osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.23);osc.onended=()=>ctx.close(); } catch(e) { console.warn("Audio preview unavailable",e); }
 }
+function applyBodyType(type="masculine") {
+  const tracker=document.querySelector(".body-tracker");
+  if(tracker) tracker.dataset.bodyType=["masculine","feminine","neutral"].includes(type)?type:"masculine";
+}
 async function applyAppearance() {
   const theme=await getSetting("theme","classic");
   document.body.dataset.theme=["classic","rose","neutral"].includes(theme)?theme:"classic";
+  const profile=await getSetting("profile",{}); applyBodyType(profile.bodyType||"masculine");
   const reduce=Boolean(await getSetting("reduceMotion",false));
   document.body.classList.toggle("reduce-motion",reduce);
   const choice=document.querySelector(`input[name="themeChoice"][value="${theme}"]`);
@@ -229,6 +234,7 @@ async function loadProfile() {
   $("profileHeight").value=profile.height||"";
   $("profileActivity").value=profile.activity||"low";
   $("profileGoal").value=profile.goal||"recomposition";
+  if($("profileBodyType")) $("profileBodyType").value=profile.bodyType||"masculine";
   await applyAppearance();
   await renderJourney();
   await applyProfileGreeting();
@@ -511,9 +517,9 @@ function bindEvents() {
     const age=Number($("profileAge").value)||null, height=Number($("profileHeight").value)||null;
     if(age!==null&&(age<13||age>100)){ $("profileFeedback").textContent="Enter an age between 13 and 100."; return; }
     if(height!==null&&(height<100||height>230)){ $("profileFeedback").textContent="Enter a height between 100 and 230 cm."; return; }
-    await setSetting("profile",{...(await getSetting("profile",{})),name:$("profileName").value.trim(),age,height,weight:Number($("profileWeight").value)||null,experience:$("profileExperience").value,units:$("profileUnits").value,activity:$("profileActivity").value,goal:$("profileGoal").value});
+    await setSetting("profile",{...(await getSetting("profile",{})),name:$("profileName").value.trim(),age,height,weight:Number($("profileWeight").value)||null,experience:$("profileExperience").value,units:$("profileUnits").value,activity:$("profileActivity").value,goal:$("profileGoal").value,bodyType:$("profileBodyType")?.value||"masculine"});
     await applyProfileGreeting();
-    $("profileFeedback").textContent="Profile saved on this device.";
+    $("profileFeedback").textContent="Profile saved on this device."; applyBodyType($("profileBodyType")?.value||"masculine");
   });
   $("saveAppearance").addEventListener("click",async()=>{
     const theme=document.querySelector('input[name="themeChoice"]:checked')?.value||"classic";
