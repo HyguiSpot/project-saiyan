@@ -276,3 +276,11 @@ body[data-theme="neutral"] .page-title h2 { color:var(--accent2); }
 .body-figure-wrap { overflow:hidden; }
 .body-tracker[data-body-type="feminine"] .body-illustration { max-width:245px; }
 .body-tracker[data-body-type="neutral"] .body-illustration { max-width:245px; }
+
+/* Stage 1.5 — robust embedded art + artwork-aligned muscle overlays */
+.body-illustration { position:relative; width:100%; max-width:245px; aspect-ratio:3/5; margin:0 auto; }
+.body-figure-image { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; display:block; }
+.body-zone-overlay { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.body-zone-overlay .body-zone { pointer-events:all; fill:rgba(255,255,255,.025); stroke:rgba(255,255,255,.68); stroke-width:1.55; cursor:pointer; }
+.body-zone-overlay .body-zone:hover { fill:rgba(255,255,255,.20); }
+.body-zone-overlay .body-zone.trained { fill:color-mix(in srgb,var(--accent) 48%,transparent)!important; stroke:var(--accent); stroke-width:2.4; }

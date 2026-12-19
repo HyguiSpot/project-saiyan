@@ -1,5 +1,5 @@
-const CACHE_NAME = "project-saiyan-v13";
-const APP_SHELL = ["./", "./index.html", "./app.css", "./app.js", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png","./images/male-front.jpg","./images/male-back.jpg","./images/female-front.jpg","./images/female-back.jpg","./images/neutral-front.jpg","./images/neutral-back.jpg"];
+const CACHE_NAME = "project-saiyan-v14";
+const APP_SHELL = ["./", "./index.html", "./app.css", "./app.js", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
