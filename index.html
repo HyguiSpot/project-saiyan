@@ -80,6 +80,23 @@
           <div class="body-figure-wrap"><h4>FRONT</h4>
             <svg class="body-figure" viewBox="0 0 220 390" role="img" aria-label="Front body muscle map">
   <g class="anatomy-base">
+  <defs>
+    <linearGradient id="skinFront" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#263449"/><stop offset=".22" stop-color="#8190a4"/>
+      <stop offset=".48" stop-color="#c1cad5"/><stop offset=".72" stop-color="#78889e"/>
+      <stop offset="1" stop-color="#263449"/>
+    </linearGradient>
+    <linearGradient id="muscleFront" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a9b8ca"/><stop offset=".48" stop-color="#63748a"/>
+      <stop offset="1" stop-color="#35445a"/>
+    </linearGradient>
+    <radialGradient id="bodyGlowFront">
+      <stop offset="0" stop-color="#d8e0e9" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#d8e0e9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="110" cy="176" rx="72" ry="150" fill="url(#bodyGlowFront)" opacity=".55"/>
+
     <circle cx="110" cy="27" r="19"/>
     <path d="M98 48 L98 59 Q84 55 73 61 Q61 67 56 84 L45 119 Q41 132 51 136 Q61 140 66 128 L78 99 L75 151 Q72 169 77 188 L67 221 Q64 231 73 235 L79 301 Q80 313 90 313 Q99 313 100 302 L108 235 L112 235 L120 302 Q121 313 130 313 Q140 313 141 301 L147 235 Q156 231 153 221 L143 188 Q148 169 145 151 L142 99 L154 128 Q159 140 169 136 Q179 132 175 119 L164 84 Q159 67 147 61 Q136 55 122 59 L122 48 Z"/>
     <path d="M78 99 L68 133 L57 173 Q54 184 63 188 Q72 192 76 181 L89 145 Z"/>
@@ -88,6 +105,19 @@
     <path d="M112 231 Q129 231 137 226 L150 239 L146 309 L143 365 Q144 378 134 378 Q124 378 122 365 L112 312 Z"/>
     <path d="M77 302 L99 302 L98 365 Q96 378 86 378 Q76 378 77 365 Z"/>
     <path d="M121 302 L143 302 L143 365 Q144 378 134 378 Q124 378 122 365 Z"/>
+  </g>
+
+  <g class="anatomy-contours" fill="none" stroke="#d5deea" stroke-opacity=".42" stroke-width="2.1" stroke-linecap="round">
+    <path d="M75 77 Q88 62 105 67 M115 67 Q135 62 149 78"/>
+    <path d="M82 112 Q93 119 105 116 M115 116 Q128 119 138 112"/>
+    <path d="M92 124 Q88 147 94 170 M128 124 Q132 147 126 170"/>
+    <path d="M78 198 Q91 204 104 200 M116 200 Q130 204 142 198"/>
+    <path d="M88 245 Q92 270 88 294 M132 245 Q128 270 132 294"/>
+  </g>
+  <g class="anatomy-shadows" fill="none" stroke="#111b2a" stroke-opacity=".55" stroke-width="3" stroke-linecap="round">
+    <path d="M66 91 Q72 111 66 128 M154 91 Q148 111 154 128"/>
+    <path d="M107 74 L110 177 M113 74 L110 177"/>
+    <path d="M106 236 Q110 255 108 278 M114 236 Q110 255 112 278"/>
   </g>
   <g class="body-zone" data-muscle="shoulders">
     <path d="M63 77 Q68 62 84 61 L92 67 L82 94 Q69 103 58 93 Z"/>
@@ -121,6 +151,23 @@
           <div class="body-figure-wrap"><h4>BACK</h4>
             <svg class="body-figure" viewBox="0 0 220 390" role="img" aria-label="Back body muscle map">
   <g class="anatomy-base">
+  <defs>
+    <linearGradient id="skinBack" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#263449"/><stop offset=".22" stop-color="#8190a4"/>
+      <stop offset=".48" stop-color="#c1cad5"/><stop offset=".72" stop-color="#78889e"/>
+      <stop offset="1" stop-color="#263449"/>
+    </linearGradient>
+    <linearGradient id="muscleBack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a9b8ca"/><stop offset=".48" stop-color="#63748a"/>
+      <stop offset="1" stop-color="#35445a"/>
+    </linearGradient>
+    <radialGradient id="bodyGlowBack">
+      <stop offset="0" stop-color="#d8e0e9" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#d8e0e9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="110" cy="176" rx="72" ry="150" fill="url(#bodyGlowBack)" opacity=".55"/>
+
     <circle cx="110" cy="27" r="19"/>
     <path d="M98 48 L98 59 Q84 55 73 61 Q61 67 56 84 L45 119 Q41 132 51 136 Q61 140 66 128 L78 99 L75 151 Q72 169 77 188 L67 221 Q64 231 73 235 L79 301 Q80 313 90 313 Q99 313 100 302 L108 235 L112 235 L120 302 Q121 313 130 313 Q140 313 141 301 L147 235 Q156 231 153 221 L143 188 Q148 169 145 151 L142 99 L154 128 Q159 140 169 136 Q179 132 175 119 L164 84 Q159 67 147 61 Q136 55 122 59 L122 48 Z"/>
     <path d="M78 99 L68 133 L57 173 Q54 184 63 188 Q72 192 76 181 L89 145 Z"/>
@@ -129,6 +176,19 @@
     <path d="M112 231 Q129 231 137 226 L150 239 L146 309 L143 365 Q144 378 134 378 Q124 378 122 365 L112 312 Z"/>
     <path d="M77 302 L99 302 L98 365 Q96 378 86 378 Q76 378 77 365 Z"/>
     <path d="M121 302 L143 302 L143 365 Q144 378 134 378 Q124 378 122 365 Z"/>
+  </g>
+
+  <g class="anatomy-contours" fill="none" stroke="#d5deea" stroke-opacity=".42" stroke-width="2.1" stroke-linecap="round">
+    <path d="M75 77 Q88 62 105 67 M115 67 Q135 62 149 78"/>
+    <path d="M82 112 Q93 119 105 116 M115 116 Q128 119 138 112"/>
+    <path d="M92 124 Q88 147 94 170 M128 124 Q132 147 126 170"/>
+    <path d="M78 198 Q91 204 104 200 M116 200 Q130 204 142 198"/>
+    <path d="M88 245 Q92 270 88 294 M132 245 Q128 270 132 294"/>
+  </g>
+  <g class="anatomy-shadows" fill="none" stroke="#111b2a" stroke-opacity=".55" stroke-width="3" stroke-linecap="round">
+    <path d="M66 91 Q72 111 66 128 M154 91 Q148 111 154 128"/>
+    <path d="M107 74 L110 177 M113 74 L110 177"/>
+    <path d="M106 236 Q110 255 108 278 M114 236 Q110 255 112 278"/>
   </g>
   <g class="body-zone" data-muscle="shoulders">
     <path d="M63 77 Q68 62 84 61 L92 67 L82 94 Q69 103 58 93 Z"/>

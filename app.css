@@ -116,3 +116,76 @@ body[data-theme="neutral"] .journey-panel{background:linear-gradient(130deg,#192
 @keyframes aura-rise{0%{opacity:0;transform:scale(.35)}45%{opacity:.9}100%{opacity:.35;transform:scale(1.65)}}
 @media(max-width:600px){.onboarding-themes{grid-template-columns:1fr}.preview-buttons button{flex:1 1 42%;font-size:.76rem}}
 @media(prefers-reduced-motion:reduce){.transformation-preview .aura-ring{animation:none!important}}
+
+
+/* v3.1 Stage 1.1 — mobile-safe onboarding cards */
+.onboarding-card, .onboarding-card * { min-width: 0; }
+.onboarding-themes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 9px;
+}
+.onboarding-themes .theme-choice {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding: 12px 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.onboarding-themes .theme-choice span {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.onboarding-themes .theme-choice strong,
+.onboarding-themes .theme-choice small {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.onboarding-themes .theme-choice strong { line-height: 1.25; }
+.onboarding-themes .theme-choice small { line-height: 1.35; }
+@media (max-width: 760px) {
+  .onboarding-themes { grid-template-columns: 1fr; }
+  .onboarding-themes .theme-choice { padding: 11px 12px; }
+}
+
+
+/* v3.1 Stage 1.1 — sculpted, dimensional muscle-map finish */
+.anatomy-base circle, .anatomy-base path {
+  fill: url(#skinFront);
+  stroke: #9aa9bd;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 3px 3px #0008);
+}
+.body-figure-wrap:nth-child(2) .anatomy-base circle,
+.body-figure-wrap:nth-child(2) .anatomy-base path { fill: url(#skinBack); }
+.body-zone {
+  fill: url(#muscleFront);
+  stroke: #172235;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: .97;
+  filter: drop-shadow(0 2px 2px #0008);
+}
+.body-figure-wrap:nth-child(2) .body-zone { fill: url(#muscleBack); }
+.body-zone.trained {
+  fill: var(--orange);
+  stroke: #ffe0b5;
+  filter: drop-shadow(0 0 5px var(--accentGlow)) drop-shadow(0 2px 2px #0008);
+}
+.anatomy-contours, .anatomy-shadows { pointer-events: none; }
+.body-figure { max-width: 225px; }
+.body-figure-wrap {
+  background: radial-gradient(ellipse at 50% 34%, #26364a 0, #151f2d 48%, #101722 78%);
+}
+@media (max-width: 520px) {
+  .body-figure { max-width: 100%; }
+  .body-map-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
