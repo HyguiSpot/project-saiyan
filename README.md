@@ -60,3 +60,14 @@ Existing database name and version are unchanged; this update does not clear exi
 - Added personalized estimated daily targets and quest/achievement boards.
 - All personal records remain in local IndexedDB. No account, server database, analytics or cloud sync.
 Food nutrition values are estimates per 100 g; check product labels and adjust portions/entries as needed.
+
+
+## v3.1 Stage 3 — meal-first nutrition
+- Nutrition diary prioritizes complete meals from the existing four-week plan.
+- Planned meal portions automatically estimate calories, protein, carbohydrates and fat.
+- Common ingredients remain available inside a collapsed fallback section; the search list clears after an ingredient is selected.
+- Daily macro targets now show calories, protein, carbohydrates and fat, estimated from profile height, weight, age, activity and goal; BMI is displayed as a screening indicator only.
+- Target overrides remain editable and stored locally.
+- Evolution dashboard includes training-session history alongside body and nutrition summaries.
+- Meal macro values are estimates for the planned portions, not laboratory values. Verify quantities and labels when precision matters.
+- No cloud storage, accounts, remote food APIs or personal-data transmission.

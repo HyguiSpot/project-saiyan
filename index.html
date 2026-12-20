@@ -40,7 +40,7 @@
         <p class="muted tiny" id="rankDescription">Your journey begins with consistency.</p>
         <div class="journey-track"><div id="rankProgress" class="progress-fill"></div></div>
         <div class="journey-meta"><span id="rankCurrent">LEVEL 1</span><span id="rankNext">100 XP to next level</span></div>
-        <div class="quest-board" id="questBoard"></div><div class="achievement-strip" id="achievementStrip"></div>
+        <div class="quest-board" id="questBoard"></div><div id="achievementBoard" class="achievement-board"></div><div class="achievement-strip" id="achievementStrip"></div>
       </article>
       <div class="grid three">
         <article class="stat panel"><span>Today's water</span><strong id="waterStat">0 ml</strong><small>Target: 2,500 ml</small></article>
@@ -60,28 +60,8 @@
           <button class="primary" data-goto="training">Open training</button>
         </article>
       </div>
-      <article class="panel">
-        <div class="section-head"><div><p class="eyebrow">FIELD NOTES</p><h3>Personalized daily targets</h3><div id="personalTargets"></div>
-          <div class="grid two target-editors">
-            <label>Daily calorie target <input id="targetCalories" type="number" min="1200" max="6000" step="50"></label>
-            <label>Protein target (g) <input id="targetProtein" type="number" min="50" max="350" step="5"></label>
-            <label>Water target (ml) <input id="targetWater" type="number" min="500" max="6000" step="250"></label>
-            <label>Daily step target <input id="targetSteps" type="number" min="1000" max="30000" step="500"></label>
-          </div>
-          <button id="saveTargets" class="secondary">Save target adjustments</button>
-          <p id="targetFeedback" class="feedback" aria-live="polite"></p></div><span class="tag">Adjust with results</span></div>
-        <div class="grid three targets">
-          <div><small>Calories</small><strong id="targetCalories">~2,600 kcal</strong></div>
-          <div><small>Protein</small><strong id="targetProtein">~190 g</strong></div>
-          <div><small>Sleep</small><strong id="targetSleep">7–9 hours</strong></div>
-        </div>
-        <p class="muted tiny">Starting estimates, not fixed prescriptions. Review your 2–3 week weight trend, waist and gym performance before adjusting.</p>
-      </article>
-    <article class="panel">
-        <div class="section-head"><h3>Saiyan quests & achievements</h3><span class="tag">Earn XP</span></div>
-        <div id="questBoard" class="quest-board"></div>
-        <div id="achievementBoard" class="achievement-board"></div>
-      </article>
+      
+    
       </section>
 
     <section id="training" class="page">
@@ -126,50 +106,31 @@
     </section>
 
     <section id="nutrition" class="page">
-      <div class="page-title"><p class="eyebrow">FUEL THE MISSION</p><h2>Nutrition</h2><p class="muted">An economical four-week meal rotation. Portions and macros are estimates; adjust to your needs.</p></div>
-      <div class="grid two">
-        <article class="panel">
-          <h3>Daily food log</h3>
-          <label>Calories eaten<input id="caloriesInput" type="number" min="0" placeholder="e.g. 2500"></label>
-          <label>Protein (grams)<input id="proteinInput" type="number" min="0" placeholder="e.g. 180"></label>
-          <button id="saveNutrition" class="primary">Save today's totals</button>
-          <p id="nutritionFeedback" class="feedback" aria-live="polite"></p>
-        </article>
-        <article class="panel">
-          <h3>Personalized daily targets</h3><div id="personalTargets"></div>
-          <div class="grid two target-editors">
-            <label>Daily calorie target <input id="targetCalories" type="number" min="1200" max="6000" step="50"></label>
-            <label>Protein target (g) <input id="targetProtein" type="number" min="50" max="350" step="5"></label>
-            <label>Water target (ml) <input id="targetWater" type="number" min="500" max="6000" step="250"></label>
-            <label>Daily step target <input id="targetSteps" type="number" min="1000" max="30000" step="500"></label>
-          </div>
-          <button id="saveTargets" class="secondary">Save target adjustments</button>
-          <p id="targetFeedback" class="feedback" aria-live="polite"></p>
-          <div class="target-line"><span>Energy</span><strong>~2,600 kcal</strong></div>
-          <div class="target-line"><span>Protein</span><strong>~190 g</strong></div>
-          <p class="muted tiny">These are provisional starting points. Use trends over several weeks, not a single weigh-in.</p>
-        </article>
-      </div>
-      <article class="panel">
-        <div class="section-head"><h3>Food diary & macro calculator</h3><span class="tag">Offline food library</span></div>
-        <label>Search foods <input id="foodSearch" type="search" placeholder="Search oats, eggs, chicken, rice…"></label>
-        <div id="foodResults" class="food-results"></div>
-        <div class="grid two">
-          <label>Selected food <input id="selectedFoodName" readonly placeholder="Choose a food above"></label>
-          <label>Meal <select id="foodMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label>
-          <label>Amount (g) <input id="foodGrams" type="number" min="1" max="2000" step="1" value="100"></label>
-          <div class="macro-preview" id="foodMacroPreview">Choose a food to calculate macros.</div>
-        </div>
-        <button id="addFoodEntry" class="primary" disabled>Add to today's diary</button>
-        <div id="foodDiary" class="history"></div>
-        <div id="dailyMacroTotals" class="macro-totals"></div>
+      <div class="page-title"><p class="eyebrow">FUEL THE MISSION</p><h2>Nutrition</h2><p class="muted">Log complete meals from your four-week plan. Use individual ingredients only when you cook something different.</p></div>
+      <article class="panel"><div class="section-head"><h3>Your daily macro targets</h3><span class="tag">Calculated from your profile</span></div>
+        <div id="personalTargets"></div><p id="bmiInfo" class="tiny muted"></p>
+        <details class="target-adjust-details"><summary>Adjust my targets</summary><div class="grid two target-editors">
+          <label>Calories / day <input id="targetCalories" type="number" min="1200" max="6000" step="50"></label>
+          <label>Protein (g) <input id="targetProtein" type="number" min="50" max="350" step="5"></label>
+          <label>Water (ml) <input id="targetWater" type="number" min="500" max="6000" step="250"></label>
+          <label>Daily step target <input id="targetSteps" type="number" min="1000" max="30000" step="500"></label>
+        </div><button id="saveTargets" class="secondary">Save target adjustments</button><p id="targetFeedback" class="feedback" aria-live="polite"></p></details>
       </article>
-      <div class="section-head meal-heading"><h3>Four-week meal rotation</h3><select id="mealWeek" aria-label="Choose meal plan week"><option value="0">Week 1</option><option value="1">Week 2</option><option value="2">Week 3</option><option value="3">Week 4</option></select></div>
-      <div id="mealContent" class="grid two"></div>
-      <article class="panel">
-        <h3>Economical shopping staples</h3>
-        <div class="chips"><span>Oats</span><span>Eggs</span><span>Chicken</span><span>Tuna / sardines</span><span>Beans & lentils</span><span>Rice & pasta</span><span>Potatoes</span><span>Frozen vegetables</span><span>Seasonal fruit</span><span>Plain yogurt</span></div>
+      <article class="panel"><div class="section-head"><h3>Add a planned meal</h3><span class="tag">Four-week library</span></div>
+        <label>Meal plan week <select id="mealWeek"><option value="0">Week 1</option><option value="1">Week 2</option><option value="2">Week 3</option><option value="3">Week 4</option></select></label>
+        <div id="mealContent" class="meal-picker-list"></div><div class="grid two">
+          <label>Meal time <select id="foodMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label>
+          <label>Portion multiplier <select id="mealPortion"><option value="0.5">Half portion</option><option value="0.75">¾ portion</option><option value="1" selected>1 portion</option><option value="1.25">1¼ portions</option><option value="1.5">1½ portions</option><option value="2">2 portions</option></select></label>
+        </div><p id="mealMacroPreview" class="macro-preview">Choose a meal to see its estimated macros.</p><button id="addPlannedMeal" class="primary" disabled>Add meal to today's diary</button>
       </article>
+      <article class="panel"><div class="section-head"><h3>Today's food diary</h3><span class="tag">Daily totals</span></div><div id="foodDiary" class="history"></div><div id="dailyMacroTotals" class="macro-totals"></div><p class="tiny muted">Meal values are estimates for the listed recipe and portions. Brands, oils and exact quantities can change the totals.</p></article>
+      <details class="panel ingredient-fallback"><summary><strong>Log a different food or ingredient</strong></summary><p class="tiny muted">Use this only for foods outside the planned meal library.</p>
+        <label>Search common ingredients <input id="foodSearch" type="search" placeholder="Search oats, eggs, chicken, rice…"></label><div id="foodResults" class="food-results"></div>
+        <label>Selected ingredient <input id="selectedFoodName" readonly placeholder="Choose an ingredient"></label><div class="grid two"><label>Amount (g) <input id="foodGrams" type="number" min="1" max="2000" step="1" value="100"></label><div id="foodMacroPreview" class="macro-preview">Choose an ingredient.</div></div>
+        <button id="addFoodEntry" class="secondary" disabled>Add ingredient</button>
+      </details>
+      <details class="panel meal-rotation-details"><summary><strong>Browse the four-week meal plan</strong></summary><div id="mealRotationBrowse" class="grid two"></div></details>
+      <article class="panel"><h3>Economical shopping staples</h3><div class="chips"><span>Oats</span><span>Eggs</span><span>Chicken</span><span>Tuna / sardines</span><span>Beans & lentils</span><span>Rice & pasta</span><span>Potatoes</span><span>Frozen vegetables</span><span>Seasonal fruit</span><span>Plain yogurt</span></div></article>
     </section>
 
     <section id="recovery" class="page">
@@ -216,7 +177,7 @@
         <div class="section-head"><h3>Evolution dashboard</h3><select id="statsRange"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="all">All time</option></select></div>
         <div id="statsSummary" class="stats-summary"></div>
         <div class="grid two"><div><h4>Weight trend</h4><div id="weightChart" class="mini-chart"></div></div><div><h4>Waist trend</h4><div id="waistChart" class="mini-chart"></div></div></div>
-        <div><h4>Nutrition averages</h4><div id="nutritionChart" class="mini-chart"></div></div>
+        <div><h4>Nutrition averages</h4><div id="nutritionChart" class="mini-chart"></div></div><div><h4>Training sessions</h4><div id="trainingChart" class="mini-chart"></div></div>
       </article>
       <article class="panel"><div class="section-head"><h3>Weight history</h3><span class="tag">Recent entries</span></div><div id="weightHistory" class="history"></div></article>
     </section>

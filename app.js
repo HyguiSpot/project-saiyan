@@ -420,11 +420,43 @@ async function addWater(ml) {
   if(newTotal>=2500) await awardXP(10,"hydration-goal");
   await refreshHome();
 }
-function renderMeals() {
-  const week=Number($("mealWeek").value);
-  $("mealContent").innerHTML=meals[week].map((meal,i)=>`
-    <article class="panel meal-card"><p class="eyebrow">MEAL ${i+1}</p><h4>${meal[0]}</h4><strong>${meal[1]}</strong><p class="meal-meta">${meal[2]}</p></article>`).join("");
+
+const PLANNED_MEAL_MACROS = [
+ [{calories:560,protein:31,carbs:67,fat:18},{calories:650,protein:58,carbs:70,fat:12},{calories:330,protein:31,carbs:36,fat:7},{calories:610,protein:43,carbs:68,fat:18}],
+ [{calories:510,protein:28,carbs:69,fat:13},{calories:590,protein:58,carbs:57,fat:10},{calories:290,protein:14,carbs:32,fat:12},{calories:570,protein:34,carbs:61,fat:20}],
+ [{calories:520,protein:28,carbs:42,fat:24},{calories:620,protein:52,carbs:79,fat:11},{calories:260,protein:12,carbs:42,fat:5},{calories:600,protein:46,carbs:62,fat:15}],
+ [{calories:500,protein:30,carbs:61,fat:14},{calories:640,protein:55,carbs:72,fat:12},{calories:300,protein:18,carbs:38,fat:8},{calories:590,protein:39,carbs:65,fat:16}]
+];
+let selectedPlannedMeal=null;
+function mealMacros(week,index,multiplier=1){
+ const m=PLANNED_MEAL_MACROS[week][index];
+ return {calories:Math.round(m.calories*multiplier),protein:+(m.protein*multiplier).toFixed(1),carbs:+(m.carbs*multiplier).toFixed(1),fat:+(m.fat*multiplier).toFixed(1)};
 }
+function renderMeals(){
+ const week=Number($("mealWeek").value);
+ const host=$("mealContent");
+ host.innerHTML=meals[week].map((meal,i)=>`<button type="button" class="planned-meal-choice ${selectedPlannedMeal?.week===week&&selectedPlannedMeal?.index===i?"selected":""}" data-meal-index="${i}"><span><strong>${meal[0]}</strong><small>${meal[1]}</small></span><span class="meal-choice-macros">${PLANNED_MEAL_MACROS[week][i].calories} kcal</span></button>`).join("");
+ host.querySelectorAll("[data-meal-index]").forEach(btn=>btn.addEventListener("click",()=>{
+  selectedPlannedMeal={week,index:Number(btn.dataset.mealIndex)};
+  renderMeals();updatePlannedMealPreview();
+ }));
+ $("mealRotationBrowse").innerHTML=meals.flatMap((weekMeals,w)=>weekMeals.map((m,i)=>`<div class="meal-card"><p class="eyebrow">WEEK ${w+1} · ${m[0]}</p><strong>${m[1]}</strong><p class="meal-meta">${m[2]}</p><small>${PLANNED_MEAL_MACROS[w][i].calories} kcal · P ${PLANNED_MEAL_MACROS[w][i].protein}g · C ${PLANNED_MEAL_MACROS[w][i].carbs}g · F ${PLANNED_MEAL_MACROS[w][i].fat}g</small></div>`)).join("");
+}
+function updatePlannedMealPreview(){
+ if(!selectedPlannedMeal)return;
+ const mult=Number($("mealPortion").value)||1,m=mealMacros(selectedPlannedMeal.week,selectedPlannedMeal.index,mult);
+ $("mealMacroPreview").textContent=`${m.calories} kcal · Protein ${m.protein}g · Carbs ${m.carbs}g · Fat ${m.fat}g`;
+ $("addPlannedMeal").disabled=false;
+}
+async function addPlannedMealToDiary(){
+ if(!selectedPlannedMeal)return;
+ const {week,index}=selectedPlannedMeal,meal=meals[week][index],mult=Number($("mealPortion").value)||1;
+ const m=mealMacros(week,index,mult);
+ await saveRecord("nutrition",{date:today(),foodId:`planned-${week}-${index}`,foodName:meal[0]+" — "+meal[1],meal:$("foodMeal").value,portion:mult,grams:null,...m});
+ await awardXP(2,`planned-meal-${week}-${index}-${today()}`);
+ await renderFoodDiary();await renderStatistics();
+}
+
 async function renderRecoveryHistory() {
   const items=(await getRecords("recovery")).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,8);
   $("recoveryHistory").innerHTML=items.length?items.map(x=>`<div class="history-row"><div><strong>${safeText(x.activity)}</strong><small>${dateLabel(x.date)} · ${safeText(x.notes||"")}</small></div><strong>${x.minutes?`${x.minutes} min`:"—"}</strong></div>`).join(""):"<p class='muted'>No recovery sessions logged yet.</p>";
@@ -499,26 +531,15 @@ function bindEvents() {
     if(entries[0]) await deleteRecord("hydration",entries[0].id);
     await refreshHome();
   });
-  $("mealWeek").addEventListener("change",renderMeals);
+  $("mealWeek").addEventListener("change",()=>{selectedPlannedMeal=null;$("addPlannedMeal").disabled=true;$("mealMacroPreview").textContent="Choose a meal to see its estimated macros.";renderMeals();});
+  $("mealPortion").addEventListener("change",updatePlannedMealPreview);
+  $("addPlannedMeal").addEventListener("click",()=>addPlannedMealToDiary().catch(e=>alert(e.message)));
   $("trainingDate").value=today();
   $("trainingDate").max=today();
   $("trainingDate").addEventListener("change",async()=>{if($("trainingDate").value>today()){$("trainingDate").value=today();$("trainingDateFeedback").textContent="Future workout dates are not allowed.";return;}$("trainingDateFeedback").textContent="Only the workout scheduled for the selected weekday can be logged.";await renderTraining();});
   $("foodSearch").addEventListener("input",e=>renderFoodResults(e.target.value));
   $("foodGrams").addEventListener("input",updateFoodPreview);
   $("addFoodEntry").addEventListener("click",()=>addFoodToDiary().catch(e=>alert(e.message)));
-  $("saveNutrition").addEventListener("click",async()=>{
-    const calories=Number($("caloriesInput").value),protein=Number($("proteinInput").value);
-    if(!calories&&!protein){$("nutritionFeedback").textContent="Enter calories or protein first.";return;}
-    await saveRecord("nutrition",{date:today(),calories:calories||0,protein:protein||0});
-    $("nutritionFeedback").textContent="Today's nutrition totals saved.";
-    await awardXP(5,"nutrition-log"); await renderFoodDiary(); await renderStatistics(); 
-  });
-  $("statsRange").addEventListener("change",renderStatistics);
-  $("saveTargets").addEventListener("click",async()=>{
-    const values={calories:Number($("targetCalories").value),protein:Number($("targetProtein").value),water:Number($("targetWater").value),steps:Number($("targetSteps").value)};
-    if(values.calories<1200||values.protein<50||values.water<500||values.steps<1000){$("targetFeedback").textContent="Please enter valid targets in each field.";return;}
-    await setSetting("targetOverrides",values);$("targetFeedback").textContent="Your targets have been saved on this device.";await renderPersonalTargets();
-  });
   $("saveRecovery").addEventListener("click",async()=>{
     const minutes=Number($("recoveryMinutes").value)||0;
     await saveRecord("recovery",{date:today(),createdAt:new Date().toISOString(),activity:$("recoveryType").value,minutes,notes:$("recoveryNotes").value});
@@ -628,7 +649,7 @@ function renderFoodResults(query=""){
  const q=query.trim().toLowerCase();
  const found=LOCAL_FOODS.filter(f=>f.name.toLowerCase().includes(q)).slice(0,12);
  host.innerHTML=found.map(f=>`<button type="button" class="food-result" data-food="${f.id}"><strong>${f.name}</strong><small>${f.kcal} kcal · P ${f.p}g · C ${f.c}g · F ${f.f}g / 100g</small></button>`).join("")||"<p class='muted tiny'>No matching foods. Try a simpler search.</p>";
- host.querySelectorAll("[data-food]").forEach(btn=>btn.addEventListener("click",()=>{selectedFood=LOCAL_FOODS.find(f=>f.id===btn.dataset.food);$("selectedFoodName").value=selectedFood.name;$("addFoodEntry").disabled=false;updateFoodPreview();}));
+ host.querySelectorAll("[data-food]").forEach(btn=>btn.addEventListener("click",()=>{selectedFood=LOCAL_FOODS.find(f=>f.id===btn.dataset.food);$("selectedFoodName").value=selectedFood.name;$("addFoodEntry").disabled=false;updateFoodPreview();$("foodResults").innerHTML="<p class='muted tiny'>Ingredient selected. Search again to choose another.</p>";$("foodSearch").value="";}));
 }
 function updateFoodPreview(){
  if(!selectedFood)return;
@@ -638,7 +659,7 @@ function updateFoodPreview(){
 async function renderFoodDiary(){
  const entries=(await getRecords("nutrition")).filter(x=>x.date===today()&&x.foodName);
  const totals=entries.reduce((a,x)=>({calories:a.calories+x.calories,protein:a.protein+x.protein,carbs:a.carbs+(x.carbs||0),fat:a.fat+(x.fat||0)}),{calories:0,protein:0,carbs:0,fat:0});
- $("foodDiary").innerHTML=entries.length?entries.map(x=>`<div class="history-row"><div><strong>${safeText(x.foodName)}</strong><small>${safeText(x.meal||"Meal")} · ${x.grams}g</small></div><strong>${x.calories} kcal</strong></div>`).join(""):"<p class='muted tiny'>No food entries logged today.</p>";
+ $("foodDiary").innerHTML=entries.length?entries.map(x=>`<div class="history-row"><div><strong>${safeText(x.foodName)}</strong><small>${safeText(x.meal||"Meal")} · ${x.portion?`${x.portion} portion(s)`:x.grams?`${x.grams}g`:""}</small></div><strong>${x.calories} kcal</strong></div>`).join(""):"<p class='muted tiny'>No food entries logged today.</p>";
  $("dailyMacroTotals").innerHTML=`<strong>Today:</strong> ${Math.round(totals.calories)} kcal · P ${totals.protein.toFixed(1)}g · C ${totals.carbs.toFixed(1)}g · F ${totals.fat.toFixed(1)}g`;
 }
 async function addFoodToDiary(){
@@ -661,27 +682,31 @@ async function renderStatistics(){
  const start=cutoff.toISOString().slice(0,10);
  const ms=(await getRecords("measurements")).filter(x=>x.date>=start).sort((a,b)=>a.date.localeCompare(b.date));
  const ns=(await getRecords("nutrition")).filter(x=>x.date>=start);
- $("statsSummary").textContent=`${ms.length} body check-ins · ${ns.length} nutrition records`;
+ const ws=(await getRecords("workouts")).filter(x=>x.date>=start&&x.completed);
+ $("statsSummary").textContent=`${ms.length} body check-ins · ${ns.length} nutrition entries · ${ws.length} completed workouts`;
  renderBars("weightChart",ms.map(x=>({label:x.date.slice(5),value:Number(x.weight)})),"kg");
  renderBars("waistChart",ms.filter(x=>x.waist).map(x=>({label:x.date.slice(5),value:Number(x.waist)})),"cm");
  const logged=ns.filter(x=>x.foodName||x.calories||x.protein);
  const avg=key=>logged.length?logged.reduce((s,x)=>s+Number(x[key]||0),0)/logged.length:0;
  renderBars("nutritionChart",[{label:"Calories avg",value:avg("calories")},{label:"Protein avg",value:avg("protein")},{label:"Carbs avg",value:avg("carbs")},{label:"Fat avg",value:avg("fat")}],"");
+ renderBars("trainingChart",ws.map(x=>({label:x.date.slice(5),value:1})),"");
 }
 async function getPersonalTargets(){
  const p=await getSetting("profile",{}),weight=Number(p.weight)||105,height=Number(p.height)||185,age=Number(p.age)||26;
- const activity={low:1.2,light:1.375,moderate:1.55,high:1.725}[p.activity||"low"]||1.2;
- // Neutral estimate avoids assuming sex; user can adjust the targets manually in settings.
+ const bmi=weight/((height/100)**2),activity={low:1.2,light:1.375,moderate:1.55,high:1.725}[p.activity||"low"]||1.2;
  let calories=Math.round((10*weight+6.25*height-5*age)*activity);
  if(p.goal==="fat-loss")calories-=350;else if(p.goal==="muscle")calories+=150;else if(p.goal==="recomposition")calories-=150;
- const protein=Math.round(weight*(p.goal==="fat-loss"?1.8:1.8));
- return {calories:Math.max(1500,calories),protein,water:2500,steps:7000,sleep:8};
+ calories=Math.max(1500,calories);
+ const protein=Math.round(weight*1.8),fat=Math.round(calories*.27/9),carbs=Math.round((calories-protein*4-fat*9)/4);
+ return {calories,protein,carbs,fat,water:2500,steps:7000,sleep:8,bmi:+bmi.toFixed(1)};
 }
 async function renderPersonalTargets(){
- const base=await getPersonalTargets(), saved=await getSetting("targetOverrides",{});
+ const base=await getPersonalTargets(),saved=await getSetting("targetOverrides",{});
  const t={...base,...saved};
- const host=$("personalTargets");if(host)host.innerHTML=`<div class="target-line"><span>Energy</span><strong>~${t.calories} kcal</strong></div><div class="target-line"><span>Protein</span><strong>~${t.protein} g</strong></div><div class="target-line"><span>Water</span><strong>${t.water.toLocaleString()} ml</strong></div><div class="target-line"><span>Activity</span><strong>${t.steps.toLocaleString()} steps</strong></div><div class="target-line"><span>Sleep</span><strong>${t.sleep} hours</strong></div><p class="tiny muted">Estimated starting points; you can adjust the targets below.</p>`;
- ["Calories","Protein","Water","Steps"].forEach(k=>{const el=$("target"+k);if(el)el.value=t[k.toLowerCase()]??t[k];});
+ $("personalTargets").innerHTML=`<div class="macro-target-grid"><div><small>Calories</small><strong>${t.calories} kcal</strong></div><div><small>Protein</small><strong>${t.protein} g</strong></div><div><small>Carbs</small><strong>${t.carbs} g</strong></div><div><small>Fat</small><strong>${t.fat} g</strong></div></div><div class="target-line"><span>Water</span><strong>${t.water.toLocaleString()} ml</strong></div><div class="target-line"><span>Activity</span><strong>${t.steps.toLocaleString()} steps</strong></div><div class="target-line"><span>Sleep</span><strong>${t.sleep} hours</strong></div>`;
+ const p=await getSetting("profile",{}),height=Number(p.height)||185,weight=Number(p.weight)||105,bmi=weight/((height/100)**2);
+ $("bmiInfo").textContent=`Profile BMI: ${bmi.toFixed(1)} — a screening measure based on height and weight, not a diagnosis. Macro estimates are starting points; review them against weight trends, training performance and wellbeing.`;
+ ["Calories","Protein","Water","Steps"].forEach(k=>{const el=$("target"+k);if(el)el.value=t[k.toLowerCase()];});
 }
 async function renderQuestBoard(){
  const workouts=await getRecords("workouts"),water=await getRecords("hydration"),recovery=await getRecords("recovery");

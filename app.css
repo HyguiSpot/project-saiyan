@@ -421,3 +421,18 @@ body[data-theme="neutral"] .page-title h2 { color:var(--accent2); }
 
 .target-editors { margin-top:12px; }
 .target-editors input { min-width:0; }
+
+/* Stage 3 — uncluttered meal-first nutrition */
+.meal-picker-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.planned-meal-choice{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+.planned-meal-choice span:first-child{display:flex;flex-direction:column;gap:4px}
+.planned-meal-choice small{color:var(--muted);font-size:.78rem}
+.planned-meal-choice.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.meal-choice-macros{white-space:nowrap;color:var(--accent);font-weight:700;font-size:.82rem}
+.macro-target-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.macro-target-grid>div{display:flex;flex-direction:column;gap:5px;padding:12px 8px;border:1px solid var(--line);border-radius:10px}
+.macro-target-grid small{color:var(--muted);font-size:.72rem}
+.macro-target-grid strong{font-size:1rem}
+.target-adjust-details,.ingredient-fallback,.meal-rotation-details{margin-top:12px}
+.target-adjust-details summary,.ingredient-fallback summary,.meal-rotation-details summary{cursor:pointer;padding:4px 0}
+@media(max-width:620px){.macro-target-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
