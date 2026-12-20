@@ -28,9 +28,14 @@ const achievements = [
   {id:"first-workout",name:"First Battle",desc:"Complete your first workout",test:s=>s.workouts.length>=1},
   {id:"five-workouts",name:"Consistency Warrior",desc:"Complete five workouts",test:s=>s.workouts.length>=5},
   {id:"ten-workouts",name:"Limit Breaker",desc:"Complete ten workouts",test:s=>s.workouts.length>=10},
+  {id:"twenty-five-workouts",name:"Saiyan Veteran",desc:"Complete 25 workouts",test:s=>s.workouts.length>=25},
+  {id:"fifty-workouts",name:"Elite Legend",desc:"Complete 50 workouts",test:s=>s.workouts.length>=50},
   {id:"hydration",name:"Hydration Master",desc:"Reach the daily water target",test:s=>s.water>=2500},
+  {id:"hydration-seven",name:"Aqua Discipline",desc:"Reach your water target on seven different days",test:s=>s.hydrationDays>=7},
   {id:"recovery",name:"Recovery Protocol",desc:"Log a recovery session",test:s=>s.recovery.length>=1},
-  {id:"check-in",name:"Self Knowledge",desc:"Save a progress check-in",test:s=>s.measurements.length>=1}
+  {id:"recovery-ten",name:"Master of Recovery",desc:"Log ten recovery sessions",test:s=>s.recovery.length>=10},
+  {id:"check-in",name:"Self Knowledge",desc:"Save a progress check-in",test:s=>s.measurements.length>=1},
+  {id:"check-in-ten",name:"Know Your Power",desc:"Save ten progress check-ins",test:s=>s.measurements.length>=10}
 ];
 
 const plans = [
@@ -137,9 +142,14 @@ async function awardXP(amount,reason) {
   if(awarded.includes(reason)) return;
   awarded.push(reason);
   await setSetting(key,awarded);
-  const total=Number(await getSetting("totalXP",0))+amount;
+  const previous=Number(await getSetting("totalXP",0));
+  const total=previous+amount;
   await setSetting("totalXP",total);
   updateXP(total);
+  if(Math.floor(total/100)>Math.floor(previous/100)){
+    const theme=await getSetting("theme","classic");
+    previewTransformation(theme==="rose"?"rose":"level").catch(error=>console.warn("Transformation preview unavailable:",error));
+  }
   renderJourney(total).catch(error=>console.warn("Journey display unavailable:",error));
 }
 function updateXP(total) {
@@ -160,7 +170,8 @@ async function renderJourney(total=null) {
     getRecords("workouts"),getRecords("recovery"),getRecords("measurements"),getRecords("hydration")
   ]);
   const todayWater=water.filter(x=>x.date===today()).reduce((sum,x)=>sum+(Number(x.ml)||0),0);
-  const state={workouts,recovery,measurements,water:todayWater};
+  const hydrationDays=new Set(water.filter(x=>(Number(x.ml)||0)>0).map(x=>x.date)).size;
+  const state={workouts:workouts.filter(x=>x.completed),recovery,measurements,water:todayWater,hydrationDays};
   const power=Math.max(0,Math.round(total+workouts.length*25+recovery.length*5));
   $("rankTitle").textContent=currentRank(level,theme);
   $("rankDescription").textContent=`Level ${level} · ${total} total XP. Keep training, recovering and showing up.`;
@@ -169,10 +180,14 @@ async function renderJourney(total=null) {
   $("rankCurrent").textContent=`LEVEL ${level}`;
   $("rankNext").textContent=`${100-within} XP to next level`;
   const weeklyStrength=workouts.filter(x=>x.completed&&String(x.type).toLowerCase()==="strength"&&isThisWeek(x.date)).length;
+  const todaySessions=workouts.filter(x=>x.completed&&x.date===today()).length;
+  const todayRecovery=recovery.some(x=>x.date===today());
   const hydrationDone=todayWater>=2500, strengthDone=weeklyStrength>=3;
   $("questBoard").innerHTML=`
-    <div class="quest ${hydrationDone?"quest-complete":""}"><div><strong>Daily · Hydration Protocol</strong><small>${Math.min(todayWater,2500).toLocaleString()} / 2,500 ml · ${hydrationDone?"COMPLETE ✓":"IN PROGRESS"}</small></div><div class="quest-mini-track"><span style="width:${Math.min(100,todayWater/2500*100)}%"></span></div></div>
-    <div class="quest ${strengthDone?"quest-complete":""}"><div><strong>Weekly · Strength Training</strong><small>${weeklyStrength} / 3 sessions · ${strengthDone?"COMPLETE ✓":"IN PROGRESS"}</small></div><div class="quest-mini-track"><span style="width:${Math.min(100,weeklyStrength/3*100)}%"></span></div></div>`;
+    <div class="quest ${hydrationDone?"quest-complete":""}"><div><strong>Daily · Hydration Protocol</strong><small>${Math.min(todayWater,2500).toLocaleString()} / 2,500 ml · ${hydrationDone?"COMPLETE ✓ · +10 XP":"IN PROGRESS"}</small></div><div class="quest-mini-track"><span style="width:${Math.min(100,todayWater/2500*100)}%"></span></div></div>
+    <div class="quest ${todaySessions?"quest-complete":""}"><div><strong>Daily · Training Mission</strong><small>${todaySessions?"COMPLETE ✓ · +10 XP":"Complete a scheduled session"}</small></div></div>
+    <div class="quest ${strengthDone?"quest-complete":""}"><div><strong>Weekly · Strength Training</strong><small>${weeklyStrength} / 3 sessions · ${strengthDone?"COMPLETE ✓ · +30 XP":"IN PROGRESS"}</small></div><div class="quest-mini-track"><span style="width:${Math.min(100,weeklyStrength/3*100)}%"></span></div></div>
+    <div class="quest ${todayRecovery?"quest-complete":""}"><div><strong>Daily · Recovery Protocol</strong><small>${todayRecovery?"COMPLETE ✓ · +5 XP":"Log mobility or recovery when appropriate"}</small></div></div>`;
   $("achievementStrip").innerHTML=achievements.map(a=>`<span class="achievement ${a.test(state)?"unlocked":""}" title="${a.desc}">${a.test(state)?"★":"◇"} ${a.name}</span>`).join("");
   if($("rankRoadmap")) $("rankRoadmap").innerHTML=rankTiers.map(t=>`<div class="rank-item ${level>=t.min&&level<=t.max?"current":""}"><span>${t[theme]||t.classic}</span><small>Lv. ${t.min}${Number.isFinite(t.max)?`–${t.max}`:"+"}</small></div>`).join("");
 }
@@ -774,9 +789,12 @@ async function renderQuestBoard(){
  const todayWater=water.filter(x=>x.date===today()).reduce((s,x)=>s+x.ml,0);
  const weeklyStrength=workouts.filter(x=>x.completed&&String(x.type).toLowerCase()==="strength"&&isThisWeek(x.date)).length;
  const quests=[["Complete a scheduled session",todayWorkouts>0],["Hydrate to 2,500 ml",todayWater>=2500],["Complete 3 strength sessions this week",weeklyStrength>=3],["Log recovery or mobility",recovery.some(x=>x.date===today())]];
+ const questRewards=[["daily-session",todayWorkouts>0,10],["daily-recovery",recovery.some(x=>x.date===today()),5],["weekly-strength",weeklyStrength>=3,30]];
+ for(const [id,done,xp] of questRewards){if(done)await awardXP(xp,`quest-${id}-${id==="weekly-strength"?new Date().toISOString().slice(0,10):today()}`);}
  // The main journey panel is rendered by renderJourney(); don't overwrite its progress bars here.
  const unlocked=(await getSetting("unlockedAchievements",[]));
- const state={workouts:workouts.filter(x=>x.completed),water:todayWater,recovery:recovery.filter(x=>x.date===today()),measurements:await getRecords("measurements")};
+ const allWater=await getRecords("hydration");
+ const state={workouts:workouts.filter(x=>x.completed),water:todayWater,hydrationDays:new Set(allWater.filter(x=>(Number(x.ml)||0)>0).map(x=>x.date)).size,recovery,measurements:await getRecords("measurements")};
  const earned=achievements.filter(a=>a.test(state));
  const newOnes=earned.filter(a=>!unlocked.includes(a.id));
  for(const a of newOnes){unlocked.push(a.id);await awardXP(20,"achievement-"+a.id);}

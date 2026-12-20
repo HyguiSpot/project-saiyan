@@ -79,3 +79,13 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Entries distinguish raw, dry, cooked and drained states where applicable; users should select the matching state before entering grams.
 - Reference: Fit For Films, *Macros of Common Foods V3* (PDF; its own pages identify 2018 data), https://fitforfilms.com/wp-content/uploads/Macros-of-common-foods-V3.pdf
 - Values are approximate reference data, not brand-specific labels. A few foods not listed in the PDF use existing generic estimates; check package labels where precision matters.
+
+
+## v3.1 Stage 5 — Saiyan progression
+- Expanded achievement milestones for 25/50 completed workouts, seven hydration days, ten recovery sessions and ten progress check-ins.
+- Achievement awards remain protected by the local unlocked-achievement registry.
+- Daily training and recovery quests and the weekly strength quest now award XP once per day/week when completed; hydration retains its existing daily completion reward.
+- Quest cards visibly show completion states and XP rewards.
+- Level-up events trigger a theme-aware transformation preview (Saiyan Rose for the Rose theme; level-up aura for other themes). Animation settings and reduced-motion preferences are respected by the existing preview function.
+- No feature is locked behind XP; progression is cosmetic/motivational.
+- All state remains in local IndexedDB settings; no network calls or server-side user data.
