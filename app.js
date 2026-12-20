@@ -233,7 +233,7 @@ async function finishOnboarding() {
   if(age!==null&&(age<13||age>100)){alert("Enter an age between 13 and 100, or leave it blank.");return;}
   if(height!==null&&(height<100||height>230)){alert("Enter a height between 100 and 230 cm, or leave it blank.");return;}
   const theme=document.querySelector('input[name="onboardTheme"]:checked')?.value||"classic";
-  await setSetting("profile",{name:$("onboardName").value.trim(),age,height,weight:null,activity:"low",goal:$("onboardGoal").value,experience:$("onboardExperience").value,units:"metric",bodyType:$("onboardBodyType")?.value||"masculine"});
+  await setSetting("profile",{name:$("onboardName").value.trim(),age,height,weight:Number($("onboardWeight")?.value)||null,activity:$("onboardActivity")?.value||"low",goal:$("onboardGoal").value,experience:$("onboardExperience").value,units:"metric",bodyType:$("onboardBodyType")?.value||"masculine"});
   await setSetting("theme",theme); await setSetting("animationIntensity",$("onboardIntensity").value);
   await setSetting("soundEffects",$("onboardSound").checked); await setSetting("reduceMotion",window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||false);
   await setSetting("onboardingComplete",true); await applyAppearance(); await loadProfile(); await applyProfileGreeting(); showOnboarding(false);
@@ -582,6 +582,7 @@ async function refreshAll() {
 }
 function showTab(name) {
   document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id===name));
+  if(name==="profile") loadProfile().catch(error=>console.warn("Profile refresh failed:",error));
   document.querySelectorAll(".tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.tab===name));
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -853,56 +854,29 @@ function stepperWrap(input){
  wheel.setAttribute("aria-valuemin",input.min||"0");
  if(input.max!=="")wheel.setAttribute("aria-valuemax",input.max);
  const prev=document.createElement("button"),current=document.createElement("button"),next=document.createElement("button");
- for(const [el,cls] of [[prev,"wheel-prev"],[current,"wheel-current"],[next,"wheel-next"]]){
-  el.type="button";el.className=cls;wheel.append(el);
- }
- prev.setAttribute("aria-label","Decrease by one step");
- current.setAttribute("aria-label","Current value; tap to enter a number");
- next.setAttribute("aria-label","Increase by one step");
- input.parentNode.insertBefore(wrap,input);wrap.append(input,wheel);
- input.classList.add("wheel-source-input");
+ for(const [el,cls] of [[prev,"wheel-prev"],[current,"wheel-current"],[next,"wheel-next"]]){el.type="button";el.className=cls;wheel.append(el);}
+ prev.setAttribute("aria-label","Decrease by one step");current.setAttribute("aria-label","Open number selector");next.setAttribute("aria-label","Increase by one step");
+ input.parentNode.insertBefore(wrap,input);wrap.append(input,wheel);input.classList.add("wheel-source-input");
  const step=Number(input.step)||1,min=input.min!==""?Number(input.min):0,max=input.max!==""?Number(input.max):99999;
  const precision=Math.max(0,(String(step).split(".")[1]||"").length);
- const fmt=n=>Number(n.toFixed(precision)).toString();
- const get=()=>input.value===""?null:Number(input.value);
- const set=n=>{
-  const v=Math.max(min,Math.min(max,n));input.value=fmt(v);
-  input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));
-  render();
+ const fmt=n=>Number(n.toFixed(precision)).toString(),get=()=>input.value===""?null:Number(input.value);
+ const set=n=>{input.value=fmt(Math.max(min,Math.min(max,n)));input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));render();};
+ const render=()=>{const v=get();prev.textContent=v===null?"—":(v-step<min?"":fmt(v-step));current.textContent=v===null?"Choose":fmt(v);next.textContent=v===null?fmt(min):(v+step>max?"":fmt(v+step));wheel.setAttribute("aria-valuenow",v===null?"":String(v));prev.disabled=v!==null&&v-step<min;next.disabled=v!==null&&v+step>max;};
+ const move=d=>{const v=get();set(v===null?(d>0?min:max):v+d*step);};
+ const open=()=>{
+  let modal=document.getElementById("numberPickerModal");
+  if(!modal){modal=document.createElement("div");modal.id="numberPickerModal";modal.className="number-picker-modal";modal.innerHTML='<section class="number-picker-card" role="dialog" aria-modal="true" aria-labelledby="numberPickerTitle"><button type="button" class="number-picker-close" aria-label="Close selector">×</button><p class="eyebrow">SELECT VALUE</p><h3 id="numberPickerTitle"></h3><p class="muted tiny">Swipe up or down, or tap the values.</p><div class="number-picker-slot"></div><button type="button" class="primary number-picker-done">Done</button></section>';
+   document.body.append(modal);modal.addEventListener("click",e=>{if(e.target===modal||e.target.closest(".number-picker-close")||e.target.closest(".number-picker-done")){modal.hidden=true;const home=modal._home;if(home)home.append(wheel);}});
+  }
+  modal.querySelector("#numberPickerTitle").textContent=input.labels?.[0]?.textContent?.trim()||"Choose a value";
+  modal._home=wrap;modal.querySelector(".number-picker-slot").append(wheel);modal.hidden=false;modal.querySelector(".number-picker-done").focus();
  };
- const render=()=>{
-  const value=get(),base=value===null?null:value;
-  prev.textContent=base===null?"—":(base-step<min?"":fmt(base-step));
-  current.textContent=base===null?"Choose":fmt(base);
-  next.textContent=base===null?fmt(min): (base+step>max?"":fmt(base+step));
-  wheel.setAttribute("aria-valuenow",base===null?"":String(base));
-  wheel.setAttribute("aria-valuetext",base===null?"No value selected":fmt(base));
-  prev.disabled=base!==null&&base-step<min;
-  next.disabled=base!==null&&base+step>max;
- };
- const move=direction=>{const value=get();set(value===null?(direction>0?min:max):value+direction*step);};
- prev.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));
- current.addEventListener("click",()=>{input.focus();input.classList.remove("wheel-source-input");input.select();});
- input.addEventListener("blur",()=>{input.classList.add("wheel-source-input");render();});
- wheel.addEventListener("keydown",e=>{
-  if(e.key==="ArrowUp"){e.preventDefault();move(1);}
-  else if(e.key==="ArrowDown"){e.preventDefault();move(-1);}
-  else if(e.key==="Home"){e.preventDefault();set(min);}
-  else if(e.key==="End"){e.preventDefault();set(max);}
- });
- let startY=null,lastY=null,carry=0,dragged=false;
- wheel.addEventListener("pointerdown",e=>{
-  startY=e.clientY;lastY=e.clientY;carry=0;dragged=false;wheel.setPointerCapture(e.pointerId);
- });
- wheel.addEventListener("pointermove",e=>{
-  if(startY===null)return;
-  const delta=lastY-e.clientY;lastY=e.clientY;carry+=delta;
-  if(Math.abs(e.clientY-startY)>6)dragged=true;
-  const threshold=24;
-  while(Math.abs(carry)>=threshold){const dir=carry>0?1:-1;move(dir);carry-=dir*threshold;}
- });
- current.addEventListener("click",e=>{if(dragged){e.preventDefault();e.stopImmediatePropagation();dragged=false;}},true);
- const stop=()=>{startY=null;lastY=null;carry=0;setTimeout(()=>{dragged=false;},0);};
- wheel.addEventListener("pointerup",stop);wheel.addEventListener("pointercancel",stop);
+ prev.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));current.addEventListener("click",open);
+ wheel.addEventListener("click",e=>{if(e.target===wheel)open();});
+ wheel.addEventListener("keydown",e=>{if(e.key==="ArrowUp"){e.preventDefault();move(1);}else if(e.key==="ArrowDown"){e.preventDefault();move(-1);}else if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+ let startY=null,lastY=null,carry=0;
+ wheel.addEventListener("pointerdown",e=>{startY=e.clientY;lastY=e.clientY;carry=0;wheel.setPointerCapture(e.pointerId);});
+ wheel.addEventListener("pointermove",e=>{if(startY===null)return;carry+=lastY-e.clientY;lastY=e.clientY;while(Math.abs(carry)>=24){const d=carry>0?1:-1;move(d);carry-=d*24;}});
+ const stop=()=>{startY=null;lastY=null;carry=0;};wheel.addEventListener("pointerup",stop);wheel.addEventListener("pointercancel",stop);
  render();
 }
