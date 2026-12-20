@@ -136,6 +136,31 @@ async function setSetting(key,value) {
 async function getSetting(key,fallback=null) {
   return (await getRecords("settings")).find(x=>x.key===key)?.value ?? fallback;
 }
+let celebrationQueue=Promise.resolve();
+function showCelebration(kind,detail={}){
+ celebrationQueue=celebrationQueue.then(async()=>{
+  const overlay=$("celebrationOverlay");if(!overlay)return;
+  const profile=await getSetting("profile",{}),theme=await getSetting("theme","classic");
+  const level=Math.floor(Number(await getSetting("totalXP",0))/100)+1;
+  const body=profile.bodyType==="feminine"?"female":"male";
+  const side="front",art=BODY_ARTWORK[`${body}-${side}`];
+  const stages=level>=20?["SAIYAN ROSE","rose"]:level>=10?["SUPER SAIYAN 2","ssj2"]:level>=5?["SUPER SAIYAN","ssj"]:["BASE FORM","base"];
+  const [form,effect]=stages;
+  const titles={level:"POWER AWAKENED",quest:"QUEST COMPLETE",achievement:"ACHIEVEMENT UNLOCKED"};
+  const messages={level:`${form} · Level ${level}`,quest:detail.message||"Mission accomplished. Your discipline is paying off.",achievement:detail.message||"A new milestone has been conquered."};
+  $("celebrationEyebrow").textContent=kind==="level"?"TRANSFORMATION SEQUENCE":kind==="quest"?"MISSION CLEAR":"MILESTONE REACHED";
+  $("celebrationTitle").textContent=titles[kind]||"POWER AWAKENED";
+  $("celebrationMessage").textContent=messages[kind]||"Keep pushing forward.";
+  $("celebrationLevel").textContent=kind==="level"?`LEVEL ${level} · ${form}`:detail.reward||"";
+  $("celebrationFighter").src=art||"";
+  overlay.dataset.effect=kind==="level"?effect:kind;
+  overlay.hidden=false;
+  overlay.classList.remove("celebration-play");void overlay.offsetWidth;overlay.classList.add("celebration-play");
+  if(await getSetting("soundEffects",false))playPreviewTone(kind==="level"?(effect==="rose"?"rose":effect==="ssj2"?"ssj2":"level"):kind==="achievement"?"achievement":"quest");
+  await new Promise(resolve=>{const done=()=>{overlay.hidden=true;overlay.classList.remove("celebration-play");$("celebrationClose").removeEventListener("click",done);document.removeEventListener("keydown",key);resolve();};const key=e=>{if(e.key==="Escape"||e.key==="Enter")done();};$("celebrationClose").addEventListener("click",done,{once:true});document.addEventListener("keydown",key);});
+ });
+ return celebrationQueue;
+}
 async function awardXP(amount,reason) {
   const key=`xp-${today()}`;
   const awarded=await getSetting(key,[]);
@@ -147,8 +172,7 @@ async function awardXP(amount,reason) {
   await setSetting("totalXP",total);
   updateXP(total);
   if(Math.floor(total/100)>Math.floor(previous/100)){
-    const theme=await getSetting("theme","classic");
-    previewTransformation(theme==="rose"?"rose":"level").catch(error=>console.warn("Transformation preview unavailable:",error));
+    await showCelebration("level");
   }
   renderJourney(total).catch(error=>console.warn("Journey display unavailable:",error));
 }
@@ -297,11 +321,28 @@ function dateForPlan(plan,dateString){
  const d=new Date(dateString+"T12:00:00");
  return ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]===plan.day;
 }
+function plansForProfile(profile={}){
+ if(profile.bodyType!=="feminine") return plans;
+ // Female-profile option: glute and core emphasis, while keeping balanced upper-body strength.
+ // Fat loss is supported by whole-body training and conditioning; no spot-reduction claims.
+ return [
+  {day:"Monday",name:"Glutes + Quads",subtitle:"Glute growth · quadriceps · lower-body strength",type:"Strength",groups:["glutes","quadriceps"],items:[["Hip thrust","3 × 8–12"],["Leg press (glute-biased stance)","3 × 10–12"],["Bulgarian split squat","2 × 8–10 each side"],["Cable glute kickback","2 × 12–15"],["Seated hip abduction","2 × 12–20"]]},
+  {day:"Tuesday",name:"Zone 2 Conditioning",subtitle:"Low-impact cardio to support fitness and fat-loss goals",type:"Cardio",groups:[],items:[["Incline walk, cycle or swim","25–35 min easy pace"],["Gentle mobility","5–10 min optional"]]},
+  {day:"Wednesday",name:"Upper Body + Core",subtitle:"Balanced posture, upper-body strength and trunk stability",type:"Strength",groups:["back","shoulders","chest","biceps","triceps","forearms","core"],items:[["Lat pulldown","2 × 8–12"],["Seated cable row","2 × 8–12"],["Dumbbell chest press","2 × 8–12"],["Dumbbell shoulder press","2 × 10–12"],["Dead bug","3 × 8 each side"],["Pallof press","2 × 10 each side"],["Plank","2 × 20–40 sec"]]},
+  {day:"Thursday",name:"Active Recovery",subtitle:"Easy movement + mobility; recovery supports progress",type:"Recovery",groups:[],items:[["Easy swim or walk","20–30 min"],["Gentle mobility","5–10 min"]]},
+  {day:"Friday",name:"Glutes + Hamstrings + Core",subtitle:"Posterior-chain strength, glute development and core control",type:"Strength",groups:["glutes","hamstrings","calves","core"],items:[["Romanian deadlift","3 × 8–10"],["Hip thrust or glute bridge","3 × 10–12"],["Seated leg curl","2 × 10–15"],["Reverse lunge","2 × 8–10 each side"],["Cable or band hip abduction","2 × 12–15"],["Side plank","2 × 20–30 sec each side"]]}
+ ];
+}
 async function renderTraining(){
  const host=$("trainingContent"), date=$("trainingDate")?.value||today();
  const future=date>today();
  const records=await getRecords("workouts");
- host.innerHTML=plans.map((plan,index)=>{
+ const profile=await getSetting("profile",{});
+ const activePlans=plansForProfile(profile);
+ const focusNote=profile.bodyType==="feminine"
+  ? `<div class="profile-training-note"><strong>Glute & Core Focus</strong><span>Personalised split with two glute-focused strength days, dedicated core work, balanced upper-body training and low-impact conditioning.</span><small>Training focus can be changed by switching your body profile; progress and previous logs are preserved.</small></div>`
+  : `<div class="profile-training-note"><strong>Balanced Strength Focus</strong><span>Push, lower-body and pull sessions with conditioning and recovery.</span></div>`;
+ host.innerHTML=focusNote+activePlans.map((plan,index)=>{
   const scheduled=dateForPlan(plan,date);
   const already=records.some(x=>x.date===date&&x.plan===plan.name&&x.completed);
   const enabled=scheduled&&!future&&!already;
@@ -324,13 +365,15 @@ async function renderTraining(){
 async function completeWorkout(index,button){
  button.disabled=true;
  try{
-  const date=$("trainingDate").value, plan=plans[index];
+  const profile=await getSetting("profile",{});
+  const plan=plansForProfile(profile)[index];
+  const date=$("trainingDate").value;
   if(date>today()||!dateForPlan(plan,date))throw new Error("Choose a date on or before today that matches this workout's scheduled weekday.");
   const existing=await getRecords("workouts");
   if(existing.some(x=>x.date===date&&x.plan===plan.name&&x.completed)){await renderTraining();return;}
   const exercises=plan.items.map((item,i)=>{const get=f=>document.querySelector(`[data-ex="${index}-${i}"][data-field="${f}"]`)?.value??"";return{name:item[0],prescription:item[1],sets:get("sets"),reps:get("reps"),weight:get("weight")};});
   await saveRecord("workouts",{date,plan:plan.name,type:plan.type,muscleGroups:plan.groups,exercises,notes:$(`notes-${index}`).value,completed:true});
-  if(plan.type==="Strength")await awardXP(50,`workout-${date}-${index}`);
+  if(plan.type==="Strength")await awardXP(50,`workout-${date}-${plan.name}`);
   await refreshHome();await renderJourney();await renderTraining();await renderMuscleTracker();await renderTrainingHistory();await renderQuestBoard();
  }catch(error){alert(`Couldn't save workout: ${error.message}`);button.disabled=false;}
 }
@@ -609,7 +652,7 @@ function bindEvents() {
     await setSetting("profile",{...(await getSetting("profile",{})),name:$("profileName").value.trim(),age,height,weight:Number($("profileWeight").value)||null,experience:$("profileExperience").value,units:$("profileUnits").value,activity:$("profileActivity").value,goal:$("profileGoal").value,bodyType:$("profileBodyType")?.value||"masculine"});
     applyBodyType($("profileBodyType")?.value||"masculine");
     await applyProfileGreeting();
-    $("profileFeedback").textContent="Profile saved on this device."; applyBodyType($("profileBodyType")?.value||"masculine");
+    $("profileFeedback").textContent="Profile saved on this device."; applyBodyType($("profileBodyType")?.value||"masculine"); await renderTraining();
   });
   $("saveAppearance").addEventListener("click",async()=>{
     const theme=document.querySelector('input[name="themeChoice"]:checked')?.value||"classic";
@@ -790,14 +833,14 @@ async function renderQuestBoard(){
  const weeklyStrength=workouts.filter(x=>x.completed&&String(x.type).toLowerCase()==="strength"&&isThisWeek(x.date)).length;
  const quests=[["Complete a scheduled session",todayWorkouts>0],["Hydrate to 2,500 ml",todayWater>=2500],["Complete 3 strength sessions this week",weeklyStrength>=3],["Log recovery or mobility",recovery.some(x=>x.date===today())]];
  const questRewards=[["daily-session",todayWorkouts>0,10],["daily-recovery",recovery.some(x=>x.date===today()),5],["weekly-strength",weeklyStrength>=3,30]];
- for(const [id,done,xp] of questRewards){if(done)await awardXP(xp,`quest-${id}-${id==="weekly-strength"?new Date().toISOString().slice(0,10):today()}`);}
+ for(const [id,done,xp] of questRewards){if(done){const before=await getSetting(`xp-${today()}`,[]);const reason=`quest-${id}-${id==="weekly-strength"?new Date().toISOString().slice(0,10):today()}`;if(!before.includes(reason)){await awardXP(xp,reason);await showCelebration("quest",{message:id==="weekly-strength"?"Weekly strength mission complete!":"Daily mission complete!",reward:`+${xp} XP`});}}}
  // The main journey panel is rendered by renderJourney(); don't overwrite its progress bars here.
  const unlocked=(await getSetting("unlockedAchievements",[]));
  const allWater=await getRecords("hydration");
  const state={workouts:workouts.filter(x=>x.completed),water:todayWater,hydrationDays:new Set(allWater.filter(x=>(Number(x.ml)||0)>0).map(x=>x.date)).size,recovery,measurements:await getRecords("measurements")};
  const earned=achievements.filter(a=>a.test(state));
  const newOnes=earned.filter(a=>!unlocked.includes(a.id));
- for(const a of newOnes){unlocked.push(a.id);await awardXP(20,"achievement-"+a.id);}
+ for(const a of newOnes){unlocked.push(a.id);await awardXP(20,"achievement-"+a.id);await showCelebration("achievement",{message:a.name,reward:"+20 XP"});}
  await setSetting("unlockedAchievements",unlocked);
  $("achievementBoard").innerHTML=achievements.map(a=>`<div class="achievement-row ${unlocked.includes(a.id)?"unlocked":""}"><strong>${unlocked.includes(a.id)?"★":"☆"} ${a.name}</strong><small>${a.desc}</small></div>`).join("");
 }

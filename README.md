@@ -89,3 +89,13 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Level-up events trigger a theme-aware transformation preview (Saiyan Rose for the Rose theme; level-up aura for other themes). Animation settings and reduced-motion preferences are respected by the existing preview function.
 - No feature is locked behind XP; progression is cosmetic/motivational.
 - All state remains in local IndexedDB settings; no network calls or server-side user data.
+
+
+## v3.1 Stage 6 — Profile-tailored training
+- Feminine body profile selects a glute- and core-emphasis weekly plan: two glute-focused strength days, an upper-body/core strength day, low-impact conditioning and active recovery.
+- Masculine body profile retains the original Push / Lower Body + Core / Pull split with conditioning and recovery.
+- Both profiles retain balanced whole-body training; the female-profile plan does not remove upper-body strength work.
+- Training calendar weekday validation, future-date prevention, backdating rules, duplicate protection, workout history and XP continue to use the plan's scheduled weekday and name.
+- Switching body profile or saving profile settings refreshes the displayed plan immediately. Existing workout history is untouched.
+- Fat loss is supported through overall activity and nutrition; no spot-reduction claims are made.
+- All profile settings and workout logs remain local in IndexedDB.

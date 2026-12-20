@@ -465,3 +465,32 @@ body[data-theme="neutral"] .page-title h2 { color:var(--accent2); }
 /* Remove legacy horizontal steppers from the vertical wheel interface. */
 .stepper-wrap { display:contents; }
 .stepper-btn { display:none !important; }
+
+/* Stage 6 — profile-tailored training overview */
+.profile-training-note { display:grid; gap:5px; margin:0 0 14px; padding:13px 15px; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:11px; background:var(--card); }
+.profile-training-note strong { color:var(--text); }
+.profile-training-note span,.profile-training-note small { color:var(--muted); line-height:1.45; }
+.profile-training-note small { font-size:.72rem; }
+
+/* Stage 7 — full-screen Saiyan power-up and reward celebrations */
+.celebration-overlay[hidden]{display:none!important}
+.celebration-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;overflow:hidden}
+.celebration-backdrop{position:absolute;inset:0;background:rgba(2,5,12,.94);backdrop-filter:blur(8px)}
+.celebration-card{--power:#ffc84a;position:relative;isolation:isolate;width:min(100%,440px);min-height: min(680px,88dvh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 20px;border:1px solid color-mix(in srgb,var(--power) 65%,transparent);border-radius:22px;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--power) 24%,#121a2a),#090e18 68%);text-align:center;overflow:hidden;box-shadow:0 0 50px color-mix(in srgb,var(--power) 25%,transparent)}
+.celebration-overlay[data-effect="rose"] .celebration-card{--power:#ff70bd}
+.celebration-overlay[data-effect="ssj2"] .celebration-card{--power:#a7dfff}
+.celebration-overlay[data-effect="quest"] .celebration-card{--power:#72b9ff}
+.celebration-overlay[data-effect="achievement"] .celebration-card{--power:#9ee5ad}
+.celebration-card:before,.celebration-card:after{content:"";position:absolute;z-index:-1;left:50%;top:43%;width:210px;height:210px;border:3px solid var(--power);border-radius:50%;transform:translate(-50%,-50%) scale(.25);opacity:0}
+.celebration-play .celebration-card:before{animation:power-ring 1.2s ease-out both}
+.celebration-play .celebration-card:after{animation:power-ring 1.6s .18s ease-out both}
+.celebration-fighter{height:min(42dvh,310px);max-width:78%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 12px var(--power));transform-origin:50% 85%}
+.celebration-play .celebration-fighter{animation:fighter-awaken 1.5s cubic-bezier(.2,.8,.2,1) both}
+.celebration-card h2{margin:0;color:#fff;font-size:clamp(1.7rem,7vw,2.5rem);letter-spacing:.08em;text-shadow:0 0 18px var(--power)}
+.celebration-card p{margin:0}
+.celebration-level{font-weight:800;letter-spacing:.1em;color:var(--power)}
+.celebration-card .primary{margin-top:8px;min-width:160px}
+@keyframes power-ring{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}35%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}}
+@keyframes fighter-awaken{0%{opacity:.4;transform:translateY(25px) scale(.86);filter:brightness(.5) drop-shadow(0 0 2px var(--power))}45%{opacity:1;transform:translateY(-7px) scale(1.04);filter:brightness(1.8) drop-shadow(0 0 24px var(--power))}70%{transform:translateY(0) scale(1);filter:brightness(1.2) drop-shadow(0 0 18px var(--power))}100%{filter:drop-shadow(0 0 12px var(--power))}}
+@media(prefers-reduced-motion:reduce){.celebration-play .celebration-fighter,.celebration-play .celebration-card:before,.celebration-play .celebration-card:after{animation:none!important}.celebration-fighter{filter:drop-shadow(0 0 8px var(--power))}}
+body.reduce-motion .celebration-play *{animation:none!important}

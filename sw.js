@@ -1,4 +1,4 @@
-const CACHE_NAME = "project-saiyan-v25";
+const CACHE_NAME = "project-saiyan-v27";
 const APP_SHELL = ["./", "./index.html", "./app.css", "./app.js", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
