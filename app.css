@@ -436,3 +436,7 @@ body[data-theme="neutral"] .page-title h2 { color:var(--accent2); }
 .target-adjust-details,.ingredient-fallback,.meal-rotation-details{margin-top:12px}
 .target-adjust-details summary,.ingredient-fallback summary,.meal-rotation-details summary{cursor:pointer;padding:4px 0}
 @media(max-width:620px){.macro-target-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.quest-complete { border-color: var(--accent) !important; }
+.quest-complete .quest-mini-track span { filter: brightness(1.15); }
+.quest small { display:block; margin-top:3px; }

@@ -71,3 +71,11 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Evolution dashboard includes training-session history alongside body and nutrition summaries.
 - Meal macro values are estimates for the planned portions, not laboratory values. Verify quantities and labels when precision matters.
 - No cloud storage, accounts, remote food APIs or personal-data transmission.
+
+
+## Expanded offline food catalogue
+- Expanded the ingredient fallback to include a broader set of proteins, fish, legumes, grains, fruit, vegetables, dairy and fats.
+- Food data is bundled locally and remains available offline.
+- Entries distinguish raw, dry, cooked and drained states where applicable; users should select the matching state before entering grams.
+- Reference: Fit For Films, *Macros of Common Foods V3* (PDF; its own pages identify 2018 data), https://fitforfilms.com/wp-content/uploads/Macros-of-common-foods-V3.pdf
+- Values are approximate reference data, not brand-specific labels. A few foods not listed in the PDF use existing generic estimates; check package labels where precision matters.

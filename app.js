@@ -168,9 +168,11 @@ async function renderJourney(total=null) {
   $("rankProgress").style.width=`${within}%`;
   $("rankCurrent").textContent=`LEVEL ${level}`;
   $("rankNext").textContent=`${100-within} XP to next level`;
+  const weeklyStrength=workouts.filter(x=>x.completed&&String(x.type).toLowerCase()==="strength"&&isThisWeek(x.date)).length;
+  const hydrationDone=todayWater>=2500, strengthDone=weeklyStrength>=3;
   $("questBoard").innerHTML=`
-    <div class="quest"><div><strong>Daily · Hydration Protocol</strong><small>${Math.min(todayWater,2500).toLocaleString()} / 2,500 ml</small></div><div class="quest-mini-track"><span style="width:${Math.min(100,todayWater/2500*100)}%"></span></div></div>
-    <div class="quest"><div><strong>Weekly · Strength Training</strong><small>${workouts.filter(x=>x.completed&&x.type==="Strength"&&isThisWeek(x.date)).length} / 3 sessions</small></div><div class="quest-mini-track"><span style="width:${Math.min(100,workouts.filter(x=>x.completed&&x.type==="Strength"&&isThisWeek(x.date)).length/3*100)}%"></span></div></div>`;
+    <div class="quest ${hydrationDone?"quest-complete":""}"><div><strong>Daily · Hydration Protocol</strong><small>${Math.min(todayWater,2500).toLocaleString()} / 2,500 ml · ${hydrationDone?"COMPLETE ✓":"IN PROGRESS"}</small></div><div class="quest-mini-track"><span style="width:${Math.min(100,todayWater/2500*100)}%"></span></div></div>
+    <div class="quest ${strengthDone?"quest-complete":""}"><div><strong>Weekly · Strength Training</strong><small>${weeklyStrength} / 3 sessions · ${strengthDone?"COMPLETE ✓":"IN PROGRESS"}</small></div><div class="quest-mini-track"><span style="width:${Math.min(100,weeklyStrength/3*100)}%"></span></div></div>`;
   $("achievementStrip").innerHTML=achievements.map(a=>`<span class="achievement ${a.test(state)?"unlocked":""}" title="${a.desc}">${a.test(state)?"★":"◇"} ${a.name}</span>`).join("");
   if($("rankRoadmap")) $("rankRoadmap").innerHTML=rankTiers.map(t=>`<div class="rank-item ${level>=t.min&&level<=t.max?"current":""}"><span>${t[theme]||t.classic}</span><small>Lv. ${t.min}${Number.isFinite(t.max)?`–${t.max}`:"+"}</small></div>`).join("");
 }
@@ -314,7 +316,7 @@ async function completeWorkout(index,button){
   const exercises=plan.items.map((item,i)=>{const get=f=>document.querySelector(`[data-ex="${index}-${i}"][data-field="${f}"]`)?.value??"";return{name:item[0],prescription:item[1],sets:get("sets"),reps:get("reps"),weight:get("weight")};});
   await saveRecord("workouts",{date,plan:plan.name,type:plan.type,muscleGroups:plan.groups,exercises,notes:$(`notes-${index}`).value,completed:true});
   if(plan.type==="Strength")await awardXP(50,`workout-${date}-${index}`);
-  await refreshHome();await renderTraining();await renderMuscleTracker();await renderTrainingHistory();await renderQuestBoard();
+  await refreshHome();await renderJourney();await renderTraining();await renderMuscleTracker();await renderTrainingHistory();await renderQuestBoard();
  }catch(error){alert(`Couldn't save workout: ${error.message}`);button.disabled=false;}
 }
 async function renderTrainingHistory() {
@@ -413,12 +415,15 @@ async function completeWorkout(index,button) {
   } catch(error) { alert(`Couldn't save workout: ${error.message}`); button.disabled=false; }
 }
 async function addWater(ml) {
-  const total=(await getRecords("hydration")).filter(x=>x.date===today()).reduce((s,x)=>s+x.ml,0);
-  if(total>=2500) return;
-  await saveRecord("hydration",{date:today(),ml:Math.min(ml,2500-total)});
-  const newTotal=total+Math.min(ml,2500-total);
-  if(newTotal>=2500) await awardXP(10,"hydration-goal");
-  await refreshHome();
+ const entries=(await getRecords("hydration")).filter(x=>x.date===today());
+ const total=entries.reduce((s,x)=>s+(Number(x.ml)||0),0);
+ if(total>=2500){await refreshHome();await renderJourney();await renderQuestBoard();return;}
+ const added=Math.min(Number(ml)||0,2500-total);
+ if(added<=0)return;
+ await saveRecord("hydration",{date:today(),ml:added});
+ const newTotal=total+added;
+ if(newTotal>=2500)await awardXP(10,`hydration-goal-${today()}`);
+ await refreshHome();await renderJourney();await renderQuestBoard();
 }
 
 const PLANNED_MEAL_MACROS = [
@@ -515,7 +520,7 @@ async function clearAllAppData() {
 }
 async function refreshAll() {
   await refreshHome(); await renderProgress(); await renderRecoveryHistory(); await renderMuscleTracker(); await renderTrainingHistory();
-  await renderFoodDiary(); await renderStatistics(); await renderPersonalTargets(); await renderQuestBoard();
+  await renderFoodDiary(); await renderStatistics(); await renderPersonalTargets(); await renderQuestBoard(); await renderJourney();
 }
 function showTab(name) {
   document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id===name));
@@ -626,21 +631,69 @@ document.addEventListener("DOMContentLoaded",init);
 
 
 const LOCAL_FOODS = [
- {id:"oats",name:"Oats, dry",kcal:389,p:16.9,c:66.3,f:6.9},
- {id:"egg",name:"Egg, whole",kcal:143,p:12.6,c:0.7,f:9.5},
- {id:"chicken",name:"Chicken breast, cooked",kcal:165,p:31,c:0,f:3.6},
- {id:"tuna",name:"Tuna, canned in water, drained",kcal:116,p:25.5,c:0,f:0.8},
- {id:"sardines",name:"Sardines, canned",kcal:208,p:24.6,c:0,f:11.5},
- {id:"rice",name:"Rice, cooked",kcal:130,p:2.7,c:28.2,f:0.3},
- {id:"pasta",name:"Pasta, cooked",kcal:158,p:5.8,c:30.9,f:0.9},
- {id:"potato",name:"Potato, boiled",kcal:87,p:1.9,c:20.1,f:0.1},
- {id:"lentils",name:"Lentils, cooked",kcal:116,p:9,c:20.1,f:0.4},
- {id:"beans",name:"Beans, cooked",kcal:127,p:8.7,c:22.8,f:0.5},
- {id:"yogurt",name:"Plain Greek-style yogurt",kcal:73,p:9.9,c:3.9,f:2},
- {id:"banana",name:"Banana",kcal:89,p:1.1,c:22.8,f:0.3},
- {id:"apple",name:"Apple",kcal:52,p:0.3,c:13.8,f:0.2},
- {id:"veg",name:"Mixed vegetables",kcal:65,p:3,c:12,f:0.5},
- {id:"beef",name:"Lean beef, cooked",kcal:217,p:26,c:0,f:12}
+ {id:"oats",name:"Oats, dry",kcal:389,p:16.9,c:66.3,f:6.9,fiber:10.6,category:"Grains",basis:"Dry"},
+ {id:"egg",name:"Egg, whole",kcal:143,p:12.6,c:0.7,f:9.5,fiber:0,category:"Protein",basis:"Raw edible portion"},
+ {id:"chicken",name:"Chicken breast, cooked",kcal:165,p:31,c:0,f:3.6,fiber:0,category:"Protein",basis:"Cooked"},
+ {id:"chicken-raw",name:"Chicken light meat, raw",kcal:106,p:24,c:0,f:1.1,fiber:0,category:"Protein",basis:"Raw"},
+ {id:"turkey-raw",name:"Turkey light meat, raw",kcal:105,p:24.4,c:0,f:0.8,fiber:0,category:"Protein",basis:"Raw"},
+ {id:"beef-lean-raw",name:"Lean minced beef, raw",kcal:125,p:22,c:0,f:4.2,fiber:0,category:"Protein",basis:"Raw"},
+ {id:"beef-rump-raw",name:"Beef rump steak, raw",kcal:125,p:22,c:0,f:4.1,fiber:0,category:"Protein",basis:"Raw"},
+ {id:"beef-sirloin-raw",name:"Beef sirloin steak, raw",kcal:134,p:23,c:0,f:4.5,fiber:0,category:"Protein",basis:"Raw"},
+ {id:"beef",name:"Lean beef, cooked",kcal:217,p:26,c:0,f:12,fiber:0,category:"Protein",basis:"Cooked"},
+ {id:"pork-mince-raw",name:"Minced pork, raw",kcal:164,p:19.2,c:0,f:9.7,fiber:0,category:"Protein",basis:"Raw"},
+ {id:"lamb-lean-raw",name:"Lean minced lamb, raw",kcal:156,p:19.1,c:0,f:8.8,fiber:0,category:"Protein",basis:"Raw"},
+ {id:"cod-raw",name:"Cod, raw",kcal:75,p:17.5,c:0,f:0.6,fiber:0,category:"Fish & seafood",basis:"Raw"},
+ {id:"hake-raw",name:"Hake, raw",kcal:92,p:18,c:0,f:2.2,fiber:0,category:"Fish & seafood",basis:"Raw"},
+ {id:"salmon-raw",name:"Wild salmon, raw",kcal:179,p:22.1,c:0,f:10.1,fiber:0,category:"Fish & seafood",basis:"Raw"},
+ {id:"tuna",name:"Tuna, canned in water, drained",kcal:116,p:25.5,c:0,f:0.8,fiber:0,category:"Fish & seafood",basis:"Drained"},
+ {id:"sardines",name:"Sardines, canned",kcal:208,p:24.6,c:0,f:11.5,fiber:0,category:"Fish & seafood",basis:"As sold; check label"},
+ {id:"prawns-raw",name:"Prawns, raw",kcal:77,p:17.6,c:0,f:0.7,fiber:0,category:"Fish & seafood",basis:"Raw"},
+ {id:"mussels-raw",name:"Mussels, raw",kcal:74,p:12.1,c:0,f:1.8,fiber:0,category:"Fish & seafood",basis:"Raw"},
+ {id:"rice",name:"Rice, white, cooked",kcal:130,p:2.7,c:28.2,f:0.3,fiber:0.4,category:"Grains",basis:"Cooked"},
+ {id:"rice-white-dry",name:"Rice, white, dry",kcal:345,p:8.5,c:76,f:0,fiber:1.4,category:"Grains",basis:"Dry"},
+ {id:"rice-brown-dry",name:"Rice, brown, dry",kcal:354,p:9.3,c:71,f:3.1,fiber:3.3,category:"Grains",basis:"Dry"},
+ {id:"pasta",name:"Pasta, cooked",kcal:158,p:5.8,c:30.9,f:0.9,fiber:1.8,category:"Grains",basis:"Cooked"},
+ {id:"pasta-dry",name:"Pasta, dry",kcal:371,p:13,c:75,f:1.5,fiber:3.2,category:"Grains",basis:"Dry; generic estimate"},
+ {id:"quinoa-dry",name:"Quinoa, dry",kcal:319,p:14,c:51,f:5,fiber:7,category:"Grains",basis:"Dry"},
+ {id:"buckwheat-dry",name:"Buckwheat, dry",kcal:362,p:8.1,c:77,f:1.5,fiber:3.6,category:"Grains",basis:"Dry"},
+ {id:"chickpeas-dry",name:"Chickpeas, dry",kcal:338,p:21,c:46,f:5.4,fiber:11,category:"Legumes",basis:"Dry"},
+ {id:"lentils-dry",name:"Lentils, dry",kcal:323,p:24,c:52,f:1.3,fiber:4.9,category:"Legumes",basis:"Dry"},
+ {id:"lentils",name:"Lentils, cooked",kcal:116,p:9,c:20.1,f:0.4,fiber:7.9,category:"Legumes",basis:"Cooked; generic estimate"},
+ {id:"beans",name:"Beans, cooked",kcal:127,p:8.7,c:22.8,f:0.5,fiber:6.4,category:"Legumes",basis:"Cooked; generic estimate"},
+ {id:"potato",name:"Potato, boiled",kcal:87,p:1.9,c:20.1,f:0.1,fiber:1.8,category:"Vegetables",basis:"Boiled"},
+ {id:"potato-raw",name:"Potato, raw",kcal:84,p:1.9,c:18,f:0,fiber:2,category:"Vegetables",basis:"Raw"},
+ {id:"sweet-potato",name:"Sweet potato, raw",kcal:91,p:1.2,c:20,f:0,fiber:2.2,category:"Vegetables",basis:"Raw"},
+ {id:"broccoli",name:"Broccoli, raw",kcal:47,p:4.3,c:3.1,f:0.6,fiber:4,category:"Vegetables",basis:"Raw"},
+ {id:"carrot",name:"Carrot, raw",kcal:43,p:0,c:7.5,f:0,fiber:3.9,category:"Vegetables",basis:"Raw; source lists protein as 0"},
+ {id:"spinach",name:"Spinach, raw",kcal:19,p:2.6,c:0.6,f:0,fiber:1,category:"Vegetables",basis:"Raw"},
+ {id:"tomato",name:"Tomato, raw",kcal:21,p:0,c:3,f:0,fiber:1,category:"Vegetables",basis:"Raw; source lists protein as 0"},
+ {id:"courgette",name:"Courgette, raw",kcal:26,p:1.8,c:1.8,f:0,fiber:2,category:"Vegetables",basis:"Raw"},
+ {id:"pepper",name:"Bell pepper, raw",kcal:34,p:1,c:4.8,f:0,fiber:2,category:"Vegetables",basis:"Raw"},
+ {id:"onion",name:"Onion, raw",kcal:45,p:1,c:7.9,f:0,fiber:2.2,category:"Vegetables",basis:"Raw"},
+ {id:"mushroom",name:"Mushroom, raw",kcal:18,p:2.5,c:0,f:0,fiber:0.7,category:"Vegetables",basis:"Raw"},
+ {id:"banana",name:"Banana",kcal:90,p:1.1,c:20,f:0,fiber:1.4,category:"Fruit",basis:"Raw"},
+ {id:"apple",name:"Apple",kcal:52,p:0.3,c:13.8,f:0.2,fiber:2.4,category:"Fruit",basis:"Raw; generic value used"},
+ {id:"orange",name:"Orange",kcal:43,p:0.8,c:8,f:0,fiber:1.2,category:"Fruit",basis:"Raw"},
+ {id:"pear",name:"Pear",kcal:52,p:0,c:11,f:0,fiber:2.7,category:"Fruit",basis:"Raw"},
+ {id:"kiwi",name:"Kiwi",kcal:59,p:1.1,c:11,f:0.5,fiber:2.3,category:"Fruit",basis:"Raw"},
+ {id:"strawberry",name:"Strawberry",kcal:42,p:0.6,c:6.1,f:0.5,fiber:3.8,category:"Fruit",basis:"Raw"},
+ {id:"blueberry",name:"Blueberry",kcal:45,p:0.9,c:9.1,f:0,fiber:1.5,category:"Fruit",basis:"Raw"},
+ {id:"avocado",name:"Avocado",kcal:201,p:1.9,c:1.9,f:20,fiber:3.4,category:"Fats & nuts",basis:"Raw"},
+ {id:"olive-oil",name:"Olive oil",kcal:903,p:0,c:0,f:100,fiber:0,category:"Fats & nuts",basis:"Per 100ml"},
+ {id:"almonds",name:"Almonds",kcal:620,p:21,c:7,f:53,fiber:16,category:"Fats & nuts",basis:"Raw"},
+ {id:"walnuts",name:"Walnuts",kcal:714,p:17,c:3.1,f:69,fiber:5.9,category:"Fats & nuts",basis:"Raw"},
+ {id:"peanut-butter",name:"Peanut butter",kcal:640,p:29,c:7.2,f:53,fiber:7,category:"Fats & nuts",basis:"Generic"},
+ {id:"chia",name:"Chia seeds",kcal:469,p:18,c:7.8,f:31,fiber:39,category:"Fats & nuts",basis:"Dry"},
+ {id:"yogurt",name:"Plain Greek-style yogurt",kcal:73,p:9.9,c:3.9,f:2,fiber:0,category:"Dairy",basis:"Check product label"},
+ {id:"yogurt-full-fat",name:"Plain yoghurt, full fat",kcal:84,p:5.6,c:7.6,f:3,fiber:0,category:"Dairy",basis:"Generic"},
+ {id:"feta",name:"Feta cheese",kcal:253,p:15,c:1.4,f:20,fiber:0,category:"Dairy",basis:"Generic"},
+ {id:"kefir",name:"Kefir",kcal:58,p:6.1,c:3.4,f:2,fiber:1,category:"Dairy",basis:"Generic"},
+ {id:"butter",name:"Butter",kcal:749,p:0.6,c:0.6,f:82,fiber:0,category:"Fats & nuts",basis:"Generic"},
+ {id:"hummus",name:"Hummus",kcal:166,p:7.9,c:14.3,f:9.6,fiber:6,category:"Legumes",basis:"Generic estimate"},
+ {id:"peas",name:"Green peas",kcal:82,p:5.3,c:10,f:0.7,fiber:5.3,category:"Vegetables",basis:"Raw"},
+ {id:"cabbage",name:"Cabbage, raw",kcal:37,p:1.8,c:4.4,f:0,fiber:3.5,category:"Vegetables",basis:"Raw"},
+ {id:"cauliflower",name:"Cauliflower, raw",kcal:38,p:2.5,c:4.4,f:0,fiber:1.8,category:"Vegetables",basis:"Raw"},
+ {id:"cucumber",name:"Cucumber, raw",kcal:19,p:1,c:1.2,f:0.6,fiber:0.7,category:"Vegetables",basis:"Raw"}
 ];
 let selectedFood=null;
 function macrosFor(food,grams){const m=grams/100;return {calories:Math.round(food.kcal*m),protein:+(food.p*m).toFixed(1),carbs:+(food.c*m).toFixed(1),fat:+(food.f*m).toFixed(1)};}
@@ -648,7 +701,7 @@ function renderFoodResults(query=""){
  const host=$("foodResults"); if(!host)return;
  const q=query.trim().toLowerCase();
  const found=LOCAL_FOODS.filter(f=>f.name.toLowerCase().includes(q)).slice(0,12);
- host.innerHTML=found.map(f=>`<button type="button" class="food-result" data-food="${f.id}"><strong>${f.name}</strong><small>${f.kcal} kcal · P ${f.p}g · C ${f.c}g · F ${f.f}g / 100g</small></button>`).join("")||"<p class='muted tiny'>No matching foods. Try a simpler search.</p>";
+ host.innerHTML=found.map(f=>`<button type="button" class="food-result" data-food="${f.id}"><strong>${f.name}</strong><small>${f.category||"Food"} · ${f.basis||"Per 100g"} · ${f.kcal} kcal · P ${f.p}g · C ${f.c}g · F ${f.f}g · Fibre ${f.fiber??0}g</small></button>`).join("")||"<p class='muted tiny'>No matching foods. Try a simpler search.</p>";
  host.querySelectorAll("[data-food]").forEach(btn=>btn.addEventListener("click",()=>{selectedFood=LOCAL_FOODS.find(f=>f.id===btn.dataset.food);$("selectedFoodName").value=selectedFood.name;$("addFoodEntry").disabled=false;updateFoodPreview();$("foodResults").innerHTML="<p class='muted tiny'>Ingredient selected. Search again to choose another.</p>";$("foodSearch").value="";}));
 }
 function updateFoodPreview(){
@@ -712,8 +765,9 @@ async function renderQuestBoard(){
  const workouts=await getRecords("workouts"),water=await getRecords("hydration"),recovery=await getRecords("recovery");
  const todayWorkouts=workouts.filter(x=>x.date===today()&&x.completed).length;
  const todayWater=water.filter(x=>x.date===today()).reduce((s,x)=>s+x.ml,0);
- const quests=[["Complete a scheduled session",todayWorkouts>0],["Hydrate to 2,500 ml",todayWater>=2500],["Log recovery or mobility",recovery.some(x=>x.date===today())]];
- $("questBoard").innerHTML=quests.map(([label,done])=>`<div class="quest-row ${done?"done":""}"><span>${done?"✓":"○"}</span>${label}<strong>${done?"Complete":"In progress"}</strong></div>`).join("");
+ const weeklyStrength=workouts.filter(x=>x.completed&&String(x.type).toLowerCase()==="strength"&&isThisWeek(x.date)).length;
+ const quests=[["Complete a scheduled session",todayWorkouts>0],["Hydrate to 2,500 ml",todayWater>=2500],["Complete 3 strength sessions this week",weeklyStrength>=3],["Log recovery or mobility",recovery.some(x=>x.date===today())]];
+ // The main journey panel is rendered by renderJourney(); don't overwrite its progress bars here.
  const unlocked=(await getSetting("unlockedAchievements",[]));
  const state={workouts:workouts.filter(x=>x.completed),water:todayWater,recovery:recovery.filter(x=>x.date===today()),measurements:await getRecords("measurements")};
  const earned=achievements.filter(a=>a.test(state));
