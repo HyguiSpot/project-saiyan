@@ -153,7 +153,9 @@ function showCelebration(kind,detail={}){
   $("celebrationMessage").textContent=messages[kind]||"Keep pushing forward.";
   $("celebrationLevel").textContent=kind==="level"?`LEVEL ${level} · ${form}`:detail.reward||"";
   $("celebrationFighter").src=art||"";
+  $("celebrationFighter").alt=kind==="level"?"Your Saiyan character powering up":"Your Saiyan character congratulating you";
   overlay.dataset.effect=kind==="level"?effect:kind;
+  overlay.dataset.kind=kind;
   overlay.hidden=false;
   overlay.classList.remove("celebration-play");void overlay.offsetWidth;overlay.classList.add("celebration-play");
   if(await getSetting("soundEffects",false))playPreviewTone(kind==="level"?(effect==="rose"?"rose":effect==="ssj2"?"ssj2":"level"):kind==="achievement"?"achievement":"quest");
