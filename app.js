@@ -142,7 +142,7 @@ function showCelebration(kind,detail={}){
   const overlay=$("celebrationOverlay");if(!overlay)return;
   const profile=await getSetting("profile",{}),theme=await getSetting("theme","classic");
   const level=Math.floor(Number(await getSetting("totalXP",0))/100)+1;
-  const body=profile.bodyType==="feminine"?"female":"male";
+  const body=(profile.illustrationType||profile.bodyType)==="feminine"?"female":"male";
   const side="front",art=BODY_ARTWORK[`${body}-${side}`];
   const stages=level>=20?["SAIYAN ROSE","rose"]:level>=10?["SUPER SAIYAN 2","ssj2"]:level>=5?["SUPER SAIYAN","ssj"]:["BASE FORM","base"];
   const [form,effect]=stages;
@@ -233,7 +233,7 @@ async function finishOnboarding() {
   if(age!==null&&(age<13||age>100)){alert("Enter an age between 13 and 100, or leave it blank.");return;}
   if(height!==null&&(height<100||height>230)){alert("Enter a height between 100 and 230 cm, or leave it blank.");return;}
   const theme=document.querySelector('input[name="onboardTheme"]:checked')?.value||"classic";
-  await setSetting("profile",{name:$("onboardName").value.trim(),age,height,weight:Number($("onboardWeight")?.value)||null,activity:$("onboardActivity")?.value||"low",goal:$("onboardGoal").value,experience:$("onboardExperience").value,units:"metric",bodyType:$("onboardBodyType")?.value||"masculine"});
+  await setSetting("profile",{name:$("onboardName").value.trim(),age,height,weight:Number($("onboardWeight")?.value)||null,activity:$("onboardActivity")?.value||"low",goal:$("onboardGoal").value,experience:$("onboardExperience").value,units:"metric",gender:$("onboardGender")?.value||"male",bodyType:$("onboardGender")?.value==="female"?"feminine":"masculine",illustrationType:$("onboardGender")?.value==="female"?"feminine":"masculine"});
   await setSetting("theme",theme); await setSetting("animationIntensity",$("onboardIntensity").value);
   await setSetting("soundEffects",$("onboardSound").checked); await setSetting("reduceMotion",window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||false);
   await setSetting("onboardingComplete",true); await applyAppearance(); await loadProfile(); await applyProfileGreeting(); showOnboarding(false);
@@ -255,6 +255,7 @@ function applyBodyType(type="masculine") {
   const tracker=document.querySelector(".body-tracker");
   if(tracker) tracker.dataset.bodyType=value;
   const choice=$("bodyTypeChoice"); if(choice) choice.value=value;
+  const profileChoice=$("profileIllustration"); if(profileChoice) profileChoice.value=value;
   ["Front","Back"].forEach(side=>{
     const image=$("body"+side+"Image");
     const artworkType = value==="feminine" ? "female" : "male";
@@ -265,7 +266,7 @@ function applyBodyType(type="masculine") {
 async function applyAppearance() {
   const theme=await getSetting("theme","classic");
   document.body.dataset.theme=["classic","rose","neutral"].includes(theme)?theme:"classic";
-  const profile=await getSetting("profile",{}); applyBodyType((profile.bodyType==="feminine"?"feminine":"masculine"));
+  const profile=await getSetting("profile",{}); applyBodyType((profile.illustrationType||profile.bodyType)==="feminine"?"feminine":"masculine");
   const reduce=Boolean(await getSetting("reduceMotion",false));
   document.body.classList.toggle("reduce-motion",reduce);
   const choice=document.querySelector(`input[name="themeChoice"][value="${theme}"]`);
@@ -284,7 +285,9 @@ async function loadProfile() {
   $("profileHeight").value=profile.height||"";
   $("profileActivity").value=profile.activity||"low";
   $("profileGoal").value=profile.goal||"recomposition";
-  if($("profileBodyType")) $("profileBodyType").value=(profile.bodyType==="feminine"?"feminine":"masculine");
+  if($("profileGender")) $("profileGender").value=profile.gender||(profile.bodyType==="feminine"?"female":"male");
+  if($("profileIllustration")) $("profileIllustration").value=profile.illustrationType||(profile.bodyType==="feminine"?"feminine":"masculine");
+  ["profileAge","profileWeight","profileHeight"].forEach(id=>{const el=$(id);if(el){el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}});
   await applyAppearance();
   await renderJourney();
   await applyProfileGreeting();
@@ -322,7 +325,7 @@ function dateForPlan(plan,dateString){
  return ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]===plan.day;
 }
 function plansForProfile(profile={}){
- if(profile.bodyType!=="feminine") return plans;
+ if((profile.gender|| (profile.bodyType==="feminine"?"female":"male"))!=="female") return plans;
  // Female-profile option: glute and core emphasis, while keeping balanced upper-body strength.
  // Fat loss is supported by whole-body training and conditioning; no spot-reduction claims.
  return [
@@ -339,7 +342,7 @@ async function renderTraining(){
  const records=await getRecords("workouts");
  const profile=await getSetting("profile",{});
  const activePlans=plansForProfile(profile);
- const focusNote=profile.bodyType==="feminine"
+ const focusNote=(profile.gender||(profile.bodyType==="feminine"?"female":"male"))==="female"
   ? `<div class="profile-training-note"><strong>Glute & Core Focus</strong><span>Personalised split with two glute-focused strength days, dedicated core work, balanced upper-body training and low-impact conditioning.</span><small>Training focus can be changed by switching your body profile; progress and previous logs are preserved.</small></div>`
   : `<div class="profile-training-note"><strong>Balanced Strength Focus</strong><span>Push, lower-body and pull sessions with conditioning and recovery.</span></div>`;
  host.innerHTML=focusNote+activePlans.map((plan,index)=>{
@@ -641,19 +644,22 @@ function bindEvents() {
   $("bodyTypeChoice").addEventListener("change",async e=>{
     const value=e.target.value;
     const profile=await getSetting("profile",{});
-    profile.bodyType=value;
+    profile.illustrationType=value;
     await setSetting("profile",profile);
-    if($("profileBodyType")) $("profileBodyType").value=value;
+    if($("profileIllustration")) $("profileIllustration").value=value;
     applyBodyType(value);
   });
   $("saveProfile").addEventListener("click",async()=>{
     const age=Number($("profileAge").value)||null, height=Number($("profileHeight").value)||null;
     if(age!==null&&(age<13||age>100)){ $("profileFeedback").textContent="Enter an age between 13 and 100."; return; }
     if(height!==null&&(height<100||height>230)){ $("profileFeedback").textContent="Enter a height between 100 and 230 cm."; return; }
-    await setSetting("profile",{...(await getSetting("profile",{})),name:$("profileName").value.trim(),age,height,weight:Number($("profileWeight").value)||null,experience:$("profileExperience").value,units:$("profileUnits").value,activity:$("profileActivity").value,goal:$("profileGoal").value,bodyType:$("profileBodyType")?.value||"masculine"});
-    applyBodyType($("profileBodyType")?.value||"masculine");
+    const oldProfile=await getSetting("profile",{});
+    const gender=$("profileGender")?.value||oldProfile.gender||(oldProfile.bodyType==="feminine"?"female":"male");
+    const illustration=$("profileIllustration")?.value||oldProfile.illustrationType||"masculine";
+    await setSetting("profile",{...oldProfile,name:$("profileName").value.trim(),age,height,weight:Number($("profileWeight").value)||null,experience:$("profileExperience").value,units:$("profileUnits").value,activity:$("profileActivity").value,goal:$("profileGoal").value,gender,illustrationType:illustration,bodyType:gender==="female"?"feminine":"masculine"});
+    applyBodyType(illustration);
     await applyProfileGreeting();
-    $("profileFeedback").textContent="Profile saved on this device."; applyBodyType($("profileBodyType")?.value||"masculine"); await renderTraining();
+    $("profileFeedback").textContent="Profile saved on this device."; applyBodyType($("profileIllustration")?.value||"masculine"); await renderTraining();
   });
   $("saveAppearance").addEventListener("click",async()=>{
     const theme=document.querySelector('input[name="themeChoice"]:checked')?.value||"classic";
@@ -866,11 +872,12 @@ function stepperWrap(input){
  const open=()=>{
   let modal=document.getElementById("numberPickerModal");
   if(!modal){modal=document.createElement("div");modal.id="numberPickerModal";modal.className="number-picker-modal";modal.innerHTML='<section class="number-picker-card" role="dialog" aria-modal="true" aria-labelledby="numberPickerTitle"><button type="button" class="number-picker-close" aria-label="Close selector">×</button><p class="eyebrow">SELECT VALUE</p><h3 id="numberPickerTitle"></h3><p class="muted tiny">Swipe up or down, or tap the values.</p><div class="number-picker-slot"></div><button type="button" class="primary number-picker-done">Done</button></section>';
-   document.body.append(modal);modal.addEventListener("click",e=>{if(e.target===modal||e.target.closest(".number-picker-close")||e.target.closest(".number-picker-done")){modal.hidden=true;const home=modal._home;if(home)home.append(wheel);}});
+   document.body.append(modal);modal.addEventListener("click",e=>{if(e.target===modal||e.target.closest(".number-picker-close")||e.target.closest(".number-picker-done")){modal.hidden=true;const home=modal._home;if(home)home.append(wheel);render();current.focus();}});
   }
   modal.querySelector("#numberPickerTitle").textContent=input.labels?.[0]?.textContent?.trim()||"Choose a value";
-  modal._home=wrap;modal.querySelector(".number-picker-slot").append(wheel);modal.hidden=false;modal.querySelector(".number-picker-done").focus();
+  modal._home=wrap;modal.querySelector(".number-picker-slot").append(wheel);render();modal.hidden=false;modal.querySelector(".number-picker-done").focus();
  };
+ input.addEventListener("input",render);input.addEventListener("change",render);
  prev.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));current.addEventListener("click",open);
  wheel.addEventListener("click",e=>{if(e.target===wheel)open();});
  wheel.addEventListener("keydown",e=>{if(e.key==="ArrowUp"){e.preventDefault();move(1);}else if(e.key==="ArrowDown"){e.preventDefault();move(-1);}else if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});

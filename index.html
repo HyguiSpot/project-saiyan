@@ -194,7 +194,8 @@
           <label>Units<select id="profileUnits"><option value="metric">Metric (kg, cm)</option><option value="imperial">Imperial (lb, ft/in)</option></select></label>
           <label>Height (cm)<input id="profileHeight" type="number" min="100" max="230" step="0.1" placeholder="e.g. 175"></label>
           <label>Activity outside training<select id="profileActivity"><option value="low">Mostly sitting</option><option value="light">Lightly active</option><option value="moderate">Moderately active</option><option value="high">Very active</option></select></label>
-          <label>Body illustration<select id="profileBodyType"><option value="masculine">Masculine</option><option value="feminine">Feminine</option></select></label>
+          <label>Gender<select id="profileGender"><option value="male">Male</option><option value="female">Female</option><option value="other">Other / prefer not to say</option></select></label>
+          <label>Body illustration<select id="profileIllustration"><option value="masculine">Masculine</option><option value="feminine">Feminine</option></select></label>
           <label>Primary goal<select id="profileGoal"><option value="recomposition">Lose fat &amp; build/maintain muscle</option><option value="muscle">Build muscle</option><option value="fat-loss">Lose body fat</option><option value="fitness">Improve general fitness</option><option value="strength">Build strength</option></select></label>
         </div>
         <button id="saveProfile" class="primary">Save profile</button><p id="profileFeedback" class="feedback" aria-live="polite"></p>
@@ -246,7 +247,7 @@
         <label>Weight in kg (optional)<input id="onboardWeight" type="number" min="30" max="350" step="0.1" placeholder="e.g. 70"></label>
         <label>Height in cm (optional)<input id="onboardHeight" type="number" min="100" max="230" step="0.1" placeholder="e.g. 175"></label>
         <label>Experience<select id="onboardExperience"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
-        <label>Gender / body profile<select id="onboardBodyType"><option value="masculine">Male profile</option><option value="feminine">Female profile</option></select></label>
+        <label>Gender<select id="onboardGender"><option value="male">Male</option><option value="female">Female</option><option value="other">Other / prefer not to say</option></select></label>
         <label>Daily activity<select id="onboardActivity"><option value="low">Mostly sitting</option><option value="light">Lightly active</option><option value="moderate">Moderately active</option><option value="high">Very active</option></select></label>
         <label>Main goal<select id="onboardGoal"><option value="recomposition">Lose fat & build/maintain muscle</option><option value="muscle">Build muscle</option><option value="fat-loss">Lose body fat</option><option value="fitness">Improve general fitness</option><option value="strength">Build strength</option></select></label>
       </div>
