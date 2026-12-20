@@ -360,18 +360,22 @@ async function renderTraining(){
  host.innerHTML=focusNote+activePlans.map((plan,index)=>{
   const scheduled=dateForPlan(plan,date);
   const already=records.some(x=>x.date===date&&x.plan===plan.name&&x.completed);
+  const isToday=date===today();
   const enabled=scheduled&&!future&&!already;
+  const loggedLabel=isToday?"Already logged today ✓":"Already logged for this date ✓";
+  const unavailableLabel=isToday?"Not scheduled today": "Not scheduled for selected date";
+  const saveLabel=isToday?`Save ${plan.name}`:`Log ${plan.name} for this date`;
   return `<article class="panel exercise-day"><h3>${plan.day} · ${plan.name} <span class="tag">${plan.type}</span></h3>
   <p class="session-summary">${plan.subtitle}</p>
-  ${!scheduled?`<p class="tiny muted">This session is scheduled for ${plan.day}. Choose that date to log it.</p>`:""}
-  ${already?'<p class="feedback">Already logged for this date ✓</p>':""}
+  ${!scheduled?`<p class="tiny muted">Not scheduled for ${isToday?"today":`the selected date (${dateLabel(new Date(date+"T12:00:00"))})`}. This session is scheduled for ${plan.day}.</p>`:""}
+  ${already?`<p class="feedback">${loggedLabel}</p>`:""}
   ${plan.groups.length?`<div class="session-groups">${plan.groups.map(group=>`<span>${muscleGroups.find(x=>x[0]===group)?.[1]||group}</span>`).join("")}</div>`:""}
   ${plan.items.map((item,i)=>`<div class="exercise"><div class="exercise-top"><span class="exercise-name">${item[0]}</span><span class="exercise-prescription">${item[1]}</span></div>
   <div class="exercise-inputs"><label>Sets<input type="number" min="1" max="10" step="1" value="2" data-ex="${index}-${i}" data-field="sets"></label>
   <label>Reps<input type="number" min="1" max="100" step="1" value="${Number(item[1].split("×")[1]?.match(/\d+/)?.[0])||10}" data-ex="${index}-${i}" data-field="reps"></label>
   <label>Weight kg<input type="number" min="0" max="500" step="0.5" placeholder="0" data-ex="${index}-${i}" data-field="weight"></label></div></div>`).join("")}
   <label>Session notes<input id="notes-${index}" type="text" placeholder="How did the session feel?"></label>
-  <button class="primary complete-workout" data-plan="${index}" ${enabled?"":"disabled"}>${already?"Already completed":scheduled?(future?"Future dates unavailable":"Save "+plan.name):"Not scheduled today"}</button></article>`;
+  <button class="primary complete-workout" data-plan="${index}" ${enabled?"":"disabled"}>${already?loggedLabel:scheduled?(future?"Future dates unavailable":saveLabel):unavailableLabel}</button></article>`;
  }).join("");
  host.querySelectorAll(".complete-workout:not(:disabled)").forEach(btn=>btn.addEventListener("click",()=>completeWorkout(Number(btn.dataset.plan),btn)));
  host.querySelectorAll('input[type="number"]').forEach(stepperWrap);
@@ -388,6 +392,13 @@ async function completeWorkout(index,button){
   if(existing.some(x=>x.date===date&&x.plan===plan.name&&x.completed)){await renderTraining();return;}
   const exercises=plan.items.map((item,i)=>{const get=f=>document.querySelector(`[data-ex="${index}-${i}"][data-field="${f}"]`)?.value??"";return{name:item[0],prescription:item[1],sets:get("sets"),reps:get("reps"),weight:get("weight")};});
   await saveRecord("workouts",{date,plan:plan.name,type:plan.type,muscleGroups:plan.groups,exercises,notes:$(`notes-${index}`).value,completed:true});
+  button.disabled=true;
+  button.textContent=date===today()?"Already logged today ✓":"Already logged for this date ✓";
+  button.closest(".exercise-day")?.querySelector(".feedback")?.remove();
+  const loggedNotice=document.createElement("p");
+  loggedNotice.className="feedback";
+  loggedNotice.textContent=date===today()?"Already logged today ✓":"Already logged for this date ✓";
+  button.parentNode.insertBefore(loggedNotice,button);
   if(plan.type==="Strength")await awardXP(50,`workout-${date}-${plan.name}`);
   await refreshHome();await renderJourney();await renderTraining();await renderMuscleTracker();await renderTrainingHistory();await renderQuestBoard();
  }catch(error){alert(`Couldn't save workout: ${error.message}`);button.disabled=false;}
