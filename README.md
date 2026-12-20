@@ -1,4 +1,4 @@
-# PROJECT SAIYAN — Android-first PWA
+# PROJECT SAIYAN
 
 ## What's included
 - Home dashboard with XP, hydration and quick stats
