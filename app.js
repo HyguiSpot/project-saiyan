@@ -229,9 +229,10 @@ async function applyProfileGreeting() {
 }
 function showOnboarding(show=true) { $("onboarding").hidden=!show; }
 async function finishOnboarding() {
-  const age=Number($("onboardAge").value)||null, height=Number($("onboardHeight").value)||null;
-  if(age!==null&&(age<13||age>100)){alert("Enter an age between 13 and 100, or leave it blank.");return;}
-  if(height!==null&&(height<100||height>230)){alert("Enter a height between 100 and 230 cm, or leave it blank.");return;}
+  const ageRaw=$("onboardAge").value.trim(), heightRaw=$("onboardHeight").value.trim();
+  const age=ageRaw===""?null:Number(ageRaw), height=heightRaw===""?null:Number(heightRaw);
+  if(age!==null&&(!Number.isFinite(age)||age<13||age>100)){alert("Enter an age between 13 and 100, or leave it blank.");return;}
+  if(height!==null&&(!Number.isFinite(height)||height<100||height>230)){alert("Enter a height between 100 and 230 cm, or leave it blank.");return;}
   const theme=document.querySelector('input[name="onboardTheme"]:checked')?.value||"classic";
   await setSetting("profile",{name:$("onboardName").value.trim(),age,height,weight:Number($("onboardWeight")?.value)||null,activity:$("onboardActivity")?.value||"low",goal:$("onboardGoal").value,experience:$("onboardExperience").value,units:"metric",gender:$("onboardGender")?.value||"male",bodyType:$("onboardGender")?.value==="female"?"feminine":"masculine",illustrationType:$("onboardGender")?.value==="female"?"feminine":"masculine"});
   await setSetting("theme",theme); await setSetting("animationIntensity",$("onboardIntensity").value);
@@ -650,9 +651,10 @@ function bindEvents() {
     applyBodyType(value);
   });
   $("saveProfile").addEventListener("click",async()=>{
-    const age=Number($("profileAge").value)||null, height=Number($("profileHeight").value)||null;
-    if(age!==null&&(age<13||age>100)){ $("profileFeedback").textContent="Enter an age between 13 and 100."; return; }
-    if(height!==null&&(height<100||height>230)){ $("profileFeedback").textContent="Enter a height between 100 and 230 cm."; return; }
+    const ageRaw=$("profileAge").value.trim(), heightRaw=$("profileHeight").value.trim();
+    const age=ageRaw===""?null:Number(ageRaw), height=heightRaw===""?null:Number(heightRaw);
+    if(age!==null&&(!Number.isFinite(age)||age<13||age>100)){ $("profileFeedback").textContent="Enter an age between 13 and 100."; return; }
+    if(height!==null&&(!Number.isFinite(height)||height<100||height>230)){ $("profileFeedback").textContent="Enter a height between 100 and 230 cm."; return; }
     const oldProfile=await getSetting("profile",{});
     const gender=$("profileGender")?.value||oldProfile.gender||(oldProfile.bodyType==="feminine"?"female":"male");
     const illustration=$("profileIllustration")?.value||oldProfile.illustrationType||"masculine";
@@ -852,33 +854,35 @@ async function renderQuestBoard(){
  $("achievementBoard").innerHTML=achievements.map(a=>`<div class="achievement-row ${unlocked.includes(a.id)?"unlocked":""}"><strong>${unlocked.includes(a.id)?"★":"☆"} ${a.name}</strong><small>${a.desc}</small></div>`).join("");
 }
 function stepperWrap(input){
- if(input.closest(".number-wheel-wrap"))return;
+ if(input.dataset.wheelReady==="true"||input.closest(".number-wheel-wrap"))return;
+ input.dataset.wheelReady="true";
  const wrap=document.createElement("div");wrap.className="number-wheel-wrap";
  const wheel=document.createElement("div");wheel.className="number-wheel";
  wheel.tabIndex=0;wheel.setAttribute("role","spinbutton");
  wheel.setAttribute("aria-label",input.labels?.[0]?.textContent?.trim()||"Number");
- wheel.setAttribute("aria-valuemin",input.min||"0");
- if(input.max!=="")wheel.setAttribute("aria-valuemax",input.max);
  const prev=document.createElement("button"),current=document.createElement("button"),next=document.createElement("button");
  for(const [el,cls] of [[prev,"wheel-prev"],[current,"wheel-current"],[next,"wheel-next"]]){el.type="button";el.className=cls;wheel.append(el);}
  prev.setAttribute("aria-label","Decrease by one step");current.setAttribute("aria-label","Open number selector");next.setAttribute("aria-label","Increase by one step");
  input.parentNode.insertBefore(wrap,input);wrap.append(input,wheel);input.classList.add("wheel-source-input");
  const step=Number(input.step)||1,min=input.min!==""?Number(input.min):0,max=input.max!==""?Number(input.max):99999;
  const precision=Math.max(0,(String(step).split(".")[1]||"").length);
- const fmt=n=>Number(n.toFixed(precision)).toString(),get=()=>input.value===""?null:Number(input.value);
- const set=n=>{input.value=fmt(Math.max(min,Math.min(max,n)));input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));render();};
- const render=()=>{const v=get();prev.textContent=v===null?"—":(v-step<min?"":fmt(v-step));current.textContent=v===null?"Choose":fmt(v);next.textContent=v===null?fmt(min):(v+step>max?"":fmt(v+step));wheel.setAttribute("aria-valuenow",v===null?"":String(v));prev.disabled=v!==null&&v-step<min;next.disabled=v!==null&&v+step>max;const field=document.querySelector("#numberPickerModal .number-picker-input");if(field&&document.activeElement!==field)field.value=v===null?"":fmt(v);};
+ const fmt=n=>Number(n.toFixed(precision)).toString(),get=()=>input.value.trim()===""?null:Number(input.value);
+ const set=n=>{const bounded=Math.max(min,Math.min(max,n));input.value=fmt(bounded);input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));render();};
+ const render=()=>{const v=get();prev.textContent=v===null?"—":(v-step<min?"":fmt(v-step));current.textContent=v===null?"Choose":fmt(v);next.textContent=v===null?fmt(min):(v+step>max?"":fmt(v+step));wheel.setAttribute("aria-valuemin",String(min));wheel.setAttribute("aria-valuemax",String(max));wheel.setAttribute("aria-valuenow",v===null?"":String(v));prev.disabled=v!==null&&v-step<min;next.disabled=v!==null&&v+step>max;const field=document.querySelector("#numberPickerModal .number-picker-input");if(field&&document.activeElement!==field&&document.getElementById("numberPickerModal")._activeInput===input)field.value=v===null?"":fmt(v);};
  const move=d=>{const v=get();set(v===null?(d>0?min:max):v+d*step);};
- const open=()=>{
+ const ensureModal=()=>{
   let modal=document.getElementById("numberPickerModal");
-  if(!modal){modal=document.createElement("div");modal.id="numberPickerModal";modal.className="number-picker-modal";modal.innerHTML='<section class="number-picker-card" role="dialog" aria-modal="true" aria-labelledby="numberPickerTitle"><button type="button" class="number-picker-close" aria-label="Close selector">×</button><p class="eyebrow">SELECT VALUE</p><h3 id="numberPickerTitle"></h3><label class="number-picker-entry-label" for="numberPickerDirectInput">Or type a value</label><input id="numberPickerDirectInput" class="number-picker-input" type="number" inputmode="decimal"><p class="muted tiny">Type a value, swipe up or down, or tap the values.</p><div class="number-picker-slot"></div><button type="button" class="primary number-picker-done">Done</button></section>';
-   const field=modal.querySelector(".number-picker-input");field.addEventListener("input",()=>{const raw=field.value;if(raw==="")return;const value=Number(raw);if(Number.isFinite(value)&&value>=Number(field.min||0)&&value<=Number(field.max||99999)){input.value=fmt(value);input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));render();}});
-   document.body.append(modal);modal.addEventListener("click",e=>{if(e.target===modal||e.target.closest(".number-picker-close")||e.target.closest(".number-picker-done")){const field=modal.querySelector(".number-picker-input");if(field.value!==""&&Number.isFinite(Number(field.value))){const value=Number(field.value);if(value>=min&&value<=max)set(value);}modal.hidden=true;const home=modal._home;if(home)home.append(wheel);render();current.focus();}});
-  }
-  modal.querySelector("#numberPickerTitle").textContent=input.labels?.[0]?.textContent?.trim()||"Choose a value";
-  const field=modal.querySelector(".number-picker-input");field.min=String(min);field.max=String(max);field.step=String(step);field.value=get()===null?"":fmt(get());
-  modal._home=wrap;modal.querySelector(".number-picker-slot").append(wheel);render();modal.hidden=false;modal.querySelector(".number-picker-done").focus();
+  if(modal)return modal;
+  modal=document.createElement("div");modal.id="numberPickerModal";modal.className="number-picker-modal";
+  modal.innerHTML='<section class="number-picker-card" role="dialog" aria-modal="true" aria-labelledby="numberPickerTitle"><button type="button" class="number-picker-close" aria-label="Close selector">×</button><p class="eyebrow">SELECT VALUE</p><h3 id="numberPickerTitle"></h3><label class="number-picker-entry-label" for="numberPickerDirectInput">Or type a value</label><input id="numberPickerDirectInput" class="number-picker-input" type="number" inputmode="decimal"><p class="muted tiny">Type a value, swipe up or down, or tap the values.</p><div class="number-picker-slot"></div><button type="button" class="primary number-picker-done">Done</button></section>';
+  const field=modal.querySelector(".number-picker-input");
+  field.addEventListener("input",()=>{const active=modal._activeInput;if(!active)return;const raw=field.value;if(raw==="")return;const value=Number(raw),lo=Number(active.min||0),hi=Number(active.max||99999);if(Number.isFinite(value)&&value>=lo&&value<=hi){active.value=raw;active.dispatchEvent(new Event("input",{bubbles:true}));active.dispatchEvent(new Event("change",{bubbles:true}));active._wheelRender?.();}});
+  const close=()=>{const active=modal._activeInput,raw=field.value;if(active&&raw!==""){const value=Number(raw),lo=Number(active.min||0),hi=Number(active.max||99999);if(Number.isFinite(value)&&value>=lo&&value<=hi){active.value=String(value);active.dispatchEvent(new Event("input",{bubbles:true}));active.dispatchEvent(new Event("change",{bubbles:true}));active._wheelRender?.();}}modal.hidden=true;const home=modal._home;if(home&&modal._wheel)home.append(modal._wheel);modal._activeInput=null;modal._wheel=null;};
+  modal.querySelector(".number-picker-close").addEventListener("click",close);modal.querySelector(".number-picker-done").addEventListener("click",close);modal.addEventListener("click",e=>{if(e.target===modal)close();});
+  document.body.append(modal);return modal;
  };
+ const open=()=>{const modal=ensureModal(),field=modal.querySelector(".number-picker-input");modal._activeInput=input;modal._wheel=wheel;modal._home=wrap;modal.querySelector("#numberPickerTitle").textContent=input.labels?.[0]?.textContent?.trim()||"Choose a value";field.min=String(min);field.max=String(max);field.step=String(step);field.value=get()===null?"":fmt(get());modal.querySelector(".number-picker-slot").replaceChildren(wheel);render();modal.hidden=false;field.focus();field.select();};
+ input._wheelRender=render;
  input.addEventListener("input",render);input.addEventListener("change",render);
  prev.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));current.addEventListener("click",open);
  wheel.addEventListener("click",e=>{if(e.target===wheel)open();});
