@@ -364,7 +364,7 @@ async function renderTraining(){
   const enabled=scheduled&&!future&&!already;
   const loggedLabel=isToday?"Already logged today ✓":"Already logged for this date ✓";
   const unavailableLabel=isToday?"Not scheduled today": "Not scheduled for selected date";
-  const saveLabel=isToday?`Save ${plan.name}`:`Log ${plan.name} for this date`;
+  const saveLabel="Log workout";
   return `<article class="panel exercise-day ${already?"workout-logged":""}"><h3>${plan.day} · ${plan.name} <span class="tag">${plan.type}</span> ${already?'<span class="badge-complete">COMPLETE ✓</span>':""}</h3>
   <p class="session-summary">${plan.subtitle}</p>
   <p class="tiny workout-xp">${plan.type==="Strength"?"Reward: +50 XP":"XP reward: No strength XP for this session type"}</p>
