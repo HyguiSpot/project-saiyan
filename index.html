@@ -52,7 +52,7 @@
           <div class="section-head"><div><p class="eyebrow">DAILY QUEST</p><h3>Hydration protocol</h3></div><span class="tag">+10 XP</span></div>
           <p class="muted">Work towards 2.5 litres of water today.</p>
           <div class="progress-track"><div id="waterBar" class="progress-fill"></div></div>
-          <div class="button-row"><button id="addWater" class="primary">+ 250 ml</button><button id="undoWater" class="secondary">Undo</button></div>
+          <div class="button-row"><button id="addWaterSmall" class="secondary">+ 50 ml</button><button id="addWater" class="primary">+ 250 ml</button><button id="undoWater" class="secondary">Undo</button></div>
         </article>
         <article class="panel">
           <p class="eyebrow">YOUR NEXT STEP</p><h3 id="nextWorkoutTitle">Full Body A</h3>
@@ -146,7 +146,7 @@
         </article>
         <article class="panel">
           <h3>Sleep log</h3>
-          <label>Hours slept<input id="sleepHours" type="number" min="0" max="24" step="0.5" placeholder="e.g. 7.5"></label>
+          <label>Hours slept<input id="sleepHours" type="number" min="0" max="24" step="0.25" placeholder="e.g. 7.5"></label>
           <button id="saveSleep" class="secondary">Save sleep</button>
           <p class="muted tiny">Aim for 7–9 hours when possible. Hydrate and leave heat facilities if you feel dizzy or unwell.</p>
           <p id="sleepFeedback" class="feedback" aria-live="polite"></p>

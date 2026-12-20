@@ -444,3 +444,24 @@ body[data-theme="neutral"] .page-title h2 { color:var(--accent2); }
 /* Search suggestion lists stay closed until the user enters a query. */
 #foodResults[hidden] { display:none !important; }
 #foodResults:not([hidden]):empty { display:none !important; }
+
+/* Stage 4 — accessible touch steppers */
+.stepper-wrap { display:flex; align-items:stretch; gap:5px; width:100%; }
+.stepper-wrap input { min-width:0; flex:1; text-align:center; }
+.stepper-btn { flex:0 0 34px; min-width:34px; min-height:40px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--text); font-size:1.15rem; font-weight:700; touch-action:manipulation; }
+.stepper-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.stepper-wrap input[type=number] { touch-action:pan-y; }
+
+/* Android-style vertical number wheel */
+.number-wheel-wrap { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.wheel-source-input { position:absolute !important; width:1px !important; height:1px !important; padding:0 !important; margin:-1px !important; overflow:hidden !important; clip:rect(0,0,0,0) !important; white-space:nowrap !important; border:0 !important; }
+.number-wheel { display:flex; flex-direction:column; align-items:stretch; width:100%; min-width:74px; max-width:180px; margin-inline:auto; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--card); touch-action:none; user-select:none; }
+.number-wheel button { min-height:31px; border:0; background:transparent; color:var(--muted); font:inherit; text-align:center; cursor:pointer; }
+.number-wheel .wheel-current { min-height:43px; border-block:1px solid var(--line); color:var(--text); font-size:1.15rem; font-weight:750; background:color-mix(in srgb,var(--accent) 10%,var(--card)); }
+.number-wheel button:disabled { opacity:.22; }
+.number-wheel button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.number-wheel-wrap:focus-within .number-wheel { border-color:var(--accent); }
+
+/* Remove legacy horizontal steppers from the vertical wheel interface. */
+.stepper-wrap { display:contents; }
+.stepper-btn { display:none !important; }

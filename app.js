@@ -531,6 +531,8 @@ function bindEvents() {
   document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>showTab(tab.dataset.tab)));
   document.querySelectorAll("[data-goto]").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.goto)));
   $("addWater").addEventListener("click",()=>addWater(250));
+  $("addWaterSmall").addEventListener("click",()=>addWater(50));
+  $("addWaterSmall").addEventListener("click",()=>addWater(50));
   $("undoWater").addEventListener("click",async()=>{
     const entries=(await getRecords("hydration")).filter(x=>x.date===today()).sort((a,b)=>b.id-a.id);
     if(entries[0]) await deleteRecord("hydration",entries[0].id);
@@ -782,22 +784,64 @@ async function renderQuestBoard(){
  $("achievementBoard").innerHTML=achievements.map(a=>`<div class="achievement-row ${unlocked.includes(a.id)?"unlocked":""}"><strong>${unlocked.includes(a.id)?"★":"☆"} ${a.name}</strong><small>${a.desc}</small></div>`).join("");
 }
 function stepperWrap(input){
- if(input.closest(".stepper-wrap"))return;
- const wrap=document.createElement("div");wrap.className="stepper-wrap";input.parentNode.insertBefore(wrap,input);wrap.append(input);
- const step=Number(input.step)||1;
- const minus=document.createElement("button");minus.type="button";minus.className="stepper-btn";minus.textContent="−";minus.setAttribute("aria-label","Decrease");
- const plus=document.createElement("button");plus.type="button";plus.className="stepper-btn";plus.textContent="+";plus.setAttribute("aria-label","Increase");
- minus.addEventListener("click",()=>{input.value=Math.max(Number(input.min)||0,(Number(input.value)||0)-step);input.dispatchEvent(new Event("input",{bubbles:true}));});
- plus.addEventListener("click",()=>{input.value=Math.min(Number(input.max)||99999,(Number(input.value)||0)+step);input.dispatchEvent(new Event("input",{bubbles:true}));});
- wrap.prepend(minus);wrap.append(plus);
- let startX=null;
- input.addEventListener("pointerdown",e=>{startX=e.clientX;});
- input.addEventListener("pointerup",e=>{
-  if(startX===null)return;
-  const dx=e.clientX-startX;startX=null;
-  if(Math.abs(dx)<32)return;
-  const direction=dx>0?1:-1;
-  input.value=Math.max(Number(input.min)||0,Math.min(Number(input.max)||99999,(Number(input.value)||0)+direction*step));
-  input.dispatchEvent(new Event("input",{bubbles:true}));
+ if(input.closest(".number-wheel-wrap"))return;
+ const wrap=document.createElement("div");wrap.className="number-wheel-wrap";
+ const wheel=document.createElement("div");wheel.className="number-wheel";
+ wheel.tabIndex=0;wheel.setAttribute("role","spinbutton");
+ wheel.setAttribute("aria-label",input.labels?.[0]?.textContent?.trim()||"Number");
+ wheel.setAttribute("aria-valuemin",input.min||"0");
+ if(input.max!=="")wheel.setAttribute("aria-valuemax",input.max);
+ const prev=document.createElement("button"),current=document.createElement("button"),next=document.createElement("button");
+ for(const [el,cls] of [[prev,"wheel-prev"],[current,"wheel-current"],[next,"wheel-next"]]){
+  el.type="button";el.className=cls;wheel.append(el);
+ }
+ prev.setAttribute("aria-label","Decrease by one step");
+ current.setAttribute("aria-label","Current value; tap to enter a number");
+ next.setAttribute("aria-label","Increase by one step");
+ input.parentNode.insertBefore(wrap,input);wrap.append(input,wheel);
+ input.classList.add("wheel-source-input");
+ const step=Number(input.step)||1,min=input.min!==""?Number(input.min):0,max=input.max!==""?Number(input.max):99999;
+ const precision=Math.max(0,(String(step).split(".")[1]||"").length);
+ const fmt=n=>Number(n.toFixed(precision)).toString();
+ const get=()=>input.value===""?null:Number(input.value);
+ const set=n=>{
+  const v=Math.max(min,Math.min(max,n));input.value=fmt(v);
+  input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));
+  render();
+ };
+ const render=()=>{
+  const value=get(),base=value===null?null:value;
+  prev.textContent=base===null?"—":(base-step<min?"":fmt(base-step));
+  current.textContent=base===null?"Choose":fmt(base);
+  next.textContent=base===null?fmt(min): (base+step>max?"":fmt(base+step));
+  wheel.setAttribute("aria-valuenow",base===null?"":String(base));
+  wheel.setAttribute("aria-valuetext",base===null?"No value selected":fmt(base));
+  prev.disabled=base!==null&&base-step<min;
+  next.disabled=base!==null&&base+step>max;
+ };
+ const move=direction=>{const value=get();set(value===null?(direction>0?min:max):value+direction*step);};
+ prev.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));
+ current.addEventListener("click",()=>{input.focus();input.classList.remove("wheel-source-input");input.select();});
+ input.addEventListener("blur",()=>{input.classList.add("wheel-source-input");render();});
+ wheel.addEventListener("keydown",e=>{
+  if(e.key==="ArrowUp"){e.preventDefault();move(1);}
+  else if(e.key==="ArrowDown"){e.preventDefault();move(-1);}
+  else if(e.key==="Home"){e.preventDefault();set(min);}
+  else if(e.key==="End"){e.preventDefault();set(max);}
  });
+ let startY=null,lastY=null,carry=0,dragged=false;
+ wheel.addEventListener("pointerdown",e=>{
+  startY=e.clientY;lastY=e.clientY;carry=0;dragged=false;wheel.setPointerCapture(e.pointerId);
+ });
+ wheel.addEventListener("pointermove",e=>{
+  if(startY===null)return;
+  const delta=lastY-e.clientY;lastY=e.clientY;carry+=delta;
+  if(Math.abs(e.clientY-startY)>6)dragged=true;
+  const threshold=24;
+  while(Math.abs(carry)>=threshold){const dir=carry>0?1:-1;move(dir);carry-=dir*threshold;}
+ });
+ current.addEventListener("click",e=>{if(dragged){e.preventDefault();e.stopImmediatePropagation();dragged=false;}},true);
+ const stop=()=>{startY=null;lastY=null;carry=0;setTimeout(()=>{dragged=false;},0);};
+ wheel.addEventListener("pointerup",stop);wheel.addEventListener("pointercancel",stop);
+ render();
 }
