@@ -142,7 +142,7 @@ function showCelebration(kind,detail={}){
   const overlay=$("celebrationOverlay");if(!overlay)return;
   const profile=await getSetting("profile",{}),theme=await getSetting("theme","classic");
   const level=Math.floor(Number(await getSetting("totalXP",0))/100)+1;
-  const body=(profile.illustrationType||profile.bodyType)==="feminine"?"female":"male";
+  const body=(profile.gender||(profile.bodyType==="feminine"?"female":"male"))==="female"?"female":"male";
   const side="front",art=BODY_ARTWORK[`${body}-${side}`];
   const stages=level>=20?["SAIYAN ROSE","rose"]:level>=10?["SUPER SAIYAN 2","ssj2"]:level>=5?["SUPER SAIYAN","ssj"]:["BASE FORM","base"];
   const [form,effect]=stages;
@@ -152,7 +152,7 @@ function showCelebration(kind,detail={}){
   $("celebrationTitle").textContent=titles[kind]||"POWER AWAKENED";
   $("celebrationMessage").textContent=messages[kind]||"Keep pushing forward.";
   $("celebrationLevel").textContent=kind==="level"?`LEVEL ${level} · ${form}`:detail.reward||"";
-  $("celebrationFighter").src=art||"";
+  $("celebrationFighter").src=kind==="level"?`./images/celebrations/${body}_powerup.gif`:`./images/celebrations/${body}_quest.gif`;
   $("celebrationFighter").alt=kind==="level"?"Your Saiyan character powering up":"Your Saiyan character congratulating you";
   overlay.dataset.effect=kind==="level"?effect:kind;
   overlay.dataset.kind=kind;
