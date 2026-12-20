@@ -166,17 +166,26 @@ function showCelebration(kind,detail={}){
 async function awardXP(amount,reason) {
   const key=`xp-${today()}`;
   const awarded=await getSetting(key,[]);
-  if(awarded.includes(reason)) return;
+  if(awarded.includes(reason)) return false;
   awarded.push(reason);
   await setSetting(key,awarded);
   const previous=Number(await getSetting("totalXP",0));
-  const total=previous+amount;
+  const total=previous+Number(amount||0);
   await setSetting("totalXP",total);
+
+  // Update every XP surface immediately. Await these renders so a later
+  // navigation/render cannot race and leave the dashboard showing stale XP.
   updateXP(total);
+  await Promise.all([
+    refreshHome().catch(error=>console.warn("Home XP refresh unavailable:",error)),
+    renderJourney(total).catch(error=>console.warn("Journey XP refresh unavailable:",error))
+  ]);
+
+  // Only show the level-up celebration after the new level is already visible.
   if(Math.floor(total/100)>Math.floor(previous/100)){
     await showCelebration("level");
   }
-  renderJourney(total).catch(error=>console.warn("Journey display unavailable:",error));
+  return true;
 }
 function updateXP(total) {
   const level=Math.floor(total/100)+1;
