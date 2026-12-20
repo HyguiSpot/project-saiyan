@@ -543,6 +543,9 @@ function bindEvents() {
   $("trainingDate").max=today();
   $("trainingDate").addEventListener("change",async()=>{if($("trainingDate").value>today()){$("trainingDate").value=today();$("trainingDateFeedback").textContent="Future workout dates are not allowed.";return;}$("trainingDateFeedback").textContent="Only the workout scheduled for the selected weekday can be logged.";await renderTraining();});
   $("foodSearch").addEventListener("input",e=>renderFoodResults(e.target.value));
+  $("foodSearch").addEventListener("search",e=>renderFoodResults(e.target.value));
+  document.addEventListener("click",e=>{if(!e.target.closest("#foodSearch")&&!e.target.closest("#foodResults")){$("foodResults").hidden=true;}});
+  $("foodSearch").addEventListener("focus",()=>{if(!$("foodSearch").value.trim())$("foodResults").hidden=true;});
   $("foodGrams").addEventListener("input",updateFoodPreview);
   $("addFoodEntry").addEventListener("click",()=>addFoodToDiary().catch(e=>alert(e.message)));
   $("saveRecovery").addEventListener("click",async()=>{
@@ -700,9 +703,11 @@ function macrosFor(food,grams){const m=grams/100;return {calories:Math.round(foo
 function renderFoodResults(query=""){
  const host=$("foodResults"); if(!host)return;
  const q=query.trim().toLowerCase();
+ if(!q){host.innerHTML="";host.hidden=true;return;}
+ host.hidden=false;
  const found=LOCAL_FOODS.filter(f=>f.name.toLowerCase().includes(q)).slice(0,12);
  host.innerHTML=found.map(f=>`<button type="button" class="food-result" data-food="${f.id}"><strong>${f.name}</strong><small>${f.category||"Food"} · ${f.basis||"Per 100g"} · ${f.kcal} kcal · P ${f.p}g · C ${f.c}g · F ${f.f}g · Fibre ${f.fiber??0}g</small></button>`).join("")||"<p class='muted tiny'>No matching foods. Try a simpler search.</p>";
- host.querySelectorAll("[data-food]").forEach(btn=>btn.addEventListener("click",()=>{selectedFood=LOCAL_FOODS.find(f=>f.id===btn.dataset.food);$("selectedFoodName").value=selectedFood.name;$("addFoodEntry").disabled=false;updateFoodPreview();$("foodResults").innerHTML="<p class='muted tiny'>Ingredient selected. Search again to choose another.</p>";$("foodSearch").value="";}));
+ host.querySelectorAll("[data-food]").forEach(btn=>btn.addEventListener("click",()=>{selectedFood=LOCAL_FOODS.find(f=>f.id===btn.dataset.food);$("selectedFoodName").value=selectedFood.name;$("addFoodEntry").disabled=false;updateFoodPreview();$("foodResults").innerHTML="";$("foodResults").hidden=true;$("foodSearch").value="";}));
 }
 function updateFoodPreview(){
  if(!selectedFood)return;

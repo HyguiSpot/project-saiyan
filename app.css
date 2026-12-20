@@ -440,3 +440,7 @@ body[data-theme="neutral"] .page-title h2 { color:var(--accent2); }
 .quest-complete { border-color: var(--accent) !important; }
 .quest-complete .quest-mini-track span { filter: brightness(1.15); }
 .quest small { display:block; margin-top:3px; }
+
+/* Search suggestion lists stay closed until the user enters a query. */
+#foodResults[hidden] { display:none !important; }
+#foodResults:not([hidden]):empty { display:none !important; }
