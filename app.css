@@ -511,3 +511,9 @@ body.reduce-motion .celebration-play *{animation:none!important}
 
 /* Direct numeric entry inside the number-picker popup */
 .number-picker-entry-label{display:block;margin:10px 0 6px;color:var(--muted);font-size:.82rem;font-weight:650}.number-picker-input{display:block;width:min(100%,210px);margin:0 auto 10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:1.25rem;font-weight:750;text-align:center;appearance:textfield}.number-picker-input::-webkit-inner-spin-button,.number-picker-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.number-picker-input:focus{outline:2px solid var(--accent);outline-offset:2px}.number-picker-card .number-picker-slot{margin:12px auto 18px}
+
+/* Stage 7.10 workout completion and XP clarity */
+.badge-complete{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:3px 8px;border-radius:999px;background:rgba(48,170,112,.16);color:#45c98b;font-size:.68rem;font-weight:800;letter-spacing:.06em;vertical-align:middle}
+.workout-xp{margin:.25rem 0 .65rem;color:var(--muted);font-weight:700}
+.complete-workout.is-complete{opacity:.82;border-color:rgba(48,170,112,.4);cursor:default}
+.exercise-day.workout-logged{border-color:rgba(48,170,112,.35)}
