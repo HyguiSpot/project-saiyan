@@ -541,3 +541,17 @@ body.reduce-motion .celebration-play *{animation:none!important}
 .exercise-day .session-summary{margin:6px 0}
 .exercise-day .session-groups{margin:8px 0}
 @media(max-width:700px){.exercise-day{padding:13px}.exercise-day-summary{font-size:.9rem;flex-wrap:wrap}.exercise-day-summary>span:first-child{flex-basis:65%}.exercise-inputs{gap:6px}.exercise-inputs input{font-size:.88rem;padding:8px 6px}.exercise-compact summary{gap:7px}}
+
+
+/* Stage 9 — mobile clarity and status states */
+.tabs{position:sticky;top:0;z-index:30;background:rgba(11,14,22,.94);backdrop-filter:blur(12px);padding-top:7px;padding-bottom:12px}
+.tab{flex:0 0 auto}
+.exercise-day-summary{gap:8px}
+.exercise-day-summary .tag{font-size:.64rem}
+.exercise-compact summary{min-height:48px}
+.exercise-compact summary:focus-visible,.exercise-day-summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.complete-workout:disabled{opacity:.68;cursor:not-allowed}
+.complete-workout.is-complete{background:rgba(48,170,112,.14);color:#72e0a6;border-color:rgba(48,170,112,.45)}
+#saveSleep:disabled{opacity:.55;cursor:not-allowed;border-color:rgba(48,170,112,.45)}
+.exercise-video-link{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){.tabs{width:100%;padding-inline:12px}.exercise-day-summary>span:first-child{flex-basis:100%}.exercise-day-summary .badge-complete{margin-left:0}.exercise-inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.exercise-inputs label{min-width:0}.exercise-inputs input{width:100%}}

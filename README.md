@@ -99,3 +99,16 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Switching body profile or saving profile settings refreshes the displayed plan immediately. Existing workout history is untouched.
 - Fat loss is supported through overall activity and nutrition; no spot-reduction claims are made.
 - All profile settings and workout logs remain local in IndexedDB.
+
+
+## v3.1 Stage 9 — verified integration fixes
+- Home dashboard now selects the next workout from the same gender-based plan used by Training.
+- Female onboarding selects the Glute & Core Focus programme; body illustration remains an independent preference.
+- Workout cards open only the current scheduled day by default; exercise names expand individually to show set, rep and load fields plus a technique-video search link.
+- Workout completion is reflected immediately and a saved session is never made re-loggable by a later screen-refresh error.
+- Sleep logging checks the existing local daily record on startup and after restore, and blocks duplicate daily entries.
+- Expanded the bundled offline ingredient catalogue with additional everyday foods.
+- Fixed a duplicate 50 ml hydration click handler.
+- IndexedDB name/version and stores are unchanged; no personal data is sent to a server.
+
+Update only `app.js`, `app.css`, `index.html`, `sw.js` and (optionally) this README. Keep your existing `images` and `icons` folders. Export a JSON backup before updating as a precaution.
