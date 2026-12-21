@@ -23,6 +23,8 @@
   <nav class="tabs" aria-label="Main navigation">
     <button class="tab active" data-tab="home">Home</button>
     <button class="tab" data-tab="training">Training</button>
+    <button class="tab" data-tab="library">Exercise Library</button>
+    <button class="tab" data-tab="plans">My Plans</button>
     <button class="tab" data-tab="nutrition">Nutrition</button>
     <button class="tab" data-tab="recovery">Recovery</button>
     <button class="tab" data-tab="progress">Progress</button>
@@ -65,7 +67,7 @@
       </section>
 
     <section id="training" class="page">
-      <div class="page-title"><p class="eyebrow">BUILD YOUR BASE</p><h2>Training</h2><p class="muted">Your profile-based training plan, with weekly muscle coverage tracked below.</p></div>
+      <div class="page-title"><p class="eyebrow">BUILD YOUR BASE</p><h2>Training</h2><p class="muted">Push / Pull / Lower Body + Core, with all 11 muscle groups tracked across the week.</p></div>
       <article class="panel body-tracker" data-body-type="masculine">
         <div class="section-head"><div><p class="eyebrow">MUSCLE GROUP TRACKER</p><h3>Your weekly coverage</h3></div><span class="tag" id="muscleCoverage">0 / 11 trained</span></div>
         <p class="muted tiny">Your chosen character stays on display. Weekly muscle coverage is tracked in the checklist below.</p>
@@ -103,6 +105,34 @@
           <p class="muted">Loading your saved sessions…</p>
         </div>
       </article>
+    </section>
+
+    <section id="library" class="page">
+      <div class="page-title"><p class="eyebrow">TRAIN SMARTER</p><h2>Exercise Library</h2><p class="muted">Browse exercise instructions, target muscles and technique guidance. Video searches open only when you choose them.</p></div>
+      <article class="panel">
+        <div class="library-controls"><label>Search exercises<input id="exerciseSearch" type="search" placeholder="Search hip thrust, row, squat…"></label><label>Muscle group<select id="exerciseFilter"><option value="all">All muscle groups</option></select></label></div>
+        <div id="exerciseLibraryList" class="exercise-library-list"></div>
+      </article>
+    </section>
+
+    <section id="plans" class="page">
+      <div class="page-title"><p class="eyebrow">YOUR TRAINING, YOUR RULES</p><h2>My Plans</h2><p class="muted">Build a personal programme, add sessions across the week and choose which plan appears in Training.</p></div>
+      <article class="panel plan-builder-panel">
+        <div class="section-head"><div><p class="eyebrow">PLAN BUILDER</p><h3 id="planBuilderTitle">Create a training plan</h3></div><span class="tag">Saved on this device</span></div>
+        <label>Plan name<input id="customPlanName" type="text" maxlength="48" placeholder="e.g. My 4-day strength plan"></label>
+        <div class="grid two">
+          <label>Training day<select id="customPlanDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label>
+          <label>Session type<select id="customPlanType"><option value="Strength">Strength</option><option value="Cardio">Cardio</option><option value="Recovery">Recovery</option></select></label>
+        </div>
+        <label>Session name<input id="customSessionName" type="text" maxlength="48" placeholder="e.g. Upper body"></label>
+        <div class="library-add-row"><label>Choose an exercise<select id="planExerciseSelect"></select></label><label>Sets × reps / duration<input id="planExercisePrescription" type="text" maxlength="32" placeholder="e.g. 3 × 8–12"></label><button id="addPlanExercise" class="secondary" type="button">Add exercise</button></div>
+        <div id="planDraftExercises" class="plan-draft-exercises"><p class="muted tiny">Add exercises from the library to build this session.</p></div>
+        <div class="button-row"><button id="saveCustomSession" class="primary" type="button">Save session to plan</button><button id="cancelCustomPlanEdit" class="secondary" type="button" hidden>Cancel edit</button></div>
+        <p id="customPlanFeedback" class="feedback" aria-live="polite"></p>
+      </article>
+      <div class="section-head plan-list-heading"><h3>Your saved plans</h3><span class="tag" id="customPlanCount">0 plans</span></div>
+      <div id="customPlansList" class="custom-plans-list"></div>
+      <article class="panel plan-template-note"><h3>Ready-made programmes</h3><p class="muted tiny">Your original profile-based programme remains available. Select “Use recommended programme” below whenever you want to switch back. Existing workout history is retained.</p><button id="useRecommendedPlan" class="secondary" type="button">Use recommended programme</button></article>
     </section>
 
     <section id="nutrition" class="page">
@@ -147,7 +177,7 @@
         <article class="panel">
           <h3>Sleep log</h3>
           <label>Hours slept<input id="sleepHours" type="number" min="0" max="24" step="0.25" placeholder="e.g. 7.5"></label>
-          <button id="saveSleep" class="secondary">Log sleep</button>
+          <button id="saveSleep" class="primary sleep-save-button">Log sleep</button>
           <p class="muted tiny">Log one sleep duration per day (7–9 hours is a useful target for most adults).</p>
           <p id="sleepFeedback" class="feedback" aria-live="polite"></p>
         </article>

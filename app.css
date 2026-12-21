@@ -543,15 +543,42 @@ body.reduce-motion .celebration-play *{animation:none!important}
 @media(max-width:700px){.exercise-day{padding:13px}.exercise-day-summary{font-size:.9rem;flex-wrap:wrap}.exercise-day-summary>span:first-child{flex-basis:65%}.exercise-inputs{gap:6px}.exercise-inputs input{font-size:.88rem;padding:8px 6px}.exercise-compact summary{gap:7px}}
 
 
-/* Stage 9 — mobile clarity and status states */
-.tabs{position:sticky;top:0;z-index:30;background:rgba(11,14,22,.94);backdrop-filter:blur(12px);padding-top:7px;padding-bottom:12px}
-.tab{flex:0 0 auto}
-.exercise-day-summary{gap:8px}
-.exercise-day-summary .tag{font-size:.64rem}
-.exercise-compact summary{min-height:48px}
-.exercise-compact summary:focus-visible,.exercise-day-summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
-.complete-workout:disabled{opacity:.68;cursor:not-allowed}
-.complete-workout.is-complete{background:rgba(48,170,112,.14);color:#72e0a6;border-color:rgba(48,170,112,.45)}
-#saveSleep:disabled{opacity:.55;cursor:not-allowed;border-color:rgba(48,170,112,.45)}
-.exercise-video-link{font-weight:700;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:700px){.tabs{width:100%;padding-inline:12px}.exercise-day-summary>span:first-child{flex-basis:100%}.exercise-day-summary .badge-complete{margin-left:0}.exercise-inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.exercise-inputs label{min-width:0}.exercise-inputs input{width:100%}}
+/* Stage 10 — theme-aware recovery controls and dedicated exercise / plan tabs */
+.sleep-save-button{background:var(--accent)!important;border-color:var(--accent)!important;color:#15121a!important;font-weight:800}
+.sleep-save-button:hover{filter:brightness(1.08);border-color:var(--accent2)!important}
+.sleep-save-button:disabled{background:color-mix(in srgb,var(--accent) 28%,#202a3a)!important;border-color:color-mix(in srgb,var(--accent) 45%,#303b4e)!important;color:#c7cbd4!important;opacity:.8;cursor:not-allowed;transform:none}
+.library-controls{display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:end}
+.exercise-library-list{display:grid;gap:8px;margin-top:12px}
+.library-exercise{border:1px solid var(--line);border-radius:12px;background:#101722;overflow:hidden}
+.library-exercise summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;padding:13px;cursor:pointer}
+.library-exercise summary::-webkit-details-marker{display:none}
+.library-exercise summary strong,.library-exercise summary small{display:block}
+.library-exercise summary small{font-size:.73rem;color:var(--muted);margin-top:3px}
+.library-chevron{color:var(--accent);font-size:1.2rem}
+.library-exercise[open] .library-chevron{transform:rotate(45deg)}
+.library-exercise-body{padding:0 13px 14px;border-top:1px solid var(--line);font-size:.86rem}
+.library-exercise-body p{margin:12px 0;color:var(--muted)}
+.library-exercise-body p strong{color:var(--text)}
+.exercise-video-link{display:inline-flex;margin:5px 0 2px;color:var(--accent2);font-weight:700;font-size:.82rem;text-decoration:none}
+.exercise-video-link:hover{text-decoration:underline}
+.plan-builder-panel{border-color:color-mix(in srgb,var(--accent) 42%,var(--line))}
+.library-add-row{display:grid;grid-template-columns:1.2fr 1fr auto;gap:10px;align-items:end}
+.library-add-row label{min-width:0}
+.plan-draft-exercises{display:grid;gap:7px;margin:12px 0}
+.plan-draft-row,.custom-plan-session{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#101722}
+.plan-draft-row strong,.plan-draft-row small,.custom-plan-session strong,.custom-plan-session small{display:block}
+.plan-draft-row small,.custom-plan-session small{font-size:.72rem;color:var(--muted);margin-top:3px}
+.plan-draft-row button{padding:6px 9px;font-size:.75rem}
+.plan-list-heading{margin:22px 0 12px}
+.custom-plans-list{display:grid;gap:12px}
+.custom-plan-card{margin:0}
+.custom-plan-active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accentGlow)}
+.custom-plan-sessions{display:grid;gap:7px;margin:12px 0}
+.text-action{border:0;background:transparent;color:var(--accent2);padding:4px 0;font-size:.72rem}
+.text-action:hover{transform:none;text-decoration:underline;border:0}
+.empty-plan-card{border-style:dashed}
+.plan-template-note{margin-top:16px}
+@media(max-width:700px){.library-controls,.library-add-row{grid-template-columns:1fr}.library-add-row button{width:100%}.custom-plan-card .button-row button{flex:1 1 42%;white-space:normal}.plan-draft-row,.custom-plan-session{align-items:flex-start}}
+
+.session-actions{display:flex;gap:12px;align-items:center;flex:none}
+@media(max-width:520px){.session-actions{flex-direction:column;align-items:flex-end;gap:3px}}

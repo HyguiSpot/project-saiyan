@@ -101,14 +101,11 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - All profile settings and workout logs remain local in IndexedDB.
 
 
-## v3.1 Stage 9 — verified integration fixes
-- Home dashboard now selects the next workout from the same gender-based plan used by Training.
-- Female onboarding selects the Glute & Core Focus programme; body illustration remains an independent preference.
-- Workout cards open only the current scheduled day by default; exercise names expand individually to show set, rep and load fields plus a technique-video search link.
-- Workout completion is reflected immediately and a saved session is never made re-loggable by a later screen-refresh error.
-- Sleep logging checks the existing local daily record on startup and after restore, and blocks duplicate daily entries.
-- Expanded the bundled offline ingredient catalogue with additional everyday foods.
-- Fixed a duplicate 50 ml hydration click handler.
-- IndexedDB name/version and stores are unchanged; no personal data is sent to a server.
-
-Update only `app.js`, `app.css`, `index.html`, `sw.js` and (optionally) this README. Keep your existing `images` and `icons` folders. Export a JSON backup before updating as a precaution.
+## Stage 10 — Exercise Library and Custom Plans
+- Added separate Exercise Library and My Plans navigation tabs.
+- Exercise Library includes offline exercise descriptions, target muscle groups, beginner level guidance and common technique mistakes. Video links are optional YouTube search links and require connectivity to view videos.
+- My Plans lets users create a named plan, add and edit sessions across weekdays, choose session type, add exercises and prescriptions, activate a custom plan, rename and duplicate plans, remove sessions and delete plans.
+- Custom plans are stored in the existing local IndexedDB `settings` store. No database version or object-store changes were made.
+- The Training tab uses the active custom plan when selected; otherwise it retains the existing profile-based recommended programme. The Home next-workout summary follows the active plan. Workout logging, XP and history use the selected session.
+- The Sleep log button follows the active Classic / Rose / Neutral theme accent and retains the once-per-day rule.
+- No account, cloud database, analytics or personal-data sync was added. Existing images and icons are unchanged.

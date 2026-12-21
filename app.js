@@ -314,13 +314,11 @@ async function refreshHome() {
   $("weightStat").textContent=latest?`${latest.weight} kg`:"—";
   $("todayText").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
   updateXP(xp);
-  const profile=await getSetting("profile",{});
-  const activePlans=plansForProfile(profile);
+  const activePlanData=await getActivePlanData();
   const weekday=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()];
-  const todayPlan=activePlans.find(plan=>plan.day===weekday);
-  const nextPlan=todayPlan||activePlans.find(plan=>plan.day!=="Sunday")||activePlans[0];
-  $("nextWorkoutTitle").textContent=nextPlan.name;
-  $("nextWorkoutText").textContent=nextPlan.type==="Strength"?"Focus on smooth reps and leave 2–3 reps in reserve.":nextPlan.type==="Recovery"?"Keep it easy and focus on mobility and recovery.":"Keep the pace comfortable; you should be able to talk.";
+  const todayPlan=activePlanData.plans.find(p=>p.day===weekday) || activePlanData.plans.find(p=>p.day!=="Sunday") || activePlanData.plans[0];
+  $("nextWorkoutTitle").textContent=todayPlan?todayPlan.name:"Rest and recovery";
+  $("nextWorkoutText").textContent=todayPlan?(activePlanData.customPlanName?`${activePlanData.customPlanName} · ${todayPlan.type}`:todayPlan.type==="Strength"?"Focus on smooth reps and leave 2–3 reps in reserve.":"Keep the pace comfortable; you should be able to talk."):"No session scheduled. Use My Plans to build your week.";
 }
 async function renderMuscleTracker(){
  const workouts=(await getRecords("workouts")).filter(x=>x.date&&isThisWeek(x.date));
@@ -351,24 +349,129 @@ function plansForProfile(profile={}){
   {day:"Friday",name:"Glutes + Hamstrings + Core",subtitle:"Posterior-chain strength, glute development and core control",type:"Strength",groups:["glutes","hamstrings","calves","core"],items:[["Romanian deadlift","3 × 8–10"],["Hip thrust or glute bridge","3 × 10–12"],["Seated leg curl","2 × 10–15"],["Reverse lunge","2 × 8–10 each side"],["Cable or band hip abduction","2 × 12–15"],["Side plank","2 × 20–30 sec each side"]]}
  ];
 }
+const EXERCISE_LIBRARY = [
+ {name:"Hip thrust",muscles:["glutes"],category:"Glutes",level:"Beginner",how:"Brace your trunk, keep your chin gently tucked and drive through your feet until your hips are extended. Pause briefly without arching your lower back.",mistakes:"Overarching the lower back, pushing through the toes only, or bouncing at the top."},
+ {name:"Glute bridge",muscles:["glutes","core"],category:"Glutes",level:"Beginner",how:"Lie on your back with knees bent. Brace your abdomen and raise your hips until your shoulders, hips and knees form a line.",mistakes:"Rib flare, excessive back arch or rushing the lowering phase."},
+ {name:"Leg press",muscles:["quadriceps","glutes"],category:"Legs",level:"Beginner",how:"Set the seat so your lower back stays supported. Lower with control to a comfortable depth, then press without locking your knees.",mistakes:"Knees collapsing inward, pelvis rolling off the pad or using a depth you cannot control."},
+ {name:"Leg press (glute-biased stance)",muscles:["glutes","quadriceps"],category:"Legs",level:"Beginner",how:"Use a slightly higher foot position if comfortable, keep the whole foot planted and move through a controlled range.",mistakes:"Excessively high foot placement, heels lifting or rounding the lower back."},
+ {name:"Bulgarian split squat",muscles:["glutes","quadriceps"],category:"Legs",level:"Intermediate",how:"Place the rear foot on a low bench, use a stable stance and lower slowly while keeping the front foot grounded.",mistakes:"Narrow balance stance, dropping too quickly or forcing depth through discomfort."},
+ {name:"Romanian deadlift",muscles:["hamstrings","glutes","back"],category:"Posterior chain",level:"Beginner",how:"Keep a soft knee bend, push hips back and keep the weight close to your legs. Stop when hamstrings limit the hinge while your back remains neutral.",mistakes:"Squatting the movement, rounding the back or letting the weight drift forward."},
+ {name:"Light Romanian deadlift",muscles:["hamstrings","glutes","back"],category:"Posterior chain",level:"Beginner",how:"Practice a small hip hinge with a light load, keeping the spine neutral and the weight close to your thighs.",mistakes:"Chasing range by rounding the back or bending the knees too much."},
+ {name:"Seated leg curl",muscles:["hamstrings"],category:"Legs",level:"Beginner",how:"Align the machine pivot with your knee, secure the pads and curl smoothly. Return slowly without letting the stack slam.",mistakes:"Using momentum or shortening the range to move more weight."},
+ {name:"Reverse lunge",muscles:["glutes","quadriceps"],category:"Legs",level:"Beginner",how:"Step back to a comfortable distance, lower under control and push through the front foot to return.",mistakes:"Losing balance, front heel lifting or letting the front knee collapse inward."},
+ {name:"Cable glute kickback",muscles:["glutes"],category:"Glutes",level:"Beginner",how:"Keep your pelvis square, brace lightly and extend the hip without swinging your torso.",mistakes:"Arching the lower back, rotating the pelvis or using momentum."},
+ {name:"Seated hip abduction",muscles:["glutes"],category:"Glutes",level:"Beginner",how:"Sit tall, brace gently and press the pads outward smoothly. Pause, then return with control.",mistakes:"Bouncing the pads or leaning heavily to create momentum."},
+ {name:"Lat pulldown",muscles:["back","biceps"],category:"Back",level:"Beginner",how:"Set thighs under the pads, lean back slightly and pull the bar toward the upper chest by driving elbows down.",mistakes:"Pulling behind the neck, swinging or turning it into a row."},
+ {name:"Seated cable row",muscles:["back","biceps"],category:"Back",level:"Beginner",how:"Sit tall, brace your trunk and pull toward your lower ribs while keeping shoulders away from your ears.",mistakes:"Rounding and rocking the torso or shrugging the shoulders."},
+ {name:"Chest-supported row",muscles:["back","biceps"],category:"Back",level:"Beginner",how:"Keep your chest supported and pull elbows back smoothly. Pause briefly before lowering.",mistakes:"Lifting the chest off the pad or jerking the load."},
+ {name:"Machine chest press",muscles:["chest","triceps","shoulders"],category:"Chest",level:"Beginner",how:"Set handles around mid-chest height, keep shoulder blades supported and press without locking elbows hard.",mistakes:"Shoulders rolling forward or setting the seat too low."},
+ {name:"Incline dumbbell press",muscles:["chest","triceps","shoulders"],category:"Chest",level:"Beginner",how:"Use a modest bench incline, lower dumbbells under control and press above the upper chest.",mistakes:"Excessive arching, elbows flared straight out or clashing dumbbells."},
+ {name:"Dumbbell chest press",muscles:["chest","triceps","shoulders"],category:"Chest",level:"Beginner",how:"Keep feet planted and shoulder blades gently set. Lower weights to a comfortable depth and press steadily.",mistakes:"Bouncing at the bottom or letting shoulders roll forward."},
+ {name:"Machine shoulder press",muscles:["shoulders","triceps"],category:"Shoulders",level:"Beginner",how:"Adjust handles around shoulder height, brace your trunk and press overhead through a comfortable range.",mistakes:"Overarching the lower back or forcing painful overhead range."},
+ {name:"Dumbbell shoulder press",muscles:["shoulders","triceps"],category:"Shoulders",level:"Beginner",how:"Start dumbbells near shoulder height, brace and press overhead without leaning back.",mistakes:"Excessive back arch or shrugging hard at the top."},
+ {name:"Lateral raise",muscles:["shoulders"],category:"Shoulders",level:"Beginner",how:"Use light weights, keep a soft elbow bend and raise arms out to the sides to a comfortable height.",mistakes:"Swinging, shrugging or using too much weight."},
+ {name:"Cable triceps pressdown",muscles:["triceps"],category:"Arms",level:"Beginner",how:"Keep elbows close to your sides and extend the elbows smoothly. Return until forearms are just beyond 90 degrees if comfortable.",mistakes:"Moving the shoulders or leaning bodyweight onto the cable."},
+ {name:"Dumbbell or cable curl",muscles:["biceps"],category:"Arms",level:"Beginner",how:"Keep upper arms relatively still and curl without swinging. Lower slowly.",mistakes:"Rocking the torso or letting elbows drift far forward."},
+ {name:"Hammer curl",muscles:["biceps","forearms"],category:"Arms",level:"Beginner",how:"Hold dumbbells with palms facing inward and curl while keeping wrists neutral.",mistakes:"Swinging the weights or bending the wrists."},
+ {name:"Dead bug",muscles:["core"],category:"Core",level:"Beginner",how:"Brace gently and lower opposite arm and leg while keeping your lower back comfortably steady.",mistakes:"Rushing or allowing the lower back to arch."},
+ {name:"Plank",muscles:["core"],category:"Core",level:"Beginner",how:"Keep elbows under shoulders, squeeze glutes lightly and maintain a straight line from head to heels.",mistakes:"Hips sagging, hips too high or holding your breath."},
+ {name:"Pallof press",muscles:["core"],category:"Core",level:"Beginner",how:"Stand sideways to a cable or band, hold at chest height and press forward while resisting rotation.",mistakes:"Allowing the torso to twist or leaning away from the anchor."},
+ {name:"Calf raise",muscles:["calves"],category:"Legs",level:"Beginner",how:"Rise onto the balls of your feet, pause at the top and lower slowly through a comfortable range.",mistakes:"Bouncing or using partial range."},
+ {name:"Easy walk",muscles:[],category:"Conditioning",level:"Beginner",how:"Walk at a pace where you can speak in full sentences. Build duration gradually.",mistakes:"Starting too fast or ignoring pain, dizziness or unusual breathlessness."},
+ {name:"Cycling",muscles:[],category:"Conditioning",level:"Beginner",how:"Set the seat so your knee remains slightly bent at the bottom of the pedal stroke. Keep the effort conversational.",mistakes:"Saddle too low or increasing resistance too quickly."},
+ {name:"Swimming",muscles:[],category:"Conditioning",level:"Beginner",how:"Choose a comfortable stroke and pace, take rests as needed and build duration gradually.",mistakes:"Pushing through fatigue or breathlessness."}
+];
+let planDraftItems=[];
+let editingCustomPlanId=null;
+let editingCustomSessionIndex=null;
+function exerciseByName(name){return EXERCISE_LIBRARY.find(x=>x.name===name)||{name,muscles:[],category:"Other",level:"See coach guidance",how:"Use a comfortable range and controlled technique. Start light and progress gradually.",mistakes:"Avoid rushing or forcing painful movement."};}
+async function getActivePlanData(){
+ const profile=await getSetting("profile",{});
+ const customPlans=await getSetting("customPlans",[]);
+ const activeId=await getSetting("activeCustomPlanId",null);
+ const active=customPlans.find(p=>p.id===activeId);
+ return active?{plans:active.sessions||[],customPlanId:active.id,customPlanName:active.name}:{plans:plansForProfile(profile),customPlanId:null,customPlanName:null};
+}
+function groupsForItems(items){
+ const groups=new Set();
+ items.forEach(item=>exerciseByName(item[0]).muscles.forEach(m=>groups.add(m)));
+ return [...groups];
+}
+function renderExerciseLibrary(){
+ const search=($("exerciseSearch")?.value||"").trim().toLowerCase();
+ const filter=$("exerciseFilter")?.value||"all";
+ const list=EXERCISE_LIBRARY.filter(ex=>(filter==="all"||ex.muscles.includes(filter))&&(!search||[ex.name,ex.category,ex.how,...ex.muscles].join(" ").toLowerCase().includes(search)));
+ $("exerciseLibraryList").innerHTML=list.map(ex=>`<details class="library-exercise"><summary><span><strong>${safeText(ex.name)}</strong><small>${safeText(ex.category)} · ${safeText(ex.level)}</small></span><span class="library-chevron">＋</span></summary><div class="library-exercise-body"><p><strong>How to do it</strong><br>${safeText(ex.how)}</p><p><strong>Common mistakes</strong><br>${safeText(ex.mistakes)}</p><div class="session-groups">${ex.muscles.map(m=>`<span>${safeText(muscleGroups.find(g=>g[0]===m)?.[1]||m)}</span>`).join("")||"<span>Conditioning</span>"}</div><a class="exercise-video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.name+" exercise proper form tutorial")}" target="_blank" rel="noopener noreferrer">Watch technique video ↗</a></div></details>`).join("")||'<p class="muted">No exercises match that search.</p>';
+}
+function populateExerciseSelect(){
+ const select=$("planExerciseSelect");
+ select.innerHTML=EXERCISE_LIBRARY.map(ex=>`<option value="${safeText(ex.name)}">${safeText(ex.name)} · ${safeText(ex.category)}</option>`).join("");
+}
+function renderPlanDraft(){
+ const host=$("planDraftExercises");
+ host.innerHTML=planDraftItems.length?planDraftItems.map((item,i)=>`<div class="plan-draft-row"><span><strong>${safeText(item[0])}</strong><small>${safeText(item[1])}</small></span><button type="button" class="secondary remove-draft-exercise" data-index="${i}" aria-label="Remove ${safeText(item[0])}">Remove</button></div>`).join(""):'<p class="muted tiny">Add exercises from the library to build this session.</p>';
+ host.querySelectorAll(".remove-draft-exercise").forEach(btn=>btn.addEventListener("click",()=>{planDraftItems.splice(Number(btn.dataset.index),1);renderPlanDraft();}));
+}
+async function renderCustomPlans(){
+ const customPlans=await getSetting("customPlans",[]), activeId=await getSetting("activeCustomPlanId",null);
+ $("customPlanCount").textContent=`${customPlans.length} plan${customPlans.length===1?"":"s"}`;
+ $("customPlansList").innerHTML=customPlans.length?customPlans.map(p=>`<article class="panel custom-plan-card ${p.id===activeId?"custom-plan-active":""}"><div class="section-head"><div><h3>${safeText(p.name)}</h3><p class="tiny muted">${(p.sessions||[]).length} session${(p.sessions||[]).length===1?"":"s"}${p.id===activeId?" · Currently active":""}</p></div>${p.id===activeId?'<span class="tag">ACTIVE</span>':""}</div><div class="custom-plan-sessions">${(p.sessions||[]).map((s,i)=>`<div class="custom-plan-session"><span><strong>${safeText(s.day)} · ${safeText(s.name)}</strong><small>${safeText(s.type)} · ${s.items.length} exercises</small></span><span class="session-actions"><button type="button" class="text-action edit-plan-session" data-plan="${safeText(p.id)}" data-session="${i}">Edit</button><button type="button" class="text-action remove-plan-session" data-plan="${safeText(p.id)}" data-session="${i}">Remove</button></span></div>`).join("")}</div><div class="button-row"><button type="button" class="primary activate-custom-plan" data-plan="${safeText(p.id)}">${p.id===activeId?"Active plan":"Use this plan"}</button><button type="button" class="secondary add-session-plan" data-plan="${safeText(p.id)}">Add session</button><button type="button" class="secondary rename-custom-plan" data-plan="${safeText(p.id)}">Rename</button><button type="button" class="secondary duplicate-custom-plan" data-plan="${safeText(p.id)}">Duplicate</button><button type="button" class="secondary delete-custom-plan" data-plan="${safeText(p.id)}">Delete</button></div></article>`).join(""):'<article class="panel empty-plan-card"><h3>No custom plans yet</h3><p class="muted">Create your first plan above. Your recommended programme remains available until you activate a custom plan.</p></article>';
+ $("customPlansList").querySelectorAll(".activate-custom-plan").forEach(btn=>btn.addEventListener("click",async()=>{await setSetting("activeCustomPlanId",btn.dataset.plan);await renderCustomPlans();await renderTraining();await refreshHome();$("customPlanFeedback").textContent="Your custom plan is now active.";}));
+ $("customPlansList").querySelectorAll(".add-session-plan").forEach(btn=>btn.addEventListener("click",async()=>{editingCustomPlanId=btn.dataset.plan;editingCustomSessionIndex=null;const p=(await getSetting("customPlans",[])).find(x=>x.id===editingCustomPlanId);$("customPlanName").value=p?.name||"";$("planBuilderTitle").textContent="Add a session to your plan";$("saveCustomSession").textContent="Add session to plan";$("cancelCustomPlanEdit").hidden=false;planDraftItems=[];renderPlanDraft();$("customPlanDay").focus();window.scrollTo({top:0,behavior:"smooth"});}));
+ $("customPlansList").querySelectorAll(".rename-custom-plan").forEach(btn=>btn.addEventListener("click",async()=>{const p=(await getSetting("customPlans",[])).find(x=>x.id===btn.dataset.plan);if(!p)return;const name=prompt("New plan name:",p.name);if(name&&name.trim()){p.name=name.trim().slice(0,48);await setSetting("customPlans",(await getSetting("customPlans",[])).map(x=>x.id===p.id?p:x));await renderCustomPlans();if((await getSetting("activeCustomPlanId",null))===p.id)await refreshHome();}}));
+ $("customPlansList").querySelectorAll(".edit-plan-session").forEach(btn=>btn.addEventListener("click",async()=>{const p=(await getSetting("customPlans",[])).find(x=>x.id===btn.dataset.plan);const i=Number(btn.dataset.session);const session=p?.sessions?.[i];if(!session)return;editingCustomPlanId=p.id;editingCustomSessionIndex=i;$("customPlanName").value=p.name;$("customPlanDay").value=session.day;$("customPlanType").value=session.type;$("customSessionName").value=session.name;planDraftItems=session.items.map(x=>[x[0],x[1]]);$("planBuilderTitle").textContent="Edit training session";$("saveCustomSession").textContent="Save session changes";$("cancelCustomPlanEdit").hidden=false;renderPlanDraft();window.scrollTo({top:0,behavior:"smooth"});}));
+ $("customPlansList").querySelectorAll(".remove-plan-session").forEach(btn=>btn.addEventListener("click",async()=>{const arr=await getSetting("customPlans",[]),p=arr.find(x=>x.id===btn.dataset.plan);if(!p)return;p.sessions.splice(Number(btn.dataset.session),1);if(!p.sessions.length){const next=arr.filter(x=>x.id!==p.id);await setSetting("customPlans",next);if(await getSetting("activeCustomPlanId",null)===p.id)await setSetting("activeCustomPlanId",null);}else await setSetting("customPlans",arr);await renderCustomPlans();await renderTraining();await refreshHome();}));
+ $("customPlansList").querySelectorAll(".duplicate-custom-plan").forEach(btn=>btn.addEventListener("click",async()=>{const arr=await getSetting("customPlans",[]),p=arr.find(x=>x.id===btn.dataset.plan);if(!p)return;const copy={id:`custom-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name:`${p.name} copy`.slice(0,48),sessions:p.sessions.map(session=>({...session,groups:[...session.groups],items:session.items.map(x=>[...x])}))};arr.push(copy);await setSetting("customPlans",arr);await renderCustomPlans();$("customPlanFeedback").textContent="Plan duplicated. The copy is saved but not activated.";}));
+ $("customPlansList").querySelectorAll(".delete-custom-plan").forEach(btn=>btn.addEventListener("click",async()=>{if(!confirm("Delete this custom plan? Existing workout history will be kept."))return;const id=btn.dataset.plan;await setSetting("customPlans",(await getSetting("customPlans",[])).filter(p=>p.id!==id));if(await getSetting("activeCustomPlanId",null)===id)await setSetting("activeCustomPlanId",null);await renderCustomPlans();await renderTraining();await refreshHome();}));
+}
+async function saveCustomSession(){
+ const name=$("customPlanName").value.trim(), sessionName=$("customSessionName").value.trim();
+ if(!name){$("customPlanFeedback").textContent="Give your plan a name first.";return;}
+ if(!sessionName){$("customPlanFeedback").textContent="Give this training session a name.";return;}
+ if(!planDraftItems.length){$("customPlanFeedback").textContent="Add at least one exercise before saving.";return;}
+ const day=$("customPlanDay").value, type=$("customPlanType").value;
+ const arr=await getSetting("customPlans",[]);
+ let plan=editingCustomPlanId?arr.find(p=>p.id===editingCustomPlanId):null;
+ const isNewPlan=!plan;
+ if(!plan){plan={id:`custom-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,name,sessions:[]};arr.push(plan);}
+ plan.name=name;
+ const newSession={day,name:sessionName,subtitle:`${planDraftItems.length} exercises · Custom session`,type,groups:groupsForItems(planDraftItems),items:planDraftItems.map(x=>[x[0],x[1]])};
+ if(editingCustomSessionIndex!==null && plan.sessions[editingCustomSessionIndex]){
+   const clash=plan.sessions.findIndex((session,i)=>i!==editingCustomSessionIndex&&session.day===day);
+   if(clash!==-1){$("customPlanFeedback").textContent=`A session already exists on ${day}. Edit or remove that session first.`;return;}
+   plan.sessions[editingCustomSessionIndex]=newSession;
+ }else{
+   if(plan.sessions.some(s=>s.day===day)){const replace=confirm(`A session already exists on ${day}. Replace it?`);if(!replace)return;plan.sessions=plan.sessions.filter(s=>s.day!==day);}
+   plan.sessions.push(newSession);
+ }
+ plan.sessions.sort((a,b)=>["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].indexOf(a.day)-["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].indexOf(b.day));
+ await setSetting("customPlans",arr);
+ if(isNewPlan)await setSetting("activeCustomPlanId",plan.id);
+ editingCustomPlanId=null;editingCustomSessionIndex=null;planDraftItems=[];$("customPlanName").value="";$("customSessionName").value="";$("planBuilderTitle").textContent="Create a training plan";$("saveCustomSession").textContent="Save session to plan";$("cancelCustomPlanEdit").hidden=true;renderPlanDraft();await renderCustomPlans();await renderTraining();await refreshHome();$("customPlanFeedback").textContent="Session saved. Your plan is stored locally on this device.";
+}
+function resetPlanBuilder(){editingCustomPlanId=null;editingCustomSessionIndex=null;planDraftItems=[];$("customPlanName").value="";$("customSessionName").value="";$("planBuilderTitle").textContent="Create a training plan";$("saveCustomSession").textContent="Save session to plan";$("cancelCustomPlanEdit").hidden=true;$("customPlanFeedback").textContent="";renderPlanDraft();}
+
 async function renderTraining(){
  const host=$("trainingContent"), date=$("trainingDate")?.value||today();
  const future=date>today();
  const records=await getRecords("workouts");
  const profile=await getSetting("profile",{});
- const activePlans=plansForProfile(profile);
- const focusNote=(profile.gender||(profile.bodyType==="feminine"?"female":"male"))==="female"
-  ? `<div class="profile-training-note"><strong>Glute & Core Focus</strong><span>Personalised split with two glute-focused strength days, dedicated core work, balanced upper-body training and low-impact conditioning.</span><small>Your training focus follows the gender setting in your profile. The body illustration can be changed independently; previous logs are preserved.</small></div>`
+ const activePlanData=await getActivePlanData();
+ const activePlans=activePlanData.plans;
+ const focusNote=activePlanData.customPlanId
+  ? `<div class="profile-training-note"><strong>${safeText(activePlanData.customPlanName)} · Custom programme</strong><span>Your selected personal training plan is active. Edit it in My Plans at any time.</span></div>`
+  : (profile.gender||(profile.bodyType==="feminine"?"female":"male"))==="female"
+  ? `<div class="profile-training-note"><strong>Glute & Core Focus</strong><span>Personalised split with two glute-focused strength days, dedicated core work, balanced upper-body training and low-impact conditioning.</span><small>Training focus can be changed by switching your body profile; progress and previous logs are preserved.</small></div>`
   : `<div class="profile-training-note"><strong>Balanced Strength Focus</strong><span>Push, lower-body and pull sessions with conditioning and recovery.</span></div>`;
  host.innerHTML=focusNote+activePlans.map((plan,index)=>{
   const scheduled=dateForPlan(plan,date);
-  const already=records.some(x=>x.date===date&&x.plan===plan.name&&x.completed);
+  const already=records.some(x=>x.date===date&&x.plan===plan.name&&x.completed&&(activePlanData.customPlanId?(x.customPlanId===activePlanData.customPlanId):!x.customPlanId));
   const isToday=date===today();
   const enabled=scheduled&&!future&&!already;
   const loggedLabel="Workout complete ✓";
   const unavailableLabel=isToday?"Not scheduled today": "Not scheduled for selected date";
   const saveLabel="Log workout";
-  return `<details class="panel exercise-day ${already?"workout-logged":""}" ${scheduled&&date===today()?"open":""}><summary class="exercise-day-summary"><span>${plan.day} · ${plan.name}</span><span class="tag">${plan.type}</span> ${already?'<span class="badge-complete">COMPLETE ✓</span>':""}<span class="day-chevron">⌄</span></summary><div class="exercise-day-body"><h3>${plan.day} · ${plan.name} <span class="tag">${plan.type}</span> ${already?'<span class="badge-complete">COMPLETE ✓</span>':""}</h3>
+  return `<details class="panel exercise-day ${already?"workout-logged":""}" ${scheduled?"open":""}><summary class="exercise-day-summary"><span>${plan.day} · ${plan.name}</span><span class="tag">${plan.type}</span> ${already?'<span class="badge-complete">COMPLETE ✓</span>':""}<span class="day-chevron">⌄</span></summary><div class="exercise-day-body"><h3>${plan.day} · ${plan.name} <span class="tag">${plan.type}</span> ${already?'<span class="badge-complete">COMPLETE ✓</span>':""}</h3>
   <p class="session-summary">${plan.subtitle}</p>
   <p class="tiny workout-xp">${plan.type==="Strength"?"Reward: +50 XP":"XP reward: No strength XP for this session type"}</p>
   ${!scheduled?`<p class="tiny muted">Not scheduled for ${isToday?"today":`the selected date (${dateLabel(new Date(date+"T12:00:00"))})`}. This session is scheduled for ${plan.day}.</p>`:""}
@@ -392,17 +495,16 @@ async function renderTraining(){
 }
 async function completeWorkout(index,button){
  button.disabled=true;
- let workoutSaved=false;
  try{
-  const profile=await getSetting("profile",{});
-  const plan=plansForProfile(profile)[index];
+  const activePlanData=await getActivePlanData();
+  const plan=activePlanData.plans[index];
+  if(!plan)throw new Error("This training session is no longer available. Refresh the Training tab and try again.");
   const date=$("trainingDate").value;
   if(date>today()||!dateForPlan(plan,date))throw new Error("Choose a date on or before today that matches this workout's scheduled weekday.");
   const existing=await getRecords("workouts");
-  if(existing.some(x=>x.date===date&&x.plan===plan.name&&x.completed)){await renderTraining();return;}
+  if(existing.some(x=>x.date===date&&x.plan===plan.name&&x.completed&&(activePlanData.customPlanId?(x.customPlanId===activePlanData.customPlanId):!x.customPlanId))){await renderTraining();return;}
   const exercises=plan.items.map((item,i)=>{const get=f=>document.querySelector(`[data-ex="${index}-${i}"][data-field="${f}"]`)?.value??"";return{name:item[0],prescription:item[1],sets:get("sets"),reps:get("reps"),weight:get("weight")};});
-  await saveRecord("workouts",{date,plan:plan.name,type:plan.type,muscleGroups:plan.groups,exercises,notes:$(`notes-${index}`).value,completed:true});
-  workoutSaved=true;
+  await saveRecord("workouts",{date,plan:plan.name,customPlanId:activePlanData.customPlanId||null,type:plan.type,muscleGroups:plan.groups,exercises,notes:$(`notes-${index}`).value,completed:true});
   button.disabled=true;
   button.classList.add("is-complete");
   button.textContent="Workout complete ✓";
@@ -419,12 +521,7 @@ async function completeWorkout(index,button){
   button.parentNode.insertBefore(loggedNotice,button);
   if(plan.type==="Strength")await awardXP(50,`workout-${date}-${plan.name}`);
   await refreshHome();await renderJourney();await renderTraining();await renderMuscleTracker();await renderTrainingHistory();await renderQuestBoard();
- }catch(error){
-  if(workoutSaved){
-    button.disabled=true;button.classList.add("is-complete");button.textContent="Workout complete ✓";
-    alert(`Workout was saved, but the screen could not fully refresh: ${error.message}. Reopen Training to see the saved session.`);
-  } else { alert(`Couldn't save workout: ${error.message}`);button.disabled=false; }
- }
+ }catch(error){alert(`Couldn't save workout: ${error.message}`);button.disabled=false;}
 }
 async function renderTrainingHistory() {
   const host=$("trainingHistory");
@@ -548,13 +645,6 @@ async function addPlannedMealToDiary(){
  await renderFoodDiary();await renderStatistics();
 }
 
-async function renderSleepState() {
-  const entries=await getRecords("recovery");
-  const entry=entries.find(x=>x.date===today()&&x.activity==="Sleep");
-  const button=$("saveSleep"),feedback=$("sleepFeedback");
-  if(button) button.disabled=Boolean(entry);
-  if(feedback) feedback.textContent=entry?`Sleep already logged today (${entry.notes||`${(Number(entry.minutes)||0)/60} hours`}).` : "";
-}
 async function renderRecoveryHistory() {
   const items=(await getRecords("recovery")).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,8);
   $("recoveryHistory").innerHTML=items.length?items.map(x=>`<div class="history-row"><div><strong>${safeText(x.activity)}</strong><small>${dateLabel(x.date)} · ${safeText(x.notes||"")}</small></div><strong>${x.minutes?`${x.minutes} min`:"—"}</strong></div>`).join(""):"<p class='muted'>No recovery sessions logged yet.</p>";
@@ -612,7 +702,7 @@ async function clearAllAppData() {
   $("backupFeedback").textContent = "All PROJECT SAIYAN data on this device has been cleared.";
 }
 async function refreshAll() {
-  await refreshHome(); await renderProgress(); await renderRecoveryHistory(); await renderSleepState(); await renderMuscleTracker(); await renderTrainingHistory();
+  await refreshHome(); await renderProgress(); await renderRecoveryHistory(); await renderMuscleTracker(); await renderTrainingHistory();
   await renderFoodDiary(); await renderStatistics(); await renderPersonalTargets(); await renderQuestBoard(); await renderJourney();
 }
 function showTab(name) {
@@ -625,6 +715,7 @@ function bindEvents() {
   document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>showTab(tab.dataset.tab)));
   document.querySelectorAll("[data-goto]").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.goto)));
   $("addWater").addEventListener("click",()=>addWater(250));
+  $("addWaterSmall").addEventListener("click",()=>addWater(50));
   $("addWaterSmall").addEventListener("click",()=>addWater(50));
   $("undoWater").addEventListener("click",async()=>{
     const entries=(await getRecords("hydration")).filter(x=>x.date===today()).sort((a,b)=>b.id-a.id);
@@ -650,23 +741,21 @@ function bindEvents() {
     $("recoveryMinutes").value=""; $("recoveryNotes").value="";
     await renderRecoveryHistory();
   });
+  $("exerciseSearch").addEventListener("input",renderExerciseLibrary);
+  $("exerciseFilter").addEventListener("change",renderExerciseLibrary);
+  $("addPlanExercise").addEventListener("click",()=>{const name=$("planExerciseSelect").value,prescription=$("planExercisePrescription").value.trim()||"3 × 8–12";if(planDraftItems.some(x=>x[0]===name)){$("customPlanFeedback").textContent="That exercise is already in this session.";return;}planDraftItems.push([name,prescription]);$("planExercisePrescription").value="";renderPlanDraft();$("customPlanFeedback").textContent="Exercise added.";});
+  $("saveCustomSession").addEventListener("click",()=>saveCustomSession().catch(e=>{console.error(e);$("customPlanFeedback").textContent=`Couldn't save plan: ${e.message}`;}));
+  $("cancelCustomPlanEdit").addEventListener("click",resetPlanBuilder);
+  $("useRecommendedPlan").addEventListener("click",async()=>{await setSetting("activeCustomPlanId",null);await renderCustomPlans();await renderTraining();await refreshHome();$("customPlanFeedback").textContent="Your recommended programme is active again.";});
   $("saveSleep").addEventListener("click",async()=>{
-    const button=$("saveSleep"),feedback=$("sleepFeedback");
     const hours=Number($("sleepHours").value);
-    if(!Number.isFinite(hours)||hours<=0||hours>24){feedback.textContent="Enter a sleep duration greater than 0 and no more than 24 hours.";return;}
-    button.disabled=true; // prevent rapid double taps while IndexedDB is being checked
-    try {
-      const todaysSleep=(await getRecords("recovery")).find(x=>x.date===today()&&x.activity==="Sleep");
-      if(todaysSleep){feedback.textContent="Sleep has already been logged for today.";return;}
-      await saveRecord("recovery",{date:today(),createdAt:new Date().toISOString(),activity:"Sleep",minutes:Math.round(hours*60),notes:`${hours} hours`});
-      feedback.textContent="Sleep logged for today.";
-      $("sleepHours").value="";
-      await renderRecoveryHistory();
-      await renderQuestBoard();
-    } catch(error) {
-      button.disabled=false;
-      feedback.textContent=`Couldn't save sleep: ${error.message}`;
-    }
+    if(!hours||hours>24){$("sleepFeedback").textContent="Enter a valid sleep duration.";return;}
+    const todaysSleep=(await getRecords("recovery")).find(x=>x.date===today()&&x.activity==="Sleep");
+    if(todaysSleep){$("sleepFeedback").textContent="Sleep has already been logged for today."; $("saveSleep").disabled=true; return;}
+    await saveRecord("recovery",{date:today(),createdAt:new Date().toISOString(),activity:"Sleep",minutes:Math.round(hours*60),notes:`${hours} hours`});
+    $("sleepFeedback").textContent="Sleep logged for today.";
+    await refreshSleepButton();
+    await renderRecoveryHistory();
   });
   $("saveMeasurement").addEventListener("click",async()=>{
     const weight=Number($("weightInput").value),waist=Number($("waistInput").value)||null;
@@ -716,6 +805,12 @@ function bindEvents() {
   $("finishOnboarding").addEventListener("click",()=>finishOnboarding().catch(e=>alert(`Couldn't save profile: ${e.message}`)));
   document.querySelectorAll(".preview-effect").forEach(button=>button.addEventListener("click",()=>previewTransformation(button.dataset.effect)));
 }
+async function refreshSleepButton(){
+ const existing=(await getRecords("recovery")).some(x=>x.date===today()&&x.activity==="Sleep");
+ const button=$("saveSleep");if(!button)return;button.disabled=existing;button.textContent=existing?"Sleep logged today ✓":"Log sleep";
+ if(existing)$("sleepFeedback").textContent="Sleep has already been logged for today.";
+}
+
 async function init() {
   try {
     await openDatabase();
@@ -729,8 +824,13 @@ async function init() {
     document.querySelectorAll('input[type="number"]').forEach(stepperWrap);
     await loadProfile();
     await renderTraining();
+    populateExerciseSelect();
+    const muscleFilter=$("exerciseFilter");muscleFilter.innerHTML+=[...muscleGroups].map(([key,label])=>`<option value="${key}">${label}</option>`).join("");
+    renderExerciseLibrary();
+    renderPlanDraft();
+    await renderCustomPlans();
+    await refreshSleepButton();
     renderMeals();
-    await renderSleepState();
     await refreshAll();
     if(!(await getSetting("onboardingComplete",false))) showOnboarding(true);
     if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) {
@@ -836,29 +936,7 @@ const LOCAL_FOODS = [
  {id:"peas",name:"Green peas",kcal:82,p:5.3,c:10,f:0.7,fiber:5.3,category:"Vegetables",basis:"Raw"},
  {id:"cabbage",name:"Cabbage, raw",kcal:37,p:1.8,c:4.4,f:0,fiber:3.5,category:"Vegetables",basis:"Raw"},
  {id:"cauliflower",name:"Cauliflower, raw",kcal:38,p:2.5,c:4.4,f:0,fiber:1.8,category:"Vegetables",basis:"Raw"},
- {id:"cucumber",name:"Cucumber, raw",kcal:19,p:1,c:1.2,f:0.6,fiber:0.7,category:"Vegetables",basis:"Raw"},
- {id:"oat-milk-unsweetened",name:"Oat drink, unsweetened",kcal:40,p:1,c:6.7,f:1.2,fiber:0.8,category:"Dairy alternatives",basis:"As sold; check label"},
- {id:"soy-drink-unsweetened",name:"Soy drink, unsweetened",kcal:33,p:3.3,c:0.7,f:1.8,fiber:0.6,category:"Dairy alternatives",basis:"As sold; check label"},
- {id:"skyr",name:"Skyr, plain",kcal:63,p:11,c:4,f:0.2,fiber:0,category:"Dairy",basis:"As sold; check label"},
- {id:"ricotta",name:"Ricotta",kcal:174,p:11.3,c:3,f:13,fiber:0,category:"Dairy",basis:"Generic estimate"},
- {id:"parmesan",name:"Parmesan",kcal:392,p:35.8,c:3.2,f:25,fiber:0,category:"Dairy",basis:"Generic estimate"},
- {id:"sweetcorn",name:"Sweetcorn, canned, drained",kcal:86,p:3.2,c:18.6,f:1.2,fiber:2,category:"Vegetables",basis:"Drained"},
- {id:"chestnuts",name:"Chestnuts, roasted",kcal:245,p:3.2,c:52,f:2.2,fiber:5.1,category:"Fats & nuts",basis:"Roasted"},
- {id:"pistachios",name:"Pistachios",kcal:562,p:20.2,c:27.2,f:45.3,fiber:10.6,category:"Fats & nuts",basis:"Raw"},
- {id:"raisins",name:"Raisins, dried",kcal:299,p:3.1,c:79.2,f:0.5,fiber:3.7,category:"Fruit",basis:"Dried"},
- {id:"plum",name:"Plum",kcal:46,p:0.7,c:11.4,f:0.3,fiber:1.4,category:"Fruit",basis:"Raw"},
- {id:"melon",name:"Melon",kcal:34,p:0.8,c:8.2,f:0.2,fiber:0.9,category:"Fruit",basis:"Raw"},
- {id:"watermelon",name:"Watermelon",kcal:30,p:0.6,c:7.6,f:0.2,fiber:0.4,category:"Fruit",basis:"Raw"},
- {id:"mango",name:"Mango",kcal:60,p:0.8,c:15,f:0.4,fiber:1.6,category:"Fruit",basis:"Raw"},
- {id:"polenta-cooked",name:"Polenta, cooked",kcal:70,p:1.6,c:15.3,f:0.3,fiber:0.7,category:"Grains",basis:"Cooked"},
- {id:"barley-cooked",name:"Pearl barley, cooked",kcal:123,p:2.3,c:28.2,f:0.4,fiber:3.8,category:"Grains",basis:"Cooked"},
- {id:"couscous-cooked",name:"Couscous, cooked",kcal:112,p:3.8,c:23.2,f:0.2,fiber:1.4,category:"Grains",basis:"Cooked"},
- {id:"turkey-cooked",name:"Turkey breast, cooked",kcal:135,p:29,c:0,f:1.6,fiber:0,category:"Protein",basis:"Cooked"},
- {id:"egg-boiled",name:"Egg, hard-boiled",kcal:155,p:12.6,c:1.1,f:10.6,fiber:0,category:"Protein",basis:"Cooked edible portion"},
- {id:"mackerel",name:"Mackerel, cooked",kcal:262,p:23.9,c:0,f:17.8,fiber:0,category:"Fish & seafood",basis:"Cooked"},
- {id:"salmon-cooked",name:"Salmon, cooked",kcal:206,p:22.1,c:0,f:12.4,fiber:0,category:"Fish & seafood",basis:"Cooked"},
- {id:"octopus-cooked",name:"Octopus, cooked",kcal:164,p:29.8,c:4.4,f:2.1,fiber:0,category:"Fish & seafood",basis:"Cooked"},
- {id:"squid-cooked",name:"Squid, cooked",kcal:92,p:15.6,c:3.1,f:1.4,fiber:0,category:"Fish & seafood",basis:"Cooked"},
+ {id:"cucumber",name:"Cucumber, raw",kcal:19,p:1,c:1.2,f:0.6,fiber:0.7,category:"Vegetables",basis:"Raw"}
 ];
 let selectedFood=null;
 function macrosFor(food,grams){const m=grams/100;return {calories:Math.round(food.kcal*m),protein:+(food.p*m).toFixed(1),carbs:+(food.c*m).toFixed(1),fat:+(food.f*m).toFixed(1)};}
