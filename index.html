@@ -218,6 +218,7 @@
             <label>Waist (cm)<input id="waistInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
             <label>Hips (cm)<input id="hipsInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
             <label>Chest (cm)<input id="chestInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
+            <label>Shoulders (cm)<input id="shouldersInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
             <label>Upper arm (cm)<input id="armInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
             <label>Thigh (cm)<input id="thighInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
           </div>
@@ -292,9 +293,7 @@
         <div class="section-head"><h3>Rank progression</h3><span class="tag">Earn XP through consistency</span></div>
         <div id="rankRoadmap" class="rank-roadmap"></div>
       </article>
-    </section>
-
-    <section class="panel data-panel">
+        <section class="panel data-panel">
       <div class="section-head"><div><p class="eyebrow">YOUR DATA</p><h3>Backup & restore</h3></div><span class="tag">On this device</span></div>
       <p class="muted tiny">Export a backup regularly, especially before changing phones or clearing browser data.</p>
       <div class="button-row"><button id="exportData" class="secondary">Export backup</button><label class="file-button secondary">Import backup<input id="importData" type="file" accept="application/json"></label></div>
@@ -302,6 +301,8 @@
       <p class="tiny muted">This reset is permanent and only affects this browser/device. It requires a second confirmation.</p>
       <p id="backupFeedback" class="feedback" aria-live="polite"></p>
     </section>
+    </section>
+
   </main>
 
   <div id="onboarding" class="onboarding-backdrop" hidden>

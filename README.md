@@ -191,3 +191,19 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Backdated edits remain in measurement history but do not overwrite a newer current profile weight.
 - Refreshes the profile form and personal targets after a check-in so profile-based calculations use the current weight.
 - No database schema changes.
+
+
+## Stage 18.2 — Mobile refresh and Profile data tools (v51)
+- Moved Backup & Restore (export, import and erase) into Profile & Settings; removed the standalone data-management section.
+- Service worker cache version bumped to v51.
+- Core app files now use network-first caching with offline fallback, so deployed updates are less likely to remain stale on installed mobile PWAs.
+- The app requests a service-worker update check on startup and bypasses HTTP cache for service-worker script updates.
+- Local-only data model and IndexedDB stores remain unchanged.
+
+
+## Stage 19 — Balanced Body Check-ins (v52)
+- Added optional shoulder circumference to body check-ins, bringing the optional circumference measures to six: waist, hips, chest, shoulders, upper arm and thigh.
+- Shoulder measurements can be backdated and edited through the existing date-based check-in flow.
+- Shoulder changes appear in the comparison insights and measurement history.
+- Updated the measurement field layout to use a balanced three-column desktop grid and two-column mobile grid.
+- No database schema migration; the existing measurements store accepts the additional optional field.

@@ -771,10 +771,10 @@ async function renderProgress() {
   const delta=(key,unit)=>latest?.[key]!=null&&previous?.[key]!=null?`${Number(latest[key])-Number(previous[key])>0?"+":""}${(Number(latest[key])-Number(previous[key])).toFixed(1)} ${unit} since previous check-in`:"";
   const insight=$("bodyMeasurementInsight");
   if(insight){
-    const changes=[["Weight",delta("weight","kg")],["Waist",delta("waist","cm")],["Hips",delta("hips","cm")],["Chest",delta("chest","cm")],["Arm",delta("arm","cm")],["Thigh",delta("thigh","cm")]].filter(x=>x[1]);
+    const changes=[["Weight",delta("weight","kg")],["Waist",delta("waist","cm")],["Hips",delta("hips","cm")],["Chest",delta("chest","cm")],["Shoulders",delta("shoulders","cm")],["Arm",delta("arm","cm")],["Thigh",delta("thigh","cm")]].filter(x=>x[1]);
     insight.innerHTML=latest?`<div class="body-insight-grid"><div><span>Check-ins</span><strong>${items.length}</strong></div><div><span>Latest recorded</span><strong>${dateLabel(latest.date)}</strong></div></div><p class="tiny muted">${changes.length?changes.map(([k,v])=>`<span class="change-chip">${k}: ${v}</span>`).join(" "):"Add another check-in to see changes from your previous measurements."}</p><p class="tiny muted">Changes are comparisons between recorded check-ins, not a diagnosis or a measure of body composition.</p>`:"<p class='muted tiny'>Your measurement trends will appear after your first check-in.</p>";
   }
-  $("weightHistory").innerHTML=items.length?items.slice(0,20).map(x=>`<div class="history-row"><div><strong>${x.weight} kg ${x.waist?`· Waist ${x.waist} cm`:""} ${x.hips?`· Hips ${x.hips} cm`:""}</strong><small>${dateLabel(x.date)} ${x.chest?`· Chest ${x.chest} cm`:""} ${x.arm?`· Arm ${x.arm} cm`:""} ${x.thigh?`· Thigh ${x.thigh} cm`:""} ${safeText(x.note||"")}</small></div></div>`).join(""):"<p class='muted'>No check-ins yet. Add your first measurement above.</p>";
+  $("weightHistory").innerHTML=items.length?items.slice(0,20).map(x=>`<div class="history-row"><div><strong>${x.weight} kg ${x.waist?`· Waist ${x.waist} cm`:""} ${x.hips?`· Hips ${x.hips} cm`:""}</strong><small>${dateLabel(x.date)} ${x.chest?`· Chest ${x.chest} cm`:""} ${x.shoulders?`· Shoulders ${x.shoulders} cm`:""} ${x.arm?`· Arm ${x.arm} cm`:""} ${x.thigh?`· Thigh ${x.thigh} cm`:""} ${safeText(x.note||"")}</small></div></div>`).join(""):"<p class='muted'>No check-ins yet. Add your first measurement above.</p>";
 }
 async function exportBackup() {
   const backup={app:"PROJECT SAIYAN",version:1,exportedAt:new Date().toISOString(),data:{}};
@@ -893,14 +893,14 @@ function bindEvents() {
   $("measurementDate").value=today(); $("measurementDate").max=today();
   $("measurementDate").addEventListener("change",async()=>{
     const entry=(await getRecords("measurements")).find(x=>x.date===$("measurementDate").value);
-    const values={weightInput:entry?.weight,waistInput:entry?.waist,chestInput:entry?.chest,hipsInput:entry?.hips,armInput:entry?.arm,thighInput:entry?.thigh,measurementNote:entry?.note};
+    const values={weightInput:entry?.weight,waistInput:entry?.waist,chestInput:entry?.chest,hipsInput:entry?.hips,shouldersInput:entry?.shoulders,armInput:entry?.arm,thighInput:entry?.thigh,measurementNote:entry?.note};
     for(const [id,value] of Object.entries(values))$(id).value=value??"";
     $("measurementFeedback").textContent=entry?"Existing check-in loaded. Saving will update it.":"No check-in for this date yet.";
   });
   $("saveMeasurement").addEventListener("click",async()=>{
     const date=$("measurementDate").value;
     const weight=Number($("weightInput").value);
-    const optional={waist:$("waistInput").value,chest:$("chestInput").value,hips:$("hipsInput").value,arm:$("armInput").value,thigh:$("thighInput").value};
+    const optional={waist:$("waistInput").value,chest:$("chestInput").value,hips:$("hipsInput").value,shoulders:$("shouldersInput").value,arm:$("armInput").value,thigh:$("thighInput").value};
     if(!date||date>today()){$("measurementFeedback").textContent="Choose today or a previous check-in date.";return;}
     if(!Number.isFinite(weight)||weight<1||weight>500){$("measurementFeedback").textContent="Enter a valid body weight.";return;}
     for(const [key,value] of Object.entries(optional)){if(value!==""&&(!Number.isFinite(Number(value))||Number(value)<=0||Number(value)>300)){$("measurementFeedback").textContent=`Enter a valid ${key} measurement.`;return;}}
@@ -917,7 +917,7 @@ function bindEvents() {
     }
     const isCurrent=!!newest&&newest.date===date;
     $("measurementFeedback").textContent=(existing?`Check-in updated for ${dateLabel(date)}.`:`Check-in saved for ${dateLabel(date)}.`)+(isCurrent?" Profile weight updated automatically.":" Historical entry saved; profile weight remains based on the newest check-in.");
-    ["weightInput","waistInput","chestInput","hipsInput","armInput","thighInput","measurementNote"].forEach(id=>$(id).value="");
+    ["weightInput","waistInput","chestInput","hipsInput","shouldersInput","armInput","thighInput","measurementNote"].forEach(id=>$(id).value="");
     await awardXP(10,`measurement-log-${date}`); await renderProgress(); await renderStatistics(); await refreshHome(); await loadProfile(); await renderPersonalTargets();
   });
   $("exportData").addEventListener("click",()=>exportBackup().catch(e=>alert(e.message)));
@@ -990,7 +990,9 @@ async function init() {
     await refreshAll();
     if(!(await getSetting("onboardingComplete",false))) showOnboarding(true);
     if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) {
-      navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Offline setup unavailable:",error));
+      navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(registration=>{
+        registration.update().catch(error=>console.warn("Service worker update check unavailable:",error));
+      }).catch(error=>console.warn("Offline setup unavailable:",error));
     }
   } catch(error) {
     document.body.insertAdjacentHTML("afterbegin",`<div style="padding:12px;background:#552b25;color:white">App setup error: ${safeText(error.message)}. The database opened, but part of the interface failed to load. Check the browser console for details.</div>`);
