@@ -281,8 +281,8 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Retains original artwork and Stage 28 fixed navigation. Assets remain local/offline. No database changes. Service worker cache advanced to v63.
 
 
-## Stage 31 — Cinematic Saiyan Character Panels
-- Replaces automated transparent cutouts with three complete cinematic character/environment panels, one each for Classic Saiyan, Saiyan Rose and Saiyan Blue.
-- Panels are locally bundled WebP assets and remain selected by the existing profile identity logic.
-- Removes the redundant PROJECT SAIYAN overlay label from the character area.
-- Preserves Stage 28 navigation fix and all local data. No database changes. Service worker cache advanced to v64.
+## Stage 32 — Wide Cinematic Saiyan Home Art
+- Changes the Home hero to use a full-width scene background with the live greeting and power card layered over a darkened left side.
+- Uses bundled local wide artwork assets for Classic, Rose and Blue identities; no embedded UI text or controls in the scene assets.
+- Responsive mobile composition uses a darker vertical overlay to preserve live text legibility.
+- Preserves Stage 28 navigation and local data; no database changes. Service worker cache advanced to v65.

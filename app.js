@@ -283,12 +283,12 @@ function applyBodyType(type="masculine") {
     const key=artworkType+"-"+side.toLowerCase();
     if(image && BODY_ARTWORK[key]) image.src=BODY_ARTWORK[key];
   });
-  const homeCharacter=$("homeCharacterImage");
-  if(homeCharacter) {
-    const identity=document.body.dataset.characterIdentity|| (value==="feminine"?"female":"male");
-    const characterKey=identity==="female"?"female-rose":identity==="other"?"neutral-blue":"male-classic";
-    homeCharacter.src=`images/characters/${characterKey}.webp`;
-    homeCharacter.alt=identity==="female"?"Saiyan Rose — female warrior":identity==="other"?"Saiyan Blue — neutral warrior":"Classic Saiyan — male warrior";
+  const identity=document.body.dataset.characterIdentity|| (value==="feminine"?"female":"male");
+  const characterKey=identity==="female"?"female-rose":identity==="other"?"neutral-blue":"male-classic";
+  const homeHero=document.querySelector(".home-command-hero");
+  if(homeHero) {
+    homeHero.style.setProperty("--saiyan-scene",`url("images/characters/${characterKey}.webp")`);
+    homeHero.dataset.characterIdentity=identity;
   }
 }
 async function applyAppearance() {
