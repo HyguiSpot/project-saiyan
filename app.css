@@ -691,3 +691,21 @@ body.reduce-motion .celebration-play *{animation:none!important}
 @media(prefers-reduced-motion:reduce) {
   .sleep-day-fill { transition:none; }
 }
+
+
+/* Stage 13 — advanced progress dashboard */
+.advanced-progress { margin:18px 0 22px; padding:14px; border:1px solid var(--line); border-radius:14px; background:color-mix(in srgb,var(--card) 88%,transparent); }
+.advanced-progress-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.advanced-progress-head h4 { margin:2px 0 4px; }
+.progress-metric-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:12px 0 18px; }
+.progress-metric { min-width:0; display:flex; flex-direction:column; gap:5px; padding:11px; border:1px solid var(--line); border-radius:11px; background:var(--panel, var(--card)); }
+.progress-metric span,.progress-metric small { color:var(--muted); font-size:.72rem; }
+.progress-metric strong { font-size:1.15rem; overflow-wrap:anywhere; }
+.progress-consistency { display:flex; flex-direction:column; gap:9px; }
+.consistency-week { display:grid; grid-template-columns:68px 1fr 48px; align-items:center; gap:8px; font-size:.74rem; }
+.consistency-bars { height:13px; overflow:hidden; display:flex; flex-direction:column; justify-content:center; gap:2px; border-radius:8px; background:var(--line); padding:2px; }
+.consistency-bars i,.consistency-bars b { display:block; height:3px; min-width:0; border-radius:5px; background:var(--accent); }
+.consistency-bars b { background:var(--accent2,var(--accent)); }
+.consistency-week strong { text-align:right; font-size:.72rem; }
+.progress-insight { margin:14px 0 0; padding-top:10px; border-top:1px solid var(--line); font-size:.78rem; }
+@media(max-width:620px) { .progress-metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .advanced-progress { padding:11px; } .consistency-week { grid-template-columns:58px 1fr 42px; } }

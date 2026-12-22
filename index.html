@@ -220,6 +220,13 @@
       <article class="panel">
         <div class="section-head"><h3>Evolution dashboard</h3><select id="statsRange"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="all">All time</option></select></div>
         <div id="statsSummary" class="stats-summary"></div>
+        <section class="advanced-progress" aria-label="Advanced progress overview">
+          <div class="advanced-progress-head"><div><p class="eyebrow">YOUR TRAINING SIGNALS</p><h4>Performance snapshot</h4></div><span class="tag">Selected period</span></div>
+          <div id="progressMetricGrid" class="progress-metric-grid"></div>
+          <div class="advanced-progress-head"><div><h4>Weekly consistency</h4><p class="muted tiny">Completed workouts and days with nutrition entries.</p></div></div>
+          <div id="progressConsistency" class="progress-consistency"></div>
+          <p id="progressInsight" class="progress-insight muted" aria-live="polite"></p>
+        </section>
         <div class="grid two"><div><h4>Weight trend</h4><div id="weightChart" class="mini-chart"></div></div><div><h4>Waist trend</h4><div id="waistChart" class="mini-chart"></div></div></div>
         <div><h4>Nutrition averages</h4><div id="nutritionChart" class="mini-chart"></div></div><div><h4>Training sessions</h4><div id="trainingChart" class="mini-chart"></div></div>
       </article>

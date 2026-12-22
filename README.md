@@ -128,3 +128,10 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Recovery summaries refresh after logging sleep or a recovery activity and when opening the Recovery tab.
 - Uses the existing `recovery` object store and record format. No schema changes, migration, reset, account, cloud service or remote personal-data access.
 - Updated the service-worker cache to v42.
+
+
+## Stage 13 — Advanced Progress Dashboard
+- Added period-based performance snapshot metrics for weight and waist change, workouts per week, and nutrition logging days.
+- Added a four-week consistency view for completed workouts and nutrition logging.
+- Progress dashboard refreshes when opened and when its date range changes.
+- Uses existing local IndexedDB records only; no new stores, migrations, accounts, or network data services.
