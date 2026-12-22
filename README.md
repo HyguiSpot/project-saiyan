@@ -135,3 +135,12 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Added a four-week consistency view for completed workouts and nutrition logging.
 - Progress dashboard refreshes when opened and when its date range changes.
 - Uses existing local IndexedDB records only; no new stores, migrations, accounts, or network data services.
+
+
+## Stage 14 — Advanced Custom Plans
+- Seven-day weekly overview for each saved custom programme, with rest days clearly shown.
+- Reorder exercises inside a session using the up/down controls.
+- Add a default rest interval and optional coaching notes to each session.
+- Session guidance is shown in the Training tab when the custom programme is active.
+- Existing custom plans remain compatible; older sessions default to a 90-second rest display.
+- All plan data remains in local IndexedDB. No database schema change or cloud service.

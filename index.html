@@ -125,6 +125,10 @@
           <label>Session type<select id="customPlanType"><option value="Strength">Strength</option><option value="Cardio">Cardio</option><option value="Recovery">Recovery</option></select></label>
         </div>
         <label>Session name<input id="customSessionName" type="text" maxlength="48" placeholder="e.g. Upper body"></label>
+        <div class="grid two plan-programming-fields">
+          <label>Default rest between sets (seconds)<input id="customSessionRest" type="number" min="0" max="600" step="5" value="90"></label>
+          <label>Session notes (optional)<input id="customSessionNotes" type="text" maxlength="180" placeholder="e.g. Leave 1–2 reps in reserve"></label>
+        </div>
         <div class="library-add-row"><label>Choose an exercise<select id="planExerciseSelect"></select></label><label>Sets × reps / duration<input id="planExercisePrescription" type="text" maxlength="32" placeholder="e.g. 3 × 8–12"></label><button id="addPlanExercise" class="secondary" type="button">Add exercise</button></div>
         <div id="planDraftExercises" class="plan-draft-exercises"><p class="muted tiny">Add exercises from the library to build this session.</p></div>
         <div class="button-row"><button id="saveCustomSession" class="primary" type="button">Save session to plan</button><button id="cancelCustomPlanEdit" class="secondary" type="button" hidden>Cancel edit</button></div>
