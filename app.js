@@ -108,6 +108,15 @@ function saveRecord(storeName,data) {
     req.onerror=()=>reject(req.error);
   });
 }
+function updateRecord(storeName,data) {
+  return new Promise((resolve,reject) => {
+    if (!db || !STORES.includes(storeName)) return reject(new Error("Database is not ready."));
+    const tx=db.transaction(storeName,"readwrite");
+    const req=tx.objectStore(storeName).put(data);
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
 function getRecords(storeName) {
   return new Promise((resolve,reject) => {
     if (!db || !STORES.includes(storeName)) return reject(new Error("Database is not ready."));
@@ -648,8 +657,26 @@ async function addWater(ml) {
  await saveRecord("hydration",{date:today(),ml:added});
  const newTotal=total+added;
  if(newTotal>=2500)await awardXP(10,`hydration-goal-${today()}`);
- await refreshHome();await renderJourney();await renderQuestBoard();
+ await refreshHome();await renderJourney();await renderQuestBoard();await renderWaterHistory();
 }
+async function logWaterForDate() {
+ const date=$("waterLogDate").value, ml=Number($("waterLogAmount").value);
+ if(!date || date>today()){ $("waterLogFeedback").textContent="Choose today or a previous date."; return; }
+ if(!Number.isFinite(ml)||ml<1||ml>6000){ $("waterLogFeedback").textContent="Enter an amount between 1 and 6,000 ml."; return; }
+ await saveRecord("hydration",{date,ml});
+ $("waterLogFeedback").textContent=`${ml.toLocaleString()} ml added to ${dateLabel(date)}.`;
+ await renderWaterHistory();
+ if(date===today()){await refreshHome();await renderJourney();await renderQuestBoard();}
+}
+async function renderWaterHistory() {
+ const host=$("waterHistory"); if(!host)return;
+ const records=(await getRecords("hydration")).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ const totals=new Map();
+ for(const x of records)totals.set(x.date,(totals.get(x.date)||0)+(Number(x.ml)||0));
+ const recent=[...totals.entries()].slice(0,7);
+ host.innerHTML=recent.length?recent.map(([date,ml])=>`<div class="history-row"><div><strong>${dateLabel(date)}</strong><small>${ml>=2500?"Daily target reached":`${Math.max(0,2500-ml).toLocaleString()} ml to target`}</small></div><strong>${ml.toLocaleString()} ml</strong></div>`).join(""):"<p class='muted tiny'>No water entries yet.</p>";
+}
+
 
 const PLANNED_MEAL_MACROS = [
  [{calories:560,protein:31,carbs:67,fat:18},{calories:650,protein:58,carbs:70,fat:12},{calories:330,protein:31,carbs:36,fat:7},{calories:610,protein:43,carbs:68,fat:18}],
@@ -790,12 +817,12 @@ async function clearAllAppData() {
 }
 async function refreshAll() {
   await refreshHome(); await renderProgress(); await renderRecoveryHistory(); await renderRecoveryInsights(); await renderMuscleTracker(); await renderTrainingHistory();
-  await renderFoodDiary(); await renderStatistics(); await renderPersonalTargets(); await renderQuestBoard(); await renderJourney();
+  await renderFoodDiary(); await renderWaterHistory(); await renderStatistics(); await renderPersonalTargets(); await renderQuestBoard(); await renderJourney();
 }
 function showTab(name) {
   document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id===name));
   if(name==="profile") loadProfile().catch(error=>console.warn("Profile refresh failed:",error));
-  if(name==="recovery") renderRecoveryInsights().catch(error=>console.warn("Recovery summary refresh failed:",error));
+  if(name==="recovery") { renderRecoveryInsights().catch(error=>console.warn("Recovery summary refresh failed:",error)); refreshSleepButton().catch(error=>console.warn("Sleep button refresh failed:",error)); }
   if(name==="progress") { renderProgress().then(renderStatistics).catch(error=>console.warn("Progress dashboard refresh failed:",error)); }
   document.querySelectorAll(".tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.tab===name));
   window.scrollTo({top:0,behavior:"smooth"});
@@ -804,13 +831,15 @@ function bindEvents() {
   document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>showTab(tab.dataset.tab)));
   document.querySelectorAll("[data-goto]").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.goto)));
   $("statsRange")?.addEventListener("change",()=>renderStatistics().catch(error=>console.warn("Statistics refresh failed:",error)));
+  $("waterLogDate").value=today(); $("waterLogDate").max=today();
+  $("sleepLogDate").value=today(); $("sleepLogDate").max=today();
+  $("logWaterForDate").addEventListener("click",()=>logWaterForDate().catch(e=>alert(e.message)));
   $("addWater").addEventListener("click",()=>addWater(250));
-  $("addWaterSmall").addEventListener("click",()=>addWater(50));
   $("addWaterSmall").addEventListener("click",()=>addWater(50));
   $("undoWater").addEventListener("click",async()=>{
     const entries=(await getRecords("hydration")).filter(x=>x.date===today()).sort((a,b)=>b.id-a.id);
     if(entries[0]) await deleteRecord("hydration",entries[0].id);
-    await refreshHome();
+    await refreshHome(); await renderWaterHistory();
   });
   $("mealWeek").addEventListener("change",()=>{selectedPlannedMeal=null;$("addPlannedMeal").disabled=true;$("mealMacroPreview").textContent="Choose a meal to see its estimated macros.";renderMeals();});
   $("mealPortion").addEventListener("change",updatePlannedMealPreview);
@@ -838,16 +867,22 @@ function bindEvents() {
   $("saveCustomSession").addEventListener("click",()=>saveCustomSession().catch(e=>{console.error(e);$("customPlanFeedback").textContent=`Couldn't save plan: ${e.message}`;}));
   $("cancelCustomPlanEdit").addEventListener("click",resetPlanBuilder);
   $("useRecommendedPlan").addEventListener("click",async()=>{await setSetting("activeCustomPlanId",null);await renderCustomPlans();await renderTraining();await refreshHome();$("customPlanFeedback").textContent="Your recommended programme is active again.";});
-  $("saveSleep").addEventListener("click",async()=>{
-    const hours=Number($("sleepHours").value);
-    if(!hours||hours>24){$("sleepFeedback").textContent="Enter a valid sleep duration.";return;}
-    const todaysSleep=(await getRecords("recovery")).find(x=>x.date===today()&&x.activity==="Sleep");
-    if(todaysSleep){$("sleepFeedback").textContent="Sleep has already been logged for today."; $("saveSleep").disabled=true; return;}
-    await saveRecord("recovery",{date:today(),createdAt:new Date().toISOString(),activity:"Sleep",minutes:Math.round(hours*60),notes:`${hours} hours`});
-    $("sleepFeedback").textContent="Sleep logged for today.";
+  $("sleepLogDate").addEventListener("change",async()=>{
+    const entry=(await getRecords("recovery")).find(x=>x.date===$("sleepLogDate").value&&x.activity==="Sleep");
+    $("sleepHours").value=entry?(Number(entry.minutes)/60).toString():"";
     await refreshSleepButton();
-    await renderRecoveryHistory();
-    await renderRecoveryInsights();
+  });
+  $("saveSleep").addEventListener("click",async()=>{
+    const hours=Number($("sleepHours").value),date=$("sleepLogDate").value;
+    if(!date||date>today()){$("sleepFeedback").textContent="Choose today or a previous night.";return;}
+    if(!Number.isFinite(hours)||hours<=0||hours>24){$("sleepFeedback").textContent="Enter a sleep duration between 0.25 and 24 hours.";return;}
+    const records=await getRecords("recovery");
+    const existing=records.find(x=>x.date===date&&x.activity==="Sleep");
+    const data={...(existing||{}),date,createdAt:new Date().toISOString(),activity:"Sleep",minutes:Math.round(hours*60),notes:`${hours} hours`};
+    if(existing)await updateRecord("recovery",data);else await saveRecord("recovery",data);
+    $("sleepFeedback").textContent=existing?`Sleep entry updated for ${dateLabel(date)}.`:`Sleep logged for ${dateLabel(date)}.`;
+    $("sleepHours").value="";
+    await refreshSleepButton(); await renderRecoveryHistory(); await renderRecoveryInsights();
   });
   $("saveMeasurement").addEventListener("click",async()=>{
     const weight=Number($("weightInput").value),waist=Number($("waistInput").value)||null;
@@ -898,9 +933,10 @@ function bindEvents() {
   document.querySelectorAll(".preview-effect").forEach(button=>button.addEventListener("click",()=>previewTransformation(button.dataset.effect)));
 }
 async function refreshSleepButton(){
- const existing=(await getRecords("recovery")).some(x=>x.date===today()&&x.activity==="Sleep");
- const button=$("saveSleep");if(!button)return;button.disabled=existing;button.textContent=existing?"Sleep logged today ✓":"Log sleep";
- if(existing)$("sleepFeedback").textContent="Sleep has already been logged for today.";
+ const date=$("sleepLogDate")?.value||today();
+ const entry=(await getRecords("recovery")).find(x=>x.date===date&&x.activity==="Sleep");
+ const button=$("saveSleep");if(!button)return;button.disabled=false;button.textContent=entry?"Update sleep entry":"Log sleep";
+ if(entry && !$("sleepHours").value) $("sleepHours").value=(Number(entry.minutes)/60).toString();
 }
 
 async function init() {
@@ -1046,11 +1082,38 @@ function updateFoodPreview(){
  const m=macrosFor(selectedFood,Number($("foodGrams").value)||0);
  $("foodMacroPreview").textContent=`${m.calories} kcal · Protein ${m.protein}g · Carbs ${m.carbs}g · Fat ${m.fat}g`;
 }
+async function renderNutritionInsights(){
+ const records=(await getRecords("nutrition")).filter(x=>x.foodName);
+ const water=await getRecords("hydration");
+ const now=new Date(); const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6);
+ const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+ const from=key(start),to=today();
+ const days=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return key(d);});
+ const totals=days.map(date=>{const entries=records.filter(x=>x.date===date);return {date,cal:entries.reduce((s,x)=>s+(Number(x.calories)||0),0),protein:entries.reduce((s,x)=>s+(Number(x.protein)||0),0),logged:entries.length>0};});
+ const baseTargets=await getPersonalTargets();
+ const overrides=await getSetting("targetOverrides",{});
+ const calorieTarget=Number(overrides.calories)||baseTargets.calories, proteinTarget=Number(overrides.protein)||baseTargets.protein;
+ const logged=totals.filter(x=>x.logged);
+ const avg=field=>logged.length?logged.reduce((s,x)=>s+x[field],0)/logged.length:0;
+ const waterTotals=days.map(date=>water.filter(x=>x.date===date).reduce((s,x)=>s+(Number(x.ml)||0),0));
+ const waterDays=waterTotals.filter(x=>x>0).length;
+ const host=$("nutritionInsights"); if(!host)return;
+ host.innerHTML=`<div class="nutrition-insight-grid"><div><span>Average calories</span><strong>${logged.length?Math.round(avg("cal")).toLocaleString():"—"}</strong><small>kcal · ${logged.length}/7 days logged</small></div><div><span>Average protein</span><strong>${logged.length?Math.round(avg("protein"))+" g":"—"}</strong><small>Daily average on logged days</small></div><div><span>Water logging</span><strong>${waterDays}/7</strong><small>Days with entries</small></div></div><p class="tiny muted">Averages exclude days with no food entries; an unlogged day is not treated as zero intake. Targets are guides, not pass/fail scores.</p>`;
+ const suggestions=$("mealSuggestions"); if(!suggestions)return;
+ if(!logged.length){suggestions.innerHTML="<p class='muted tiny'>Log a meal to get suggestions based on your remaining daily targets.</p>";return;}
+ const todayEntries=records.filter(x=>x.date===today());
+ const consumed=todayEntries.reduce((a,x)=>({cal:a.cal+(Number(x.calories)||0),protein:a.protein+(Number(x.protein)||0)}),{cal:0,protein:0});
+ const remCal=Math.max(0,calorieTarget-consumed.cal),remProtein=Math.max(0,proteinTarget-consumed.protein);
+ const all=meals.flatMap((week,w)=>week.map((meal,i)=>({name:meal[0],desc:meal[1],...PLANNED_MEAL_MACROS[w][i]})));
+ const picks=all.filter(x=>x.calories<=Math.max(remCal,250)+100).sort((a,b)=>Math.abs(a.calories-remCal)-Math.abs(b.calories-remCal)).slice(0,3);
+ suggestions.innerHTML=`<p class="tiny muted">Remaining today: approximately ${Math.round(remCal)} kcal and ${Math.round(remProtein)} g protein.</p>`+(picks.length?picks.map(x=>`<div class="meal-suggestion"><strong>${safeText(x.name)}</strong><small>${safeText(x.desc)}</small><span>${x.calories} kcal · P ${x.protein} g</span></div>`).join(""):"<p class='muted tiny'>No close meal match. Check your remaining targets or choose a smaller portion.");
+}
 async function renderFoodDiary(){
  const entries=(await getRecords("nutrition")).filter(x=>x.date===today()&&x.foodName);
  const totals=entries.reduce((a,x)=>({calories:a.calories+x.calories,protein:a.protein+x.protein,carbs:a.carbs+(x.carbs||0),fat:a.fat+(x.fat||0)}),{calories:0,protein:0,carbs:0,fat:0});
  $("foodDiary").innerHTML=entries.length?entries.map(x=>`<div class="history-row"><div><strong>${safeText(x.foodName)}</strong><small>${safeText(x.meal||"Meal")} · ${x.portion?`${x.portion} portion(s)`:x.grams?`${x.grams}g`:""}</small></div><strong>${x.calories} kcal</strong></div>`).join(""):"<p class='muted tiny'>No food entries logged today.</p>";
  $("dailyMacroTotals").innerHTML=`<strong>Today:</strong> ${Math.round(totals.calories)} kcal · P ${totals.protein.toFixed(1)}g · C ${totals.carbs.toFixed(1)}g · F ${totals.fat.toFixed(1)}g`;
+ await renderNutritionInsights();
 }
 async function addFoodToDiary(){
  if(!selectedFood)return;

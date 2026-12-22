@@ -776,3 +776,16 @@ body.reduce-motion .celebration-play *{animation:none!important}
 .exercise-coach-advice{margin:0 0 12px;padding:9px 10px;border-left:2px solid var(--accent);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:.77rem;line-height:1.45}
 .exercise-coach-advice small{display:block;margin-top:4px;color:var(--muted)}
 @media(max-width:520px){.smart-coach-panel .section-head{flex-wrap:wrap}.coach-status{max-width:100%}.coach-metrics{gap:7px}.coach-metrics>div{padding:9px}}
+
+
+/* Stage 17 — Nutrition Coach and historical hydration */
+.nutrition-insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.nutrition-insight-grid>div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.nutrition-insight-grid span,.nutrition-insight-grid small{display:block;color:var(--muted);font-size:.72rem}
+.nutrition-insight-grid strong{display:block;color:var(--accent);font-size:1.2rem;margin:5px 0;overflow-wrap:anywhere}
+.meal-suggestions-block{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.meal-suggestions-block h4{margin:0 0 8px}
+.meal-suggestion{display:grid;gap:3px;padding:10px 0;border-bottom:1px solid var(--line)}
+.meal-suggestion:last-child{border-bottom:0}
+.meal-suggestion small,.meal-suggestion span{color:var(--muted);font-size:.75rem}
+@media(max-width:520px){.nutrition-insight-grid{gap:6px}.nutrition-insight-grid>div{padding:9px}.nutrition-insight-grid strong{font-size:1rem}}

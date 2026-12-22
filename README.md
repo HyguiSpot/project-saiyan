@@ -167,3 +167,12 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Added recovery-aware, non-medical guidance based on logged sleep, with a neutral baseline state when no sleep entries exist.
 - Added exercise-level coaching based on the most recent earlier logged performance: previous working weight, completed sets, and a conservative prompt to consider a small increase only when all planned sets were completed with controlled technique.
 - All guidance is generated locally from existing IndexedDB workout and recovery records. No new stores, schema changes, accounts, cloud services, or external APIs.
+
+
+## Stage 17 — Advanced Nutrition Coach (v48)
+- Added seven-day nutrition insight summaries using logged days only; missing food logs are not treated as zero intake.
+- Added simple meal ideas based on remaining daily calorie targets, with protein context, using the bundled offline meal library.
+- Added backdated water logging with date-specific totals; multiple entries are combined by day.
+- Added backdated sleep logging and editing of an existing sleep entry for the selected date.
+- Date controls prevent future-dated sleep and water entries.
+- Uses the existing IndexedDB stores; no schema migration, account, cloud service, or external API.

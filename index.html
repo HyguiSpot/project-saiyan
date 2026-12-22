@@ -150,6 +150,7 @@
           <label>Daily step target <input id="targetSteps" type="number" min="1000" max="30000" step="500"></label>
         </div><button id="saveTargets" class="secondary">Save target adjustments</button><p id="targetFeedback" class="feedback" aria-live="polite"></p></details>
       </article>
+      <article class="panel nutrition-coach-panel"><div class="section-head"><div><p class="eyebrow">STAGE 17 · NUTRITION COACH</p><h3>Your weekly nutrition picture</h3></div><span class="tag">7-day insights</span></div><div id="nutritionInsights"></div><div class="meal-suggestions-block"><h4>Meal ideas for today</h4><div id="mealSuggestions"><p class="muted tiny">Log a meal to see suggestions based on your remaining targets.</p></div></div></article>
       <article class="panel"><div class="section-head"><h3>Add a planned meal</h3><span class="tag">Four-week library</span></div>
         <label>Meal plan week <select id="mealWeek"><option value="0">Week 1</option><option value="1">Week 2</option><option value="2">Week 3</option><option value="3">Week 4</option></select></label>
         <div id="mealContent" class="meal-picker-list"></div><div class="grid two">
@@ -157,6 +158,7 @@
           <label>Portion multiplier <select id="mealPortion"><option value="0.5">Half portion</option><option value="0.75">¾ portion</option><option value="1" selected>1 portion</option><option value="1.25">1¼ portions</option><option value="1.5">1½ portions</option><option value="2">2 portions</option></select></label>
         </div><p id="mealMacroPreview" class="macro-preview">Choose a meal to see its estimated macros.</p><button id="addPlannedMeal" class="primary" disabled>Add meal to today's diary</button>
       </article>
+      <article class="panel water-history-panel"><div class="section-head"><h3>Log water for any day</h3><span class="tag">Backdated entries</span></div><p class="tiny muted">Forgot to log water? Add it to the correct day. Multiple entries are combined into that day's total.</p><div class="grid two"><label>Date<input id="waterLogDate" type="date"></label><label>Amount (ml)<input id="waterLogAmount" type="number" min="1" max="6000" step="50" value="250"></label></div><button id="logWaterForDate" class="secondary">Add water entry</button><p id="waterLogFeedback" class="feedback" aria-live="polite"></p><h4>Recent water totals</h4><div id="waterHistory" class="history"></div></article>
       <article class="panel"><div class="section-head"><h3>Today's food diary</h3><span class="tag">Daily totals</span></div><div id="foodDiary" class="history"></div><div id="dailyMacroTotals" class="macro-totals"></div><p class="tiny muted">Meal values are estimates for the listed recipe and portions. Brands, oils and exact quantities can change the totals.</p></article>
       <details class="panel ingredient-fallback"><summary><strong>Log a different food or ingredient</strong></summary><p class="tiny muted">Use this only for foods outside the planned meal library.</p>
         <label>Search common ingredients <input id="foodSearch" type="search" placeholder="Search oats, eggs, chicken, rice…"></label><div id="foodResults" class="food-results"></div>
@@ -194,9 +196,10 @@
         </article>
         <article class="panel">
           <h3>Sleep log</h3>
-          <label>Hours slept<input id="sleepHours" type="number" min="0" max="24" step="0.25" placeholder="e.g. 7.5"></label>
+          <label>Night / wake-up date<input id="sleepLogDate" type="date"></label>
+          <label>Hours slept<input id="sleepHours" type="number" min="0.25" max="24" step="0.25" placeholder="e.g. 7.5"></label>
           <button id="saveSleep" class="primary sleep-save-button">Log sleep</button>
-          <p class="muted tiny">Log one sleep duration per day (7–9 hours is a useful target for most adults).</p>
+          <p class="muted tiny">You can fill in missed nights or update an existing entry. Choose the date you want the sleep recorded against (today or earlier).</p>
           <p id="sleepFeedback" class="feedback" aria-live="polite"></p>
         </article>
       </div>
