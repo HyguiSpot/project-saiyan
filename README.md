@@ -233,3 +233,9 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Adds Nutrition visual hero and clearer page hierarchy using theme-aware graphite and accent styling.
 - Existing nutrition content, logging forms, food data, targets and event wiring remain in place.
 - No database schema changes. Service worker cache advanced to v56.
+
+
+## Stage 24 — Progress & Transformation Centre
+- Adds a themed Progress hero and clearer page hierarchy for transformation tracking.
+- Existing check-ins, measurements, charts, milestones and history remain in place.
+- No database schema changes. Service worker cache advanced to v57.
