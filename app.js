@@ -384,6 +384,8 @@ const EXERCISE_LIBRARY = [
 let planDraftItems=[];
 let editingCustomPlanId=null;
 let editingCustomSessionIndex=null;
+let workoutRestTimerInterval=null;
+let workoutRestTimerRemaining=0;
 function exerciseByName(name){return EXERCISE_LIBRARY.find(x=>x.name===name)||{name,muscles:[],category:"Other",level:"See coach guidance",how:"Use a comfortable range and controlled technique. Start light and progress gradually.",mistakes:"Avoid rushing or forcing painful movement."};}
 async function getActivePlanData(){
  const profile=await getSetting("profile",{});
@@ -462,8 +464,8 @@ async function renderTraining(){
  const focusNote=activePlanData.customPlanId
   ? `<div class="profile-training-note"><strong>${safeText(activePlanData.customPlanName)} · Custom programme</strong><span>Your selected personal training plan is active. Edit it in My Plans at any time.</span></div>`
   : (profile.gender||(profile.bodyType==="feminine"?"female":"male"))==="female"
-  ? `<div class="profile-training-note"><strong>Glute & Core Focus</strong><span>Personalised split with two glute-focused strength days, dedicated core work, balanced upper-body training and low-impact conditioning.</span><small>Training focus can be changed by switching your body profile; progress and previous logs are preserved.</small></div>`
-  : `<div class="profile-training-note"><strong>Balanced Strength Focus</strong><span>Push, lower-body and pull sessions with conditioning and recovery.</span></div>`;
+  ? `<div class="profile-training-note recommended-program-active"><strong>✓ Using recommended programme</strong><span>Glute & Core Focus · Your profile-based programme is active.</span><small>Training focus can be changed by switching your body profile; progress and previous logs are preserved.</small></div>`
+  : `<div class="profile-training-note recommended-program-active"><strong>✓ Using recommended programme</strong><span>Balanced Strength Focus · Your profile-based programme is active.</span></div>`;
  host.innerHTML=focusNote+activePlans.map((plan,index)=>{
   const scheduled=dateForPlan(plan,date);
   const already=records.some(x=>x.date===date&&x.plan===plan.name&&x.completed&&(activePlanData.customPlanId?(x.customPlanId===activePlanData.customPlanId):!x.customPlanId));
@@ -481,18 +483,40 @@ async function renderTraining(){
   <div class="exercise-list">${plan.items.map((item,i)=>`<details class="exercise exercise-compact">
     <summary><span class="exercise-name">${item[0]}</span><span class="exercise-prescription">${item[1]}</span><span class="exercise-chevron">＋</span></summary>
     <div class="exercise-detail">
-      <div class="exercise-inputs"><label>Sets<input type="number" min="1" max="10" step="1" value="2" data-ex="${index}-${i}" data-field="sets"></label>
+      <div class="exercise-inputs"><label>Sets planned<input type="number" min="1" max="10" step="1" value="2" data-ex="${index}-${i}" data-field="sets"></label>
       <label>Reps<input type="number" min="1" max="100" step="1" value="${Number(item[1].split("×")[1]?.match(/\d+/)?.[0])||10}" data-ex="${index}-${i}" data-field="reps"></label>
-      <label>Weight kg<input type="number" min="0" max="500" step="0.5" placeholder="0" data-ex="${index}-${i}" data-field="weight"></label></div>
+      <label>Weight kg<input type="number" min="0" max="500" step="0.5" placeholder="0" data-ex="${index}-${i}" data-field="weight"></label>
+      <label>Sets completed<input type="number" min="0" max="10" step="1" value="0" data-ex="${index}-${i}" data-field="completedSets"></label></div>
+      <div class="exercise-action-row"><label class="exercise-done-toggle"><input type="checkbox" data-ex="${index}-${i}" data-field="exerciseDone"> Exercise completed</label><button type="button" class="secondary start-rest-timer" data-rest="${Number(plan.restSeconds??90)}">Start rest · ${Number(plan.restSeconds??90)}s</button></div>
       <a class="exercise-video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(item[0]+" exercise proper form tutorial")}" target="_blank" rel="noopener noreferrer">Watch technique video ↗</a>
     </div>
   </details>`).join("")}</div>
+  <div class="workout-rest-timer" aria-live="polite" hidden><span class="rest-timer-label">REST</span><strong class="rest-timer-value">01:30</strong><button type="button" class="text-action stop-rest-timer">Stop</button></div>
   <details class="session-notes"><summary>Session notes <span class="muted tiny">(optional)</span></summary><label>How did the session feel?<input id="notes-${index}" type="text" placeholder="Add a note"></label></details>
   <button class="primary complete-workout ${already?"is-complete":""}" data-plan="${index}" ${enabled?"":"disabled"}>${already?loggedLabel:scheduled?(future?"Future dates unavailable":`${saveLabel} · ${plan.type==="Strength"?"+50 XP":"0 XP"}`):unavailableLabel}</button></div></details>`;
  }).join("");
  host.querySelectorAll(".complete-workout:not(:disabled)").forEach(btn=>btn.addEventListener("click",()=>completeWorkout(Number(btn.dataset.plan),btn)));
+ host.querySelectorAll(".start-rest-timer").forEach(btn=>btn.addEventListener("click",()=>startWorkoutRestTimer(btn.closest(".exercise-day"),Number(btn.dataset.rest)||90)));
+ host.querySelectorAll(".stop-rest-timer").forEach(btn=>btn.addEventListener("click",stopWorkoutRestTimer));
  host.querySelectorAll('input[type="number"]').forEach(stepperWrap);
  await renderMuscleTracker();
+}
+function stopWorkoutRestTimer(){
+ if(workoutRestTimerInterval){clearInterval(workoutRestTimerInterval);workoutRestTimerInterval=null;}
+ workoutRestTimerRemaining=0;
+ document.querySelectorAll(".workout-rest-timer").forEach(panel=>{panel.hidden=true;});
+}
+function startWorkoutRestTimer(card,seconds){
+ if(!card)return;
+ if(workoutRestTimerInterval)clearInterval(workoutRestTimerInterval);
+ document.querySelectorAll(".workout-rest-timer").forEach(panel=>panel.hidden=true);
+ const panel=card.querySelector(".workout-rest-timer"),value=panel?.querySelector(".rest-timer-value");
+ if(!panel||!value)return;
+ workoutRestTimerRemaining=Math.max(1,Math.min(600,seconds));
+ panel.hidden=false;
+ const draw=()=>{const m=Math.floor(workoutRestTimerRemaining/60),s=workoutRestTimerRemaining%60;value.textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;};
+ draw();
+ workoutRestTimerInterval=setInterval(()=>{workoutRestTimerRemaining--;if(workoutRestTimerRemaining<=0){clearInterval(workoutRestTimerInterval);workoutRestTimerInterval=null;value.textContent="REST COMPLETE";if(navigator.vibrate)navigator.vibrate([120,60,120]);}else draw();},1000);
 }
 async function completeWorkout(index,button){
  button.disabled=true;
@@ -504,8 +528,14 @@ async function completeWorkout(index,button){
   if(date>today()||!dateForPlan(plan,date))throw new Error("Choose a date on or before today that matches this workout's scheduled weekday.");
   const existing=await getRecords("workouts");
   if(existing.some(x=>x.date===date&&x.plan===plan.name&&x.completed&&(activePlanData.customPlanId?(x.customPlanId===activePlanData.customPlanId):!x.customPlanId))){await renderTraining();return;}
-  const exercises=plan.items.map((item,i)=>{const get=f=>document.querySelector(`[data-ex="${index}-${i}"][data-field="${f}"]`)?.value??"";return{name:item[0],prescription:item[1],sets:get("sets"),reps:get("reps"),weight:get("weight")};});
-  await saveRecord("workouts",{date,plan:plan.name,customPlanId:activePlanData.customPlanId||null,type:plan.type,muscleGroups:plan.groups,exercises,notes:$(`notes-${index}`).value,completed:true});
+  const exercises=plan.items.map((item,i)=>{const field=f=>document.querySelector(`[data-ex="${index}-${i}"][data-field="${f}"]`);const get=f=>field(f)?.value??"";return{name:item[0],prescription:item[1],sets:get("sets"),reps:get("reps"),weight:get("weight"),completedSets:get("completedSets"),exerciseDone:!!field("exerciseDone")?.checked};});
+  const doneExercises=exercises.filter(ex=>ex.exerciseDone).length;
+  const completedSets=exercises.reduce((sum,ex)=>sum+(Number(ex.completedSets)||0),0);
+  const previousWorkouts=await getRecords("workouts");
+  const newRecords=exercises.filter(ex=>Number(ex.weight)>0&&Number(ex.weight)>Math.max(0,...previousWorkouts.flatMap(w=>(w.exercises||[]).filter(old=>old.name===ex.name).map(old=>Number(old.weight)||0))));
+  const userNote=$(`notes-${index}`).value.trim();
+  const summary=`Workout summary: ${doneExercises}/${exercises.length} exercises marked complete · ${completedSets} sets completed${newRecords.length?` · ${newRecords.length} new personal best${newRecords.length===1?"":"s"}`:""}.`;
+  await saveRecord("workouts",{date,plan:plan.name,customPlanId:activePlanData.customPlanId||null,type:plan.type,muscleGroups:plan.groups,exercises,notes:[summary,userNote].filter(Boolean).join(" "),completed:true,summary:{exerciseCount:exercises.length,completedExercises:doneExercises,completedSets}});
   button.disabled=true;
   button.classList.add("is-complete");
   button.textContent="Workout complete ✓";
@@ -518,7 +548,7 @@ async function completeWorkout(index,button){
   card?.querySelector(".feedback")?.remove();
   const loggedNotice=document.createElement("p");
   loggedNotice.className="feedback";
-  loggedNotice.textContent="Workout complete ✓";
+  loggedNotice.textContent=`Workout complete ✓ · ${doneExercises}/${exercises.length} exercises · ${completedSets} sets${newRecords.length?` · 🏆 ${newRecords.length} new personal best${newRecords.length===1?"":"s"}`:""}`;
   button.parentNode.insertBefore(loggedNotice,button);
   if(plan.type==="Strength")await awardXP(50,`workout-${date}-${plan.name}`);
   await refreshHome();await renderJourney();await renderTraining();await renderMuscleTracker();await renderTrainingHistory();await renderQuestBoard();
@@ -572,12 +602,13 @@ async function renderTrainingHistory() {
             <span class="history-chevron">＋</span>
           </summary>
           <div class="history-session-body">
+            ${session.summary?`<p class="history-workout-summary">${session.summary.completedExercises??0}/${session.summary.exerciseCount??(session.exercises||[]).length} exercises completed · ${session.summary.completedSets??0} sets logged</p>`:""}
             ${(session.exercises||[]).map(ex=>{
               const best=bestByExercise.get(ex.name);
               const weight=Number(ex.weight);
               const isBest=best && weight>0 && weight===best.weight && best.date===session.date;
               return `<div class="history-exercise">
-                <div><strong>${safeText(ex.name)}</strong><small>${safeText(ex.sets||"—")} sets · ${safeText(ex.reps||"—")} reps</small></div>
+                <div><strong>${safeText(ex.name)}</strong><small>${safeText(ex.completedSets??"—")} completed / ${safeText(ex.sets||"—")} planned sets · ${safeText(ex.reps||"—")} reps${ex.exerciseDone?" · ✓ Complete":""}</small></div>
                 <div class="history-weight">${weight>0?`${weight} kg`:"Weight not logged"}${isBest?` <span class="best-mark">BEST</span>`:""}</div>
               </div>`;
             }).join("")}

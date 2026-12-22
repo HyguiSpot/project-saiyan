@@ -144,3 +144,13 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Session guidance is shown in the Training tab when the custom programme is active.
 - Existing custom plans remain compatible; older sessions default to a 90-second rest display.
 - All plan data remains in local IndexedDB. No database schema change or cloud service.
+
+
+## Stage 15 — Workout Experience Upgrade
+- The Training tab explicitly indicates when the built-in profile-based recommended programme is active.
+- Exercise cards include an exercise-complete checkbox and completed-set count.
+- A per-session rest timer can be started from each exercise using the session's configured default rest interval.
+- Workout records now retain completed set counts, exercise completion flags and a concise completion summary.
+- Training History displays the saved summary and per-exercise completion details where available; older records remain readable.
+- Personal-best weight detection remains part of Training History.
+- All changes use existing workout records and local IndexedDB; no schema migration or cloud services.
