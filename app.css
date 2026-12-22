@@ -960,3 +960,44 @@ input:focus,select:focus,button:focus-visible {outline-color:var(--accent)}
  .home-mission-caption{font-size:.58rem}
 }
 @media(prefers-reduced-motion:reduce){.home-command-hero *{animation:none!important;transition:none!important}}
+
+
+/* Stage 22 — Training Command Centre */
+.training-command-hero{
+ position:relative;isolation:isolate;overflow:hidden;min-height:220px;
+ display:grid;grid-template-columns:minmax(0,1.2fr) minmax(180px,.8fr);
+ align-items:center;gap:18px;padding:clamp(22px,4vw,38px);
+ border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:23px;
+ background:radial-gradient(ellipse at 82% 45%,var(--accentGlow),transparent 40%),
+ linear-gradient(125deg,#303945 0%,#252d37 58%,#202731 100%);
+ box-shadow:0 18px 42px #0003,inset 0 1px 0 #ffffff0b;
+}
+.training-hero-copy{position:relative;z-index:2}
+.training-hero-copy h2{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.05;letter-spacing:-.045em;margin:7px 0 10px}
+.training-hero-copy>p:not(.eyebrow){max-width:560px}
+.training-hero-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+.training-hero-chip{font-size:.61rem;letter-spacing:.1em;font-weight:800;color:var(--accent2);padding:7px 10px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:999px;background:#11182055}
+.training-hero-symbol{min-height:155px;display:grid;place-items:center;align-content:center;position:relative}
+.training-hero-symbol:before{content:"";position:absolute;width:clamp(120px,17vw,190px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--accentGlow),transparent 68%);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent)}
+.training-hero-symbol span{position:relative;font-size:clamp(5rem,10vw,7.5rem);font-weight:900;line-height:1;color:var(--accent2);text-shadow:0 0 30px var(--accentGlow)}
+.training-hero-symbol small{position:relative;margin-top:9px;font-size:.58rem;letter-spacing:.16em;color:var(--muted);font-weight:800}
+.training-section-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:24px 2px 13px}
+.training-section-intro h2{font-size:1.7rem;margin:3px 0}
+.training-section-intro p{margin:0}
+.training-subsection-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:24px 2px 10px}
+.training-subsection-heading h3{margin:0;font-size:1.05rem}
+.training-subsection-heading .eyebrow{margin:0}
+.training-calendar-panel,.body-tracker,.training-history-panel{scroll-margin-top:16px}
+#trainingContent>.panel,#trainingContent .exercise-day{border-radius:18px}
+@media(max-width:650px){
+ .training-command-hero{grid-template-columns:minmax(0,1fr) 100px;min-height:190px;padding:18px;border-radius:19px}
+ .training-hero-symbol{min-height:120px}.training-hero-symbol span{font-size:4.5rem}
+ .training-section-intro{align-items:flex-start;flex-direction:column;margin-top:19px}
+ .training-section-intro>.tag{align-self:flex-start}
+ .training-subsection-heading{margin-top:19px}
+}
+@media(max-width:390px){
+ .training-command-hero{grid-template-columns:minmax(0,1fr) 72px;padding:14px}
+ .training-hero-symbol span{font-size:3.4rem}
+ .training-hero-symbol small{font-size:.46rem;text-align:center}
+}

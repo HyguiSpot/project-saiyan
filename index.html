@@ -85,7 +85,17 @@
     </section>
 
     <section id="training" class="page">
-      <div class="page-title"><p class="eyebrow">BUILD YOUR BASE</p><h2>Training</h2><p class="muted">Push / Pull / Lower Body + Core, with all 11 muscle groups tracked across the week.</p></div>
+      <section class="training-command-hero">
+        <div class="training-hero-copy">
+          <p class="eyebrow">TRAINING COMMAND CENTRE</p>
+          <h2>Build strength.<br/>Earn your next form.</h2>
+          <p class="muted">Your programme, exercise library and training history — organised around today's session.</p>
+          <div class="training-hero-actions"><span class="training-hero-chip">PERSONALISED PROGRAMME</span><span class="training-hero-chip">TRACK EVERY SESSION</span></div>
+        </div>
+        <div class="training-hero-symbol" aria-hidden="true"><span>力</span><small>TRAIN WITH PURPOSE</small></div>
+      </section>
+      <div class="training-section-intro"><div><p class="eyebrow">YOUR PROGRAMME</p><h2>Training</h2><p class="muted">Push / Pull / Lower Body + Core, with all 11 muscle groups tracked across the week.</p></div><span class="tag">TRAIN · PROGRESS · REPEAT</span></div>
+      <div class="training-subsection-heading"><span class="eyebrow">01 / MUSCLE COVERAGE</span><h3>Know what you're training</h3></div>
       <article class="panel body-tracker" data-body-type="masculine">
         <div class="section-head"><div><p class="eyebrow">MUSCLE GROUP TRACKER</p><h3>Your weekly coverage</h3></div><span class="tag" id="muscleCoverage">0 / 11 trained</span></div>
         <p class="muted tiny">Your chosen character stays on display. Weekly muscle coverage is tracked in the checklist below.</p>
@@ -107,13 +117,16 @@
         <div id="muscleLegend" class="muscle-legend"></div>
         <p class="tiny muted">Simplified illustration for training coverage, not a medical anatomy reference. Front and back views show the muscle groups you train.</p>
       </article>
+      <div class="training-subsection-heading"><span class="eyebrow">02 / WEEKLY SCHEDULE</span><h3>Choose your training day</h3></div>
       <article class="panel training-calendar-panel">
         <div class="section-head"><h3>Training calendar</h3><span class="tag">Scheduled days only</span></div>
         <label>Workout date <input id="trainingDate" type="date"></label>
         <p class="tiny muted">Choose today's scheduled session or backdate a missed session to its original scheduled weekday. Future dates and mismatched weekdays are blocked.</p>
         <p id="trainingDateFeedback" class="feedback" aria-live="polite"></p>
       </article>
+      <div class="training-subsection-heading"><span class="eyebrow">03 / TODAY'S SESSION</span><h3>Ready when you are</h3></div>
       <div id="trainingContent"></div>
+      <div class="training-subsection-heading"><span class="eyebrow">04 / YOUR JOURNEY</span><h3>Session history</h3></div>
       <article class="panel training-history-panel">
         <div class="section-head">
           <div><p class="eyebrow">YOUR RECORD</p><h3>Training History &amp; Progression</h3></div>

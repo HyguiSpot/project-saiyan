@@ -221,3 +221,9 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Reorganises the Home screen into a character/progression hero, today's mission, compact daily stats, quests and transformation panel.
 - Preserves existing data-bound element IDs and existing event handlers for hydration and navigation.
 - No database schema changes. Service worker cache advanced to v54.
+
+
+## Stage 22 — Training Command Centre
+- Adds a visual training hero and clearer hierarchy for muscle coverage, training date, today's session and training history.
+- Existing training, exercise, programme, logging and history elements retain their IDs and event wiring.
+- No database schema changes. Service worker cache advanced to v55.
