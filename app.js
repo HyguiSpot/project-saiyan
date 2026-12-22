@@ -990,9 +990,7 @@ async function init() {
     await refreshAll();
     if(!(await getSetting("onboardingComplete",false))) showOnboarding(true);
     if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) {
-      navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(registration=>{
-        registration.update().catch(error=>console.warn("Service worker update check unavailable:",error));
-      }).catch(error=>console.warn("Offline setup unavailable:",error));
+      navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Offline setup unavailable:",error));
     }
   } catch(error) {
     document.body.insertAdjacentHTML("afterbegin",`<div style="padding:12px;background:#552b25;color:white">App setup error: ${safeText(error.message)}. The database opened, but part of the interface failed to load. Check the browser console for details.</div>`);
