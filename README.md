@@ -215,3 +215,9 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Keeps manual palette selection available in Profile.
 - Preserves existing data stores and app features; no database schema changes.
 - Service worker cache version advanced to v53.
+
+
+## Stage 21 — Home Command Centre
+- Reorganises the Home screen into a character/progression hero, today's mission, compact daily stats, quests and transformation panel.
+- Preserves existing data-bound element IDs and existing event handlers for hydration and navigation.
+- No database schema changes. Service worker cache advanced to v54.

@@ -890,3 +890,73 @@ input:focus,select:focus,button:focus-visible {outline-color:var(--accent)}
 @media(prefers-reduced-motion:reduce) {
   .panel,button,.file-button,.tab {transition:none!important}
 }
+
+
+/* Stage 21 — Home Command Centre */
+.home-command-hero{
+  position:relative;isolation:isolate;overflow:hidden;min-height:320px;
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);
+  align-items:center;gap:22px;padding:clamp(22px,4vw,42px);
+  border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));
+  border-radius:24px;
+  background:radial-gradient(ellipse at 82% 45%,var(--accentGlow),transparent 42%),
+    linear-gradient(125deg,#303945 0%,#252d37 55%,#202731 100%);
+  box-shadow:0 20px 50px #0003,inset 0 1px 0 #ffffff0b;
+}
+.home-hero-copy{position:relative;z-index:2;min-width:0}
+.home-hero-copy h2{font-size:clamp(1.8rem,4vw,3rem);line-height:1.08;letter-spacing:-.045em;max-width:560px;margin:6px 0 8px}
+.home-power-block{margin-top:24px;max-width:480px;padding:17px 18px;border:1px solid #ffffff17;border-radius:16px;background:#151b23a8;backdrop-filter:blur(12px)}
+.home-power-label,.home-mission-caption,.home-stat-label,.home-quest-kicker,.home-form-label{font-size:.64rem;letter-spacing:.14em;font-weight:800;color:var(--muted)}
+.home-power-block>strong{display:block;color:var(--accent2);font-size:clamp(1.3rem,3vw,2rem);letter-spacing:-.035em;margin:4px 0 10px}
+.home-xp-line{display:flex;justify-content:space-between;gap:10px;font-size:.7rem;font-weight:750;color:var(--muted)}
+.home-power-block .journey-track{height:7px;margin:7px 0 10px}
+.home-rank-name{margin:0;font-weight:800;font-size:.92rem}
+.home-hero-art{position:relative;min-height:260px;display:grid;place-items:center;overflow:hidden}
+.home-aura{position:absolute;width:min(25vw,260px);height:min(25vw,260px);min-width:190px;min-height:190px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 27%,transparent) 0%,color-mix(in srgb,var(--accent) 12%,transparent) 42%,transparent 72%);filter:blur(8px)}
+.home-emblem{position:relative;z-index:1;display:grid;place-items:center;width:clamp(150px,19vw,220px);aspect-ratio:1;border:1px solid color-mix(in srgb,var(--accent) 42%,#fff2);border-radius:50%;font-size:clamp(5rem,10vw,8rem);font-weight:900;color:var(--accent2);text-shadow:0 0 28px var(--accentGlow);background:radial-gradient(circle,#ffffff0c,#1218204a 68%);box-shadow:0 0 55px var(--accentGlow),inset 0 0 35px #ffffff08}
+.home-form-label{position:absolute;bottom:2px;right:4px;opacity:.72}
+.home-today-card{margin-top:16px;padding:clamp(18px,3vw,26px);border-color:color-mix(in srgb,var(--accent) 42%,var(--line));background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 10%,#252d37),#252d37 62%)}
+.home-today-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.home-today-heading h3{font-size:clamp(1.25rem,3vw,1.8rem);margin:2px 0 5px}
+.home-mission-mark{font-size:clamp(2.6rem,6vw,4.5rem);font-weight:900;letter-spacing:-.08em;color:color-mix(in srgb,var(--accent) 25%,transparent)}
+.home-today-actions{display:flex;align-items:center;gap:16px;margin-top:16px}
+.home-today-actions .primary{min-height:46px;padding-inline:22px}
+.home-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:14px}
+.home-stat-card{padding:17px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.home-stat-icon{font-size:1.2rem;color:var(--accent2)}
+.home-stat-label{margin-top:3px}
+.home-stat-card>strong{font-size:clamp(1.4rem,3vw,2rem);letter-spacing:-.04em;color:var(--text);overflow-wrap:anywhere}
+.home-stat-card>small{font-size:.72rem;color:var(--muted)}
+.home-stat-card .progress-track{width:100%;margin:7px 0 3px}
+.home-stat-action{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.home-stat-action button{font-size:.7rem;padding:6px 9px}
+.text-action{padding:5px 0;border:0;background:transparent;color:var(--accent2);font-size:.76rem;font-weight:750}
+.text-action:hover{transform:none;box-shadow:none}
+.home-lower-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,.65fr);gap:14px;margin-top:14px}
+.home-quests-panel,.home-progression-panel{padding:clamp(16px,2.5vw,22px)}
+.home-featured-quest{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding:15px;margin:13px 0;border-radius:14px;background:color-mix(in srgb,var(--accent) 9%,#171d25);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line))}
+.home-featured-quest h4{margin:5px 0 3px;font-size:1rem}
+.home-featured-quest p{margin:0;font-size:.78rem}
+.home-quest-reward{white-space:nowrap;font-size:.76rem;font-weight:850;color:var(--accent2)}
+.home-quests-panel .quest-board{margin-top:0}
+.home-evolution-mark{display:grid;place-items:center;width:76px;height:76px;margin:18px auto 12px;border-radius:50%;font-size:2.5rem;color:var(--accent2);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:radial-gradient(circle,var(--accentGlow),transparent 70%);box-shadow:0 0 30px var(--accentGlow)}
+.home-evolution-title{text-align:center;font-weight:850;margin:0 0 5px}
+.home-progression-panel>.muted{text-align:center;line-height:1.55}
+.home-progression-panel>button{display:block;margin:16px auto 0}
+@media(max-width:720px){
+ .home-command-hero{grid-template-columns:minmax(0,1fr) 120px;gap:6px;min-height:250px;padding:19px;border-radius:19px}
+ .home-hero-art{min-height:170px}.home-emblem{width:112px;font-size:4rem}.home-aura{min-width:130px;min-height:130px}
+ .home-power-block{margin-top:17px;padding:12px}
+ .home-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-stat-card:first-child{grid-column:1/-1}
+ .home-lower-grid{grid-template-columns:1fr}
+ .home-today-card{margin-top:12px}
+}
+@media(max-width:420px){
+ .home-command-hero{grid-template-columns:minmax(0,1fr) 82px;padding:15px}
+ .home-hero-art{min-height:140px}.home-emblem{width:82px;font-size:3rem}.home-form-label{font-size:.48rem}
+ .home-stat-grid{gap:9px}.home-stat-card{padding:13px}
+ .home-today-actions{align-items:flex-start;flex-direction:column}
+ .home-mission-caption{font-size:.58rem}
+}
+@media(prefers-reduced-motion:reduce){.home-command-hero *{animation:none!important;transition:none!important}}

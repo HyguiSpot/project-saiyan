@@ -33,38 +33,56 @@
 
   <main>
     <section id="home" class="page active">
-      <div class="hero panel">
-        <div><p class="eyebrow">MISSION CONTROL</p><h2 id="greeting">Your mission starts here.</h2><p class="muted" id="todayText"></p></div>
-        <div class="hero-mark">超</div>
-      </div>
-      <article class="panel journey-panel">
-        <div class="section-head"><div><p class="eyebrow">SAIYAN JOURNEY</p><h3 id="rankTitle">Saiyan Initiate</h3></div><span class="tag" id="powerLevel">POWER LEVEL 0</span></div>
-        <p class="muted tiny" id="rankDescription">Your journey begins with consistency.</p>
-        <div class="journey-track"><div id="rankProgress" class="progress-fill"></div></div>
-        <div class="journey-meta"><span id="rankCurrent">LEVEL 1</span><span id="rankNext">100 XP to next level</span></div>
-        <div class="quest-board" id="questBoard"></div><div id="achievementBoard" class="achievement-board"></div><div class="achievement-strip" id="achievementStrip"></div>
-      </article>
-      <div class="grid three">
-        <article class="stat panel"><span>Today's water</span><strong id="waterStat">0 ml</strong><small>Target: 2,500 ml</small></article>
-        <article class="stat panel"><span>Workouts logged</span><strong id="workoutStat">0</strong><small>Keep showing up</small></article>
-        <article class="stat panel"><span>Current weight</span><strong id="weightStat">—</strong><small>Latest entry</small></article>
-      </div>
-      <div class="grid two">
-        <article class="panel">
-          <div class="section-head"><div><p class="eyebrow">DAILY QUEST</p><h3>Hydration protocol</h3></div><span class="tag">+10 XP</span></div>
-          <p class="muted">Work towards 2.5 litres of water today.</p>
-          <div class="progress-track"><div id="waterBar" class="progress-fill"></div></div>
-          <div class="button-row"><button id="addWaterSmall" class="secondary">+ 50 ml</button><button id="addWater" class="primary">+ 250 ml</button><button id="undoWater" class="secondary">Undo</button></div>
-        </article>
-        <article class="panel">
-          <p class="eyebrow">YOUR NEXT STEP</p><h3 id="nextWorkoutTitle">Full Body A</h3>
-          <p class="muted" id="nextWorkoutText">Start with controlled movement and good technique.</p>
-          <button class="primary" data-goto="training">Open training</button>
-        </article>
-      </div>
-      
-    
+      <section class="home-command-hero">
+        <div class="home-hero-copy">
+          <p class="eyebrow">YOUR SAIYAN JOURNEY</p>
+          <h2 id="greeting">Your mission starts here.</h2>
+          <p class="muted" id="todayText"></p>
+          <div class="home-power-block">
+            <span class="home-power-label">CURRENT POWER LEVEL</span>
+            <strong id="powerLevel">POWER LEVEL 0</strong>
+            <div class="home-xp-line"><span id="rankCurrent">LEVEL 1</span><span id="rankNext">100 XP to next level</span></div>
+            <div class="journey-track"><div id="rankProgress" class="progress-fill"></div></div>
+            <p class="home-rank-name" id="rankTitle">Saiyan Initiate</p>
+            <p class="tiny muted" id="rankDescription">Your journey begins with consistency.</p>
+          </div>
+        </div>
+        <div class="home-hero-art" aria-label="Saiyan character identity">
+          <div class="home-aura"></div><div class="home-emblem">超</div>
+          <span class="home-form-label">PROJECT SAIYAN</span>
+        </div>
       </section>
+
+      <section class="home-today-card panel">
+        <div class="home-today-heading">
+          <div><p class="eyebrow">TODAY'S MISSION</p><h3 id="nextWorkoutTitle">Full Body A</h3><p class="muted" id="nextWorkoutText">Start with controlled movement and good technique.</p></div>
+          <span class="home-mission-mark">01</span>
+        </div>
+        <div class="home-today-actions"><button class="primary" data-goto="training">Open training <span aria-hidden="true">→</span></button><span class="home-mission-caption">CONSISTENCY BUILDS POWER</span></div>
+      </section>
+
+      <section class="home-stat-grid">
+        <article class="home-stat-card panel"><span class="home-stat-icon">◉</span><span class="home-stat-label">HYDRATION</span><strong id="waterStat">0 ml</strong><small>Target: 2,500 ml</small><div class="progress-track"><div id="waterBar" class="progress-fill"></div></div><div class="home-stat-action"><button id="addWaterSmall" class="secondary">+50 ml</button><button id="addWater" class="secondary">+250 ml</button><button id="undoWater" class="secondary">Undo</button></div></article>
+        <article class="home-stat-card panel"><span class="home-stat-icon">✦</span><span class="home-stat-label">TRAINING LOG</span><strong id="workoutStat">0</strong><small>Workouts logged</small><button class="text-action" data-goto="training">View training →</button></article>
+        <article class="home-stat-card panel"><span class="home-stat-icon">↗</span><span class="home-stat-label">BODY WEIGHT</span><strong id="weightStat">—</strong><small>Latest check-in</small><button class="text-action" data-goto="progress">View progress →</button></article>
+      </section>
+
+      <section class="home-lower-grid">
+        <article class="panel home-quests-panel">
+          <div class="section-head"><div><p class="eyebrow">DAILY PROTOCOLS</p><h3>Quests &amp; milestones</h3></div><span class="tag">Earn XP</span></div>
+          <div class="home-featured-quest"><div><span class="home-quest-kicker">FEATURED QUEST</span><h4>Hydration protocol</h4><p class="muted">Work towards 2.5 litres of water today.</p></div><span class="home-quest-reward">+10 XP</span></div>
+          <div id="questBoard" class="quest-board"></div>
+          <div id="achievementBoard" class="achievement-board"></div><div id="achievementStrip" class="achievement-strip"></div>
+        </article>
+        <article class="panel home-progression-panel">
+          <div class="section-head"><div><p class="eyebrow">TRANSFORMATION</p><h3>Your evolution</h3></div><span class="tag">Journey</span></div>
+          <div class="home-evolution-mark">✧</div>
+          <p class="home-evolution-title">Every session counts.</p>
+          <p class="muted tiny">Build strength through training, nutrition and recovery. Your next form is earned through consistency.</p>
+          <button class="secondary" data-goto="progress">Explore progress</button>
+        </article>
+      </section>
+    </section>
 
     <section id="training" class="page">
       <div class="page-title"><p class="eyebrow">BUILD YOUR BASE</p><h2>Training</h2><p class="muted">Push / Pull / Lower Body + Core, with all 11 muscle groups tracked across the week.</p></div>
