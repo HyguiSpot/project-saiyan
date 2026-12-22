@@ -207,3 +207,11 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Shoulder changes appear in the comparison insights and measurement history.
 - Updated the measurement field layout to use a balanced three-column desktop grid and two-column mobile grid.
 - No database schema migration; the existing measurements store accepts the additional optional field.
+
+
+## Stage 20 — Visual foundation
+- Introduces lighter graphite/charcoal surfaces and restrained glass styling.
+- Adds profile-based default palettes: male = Classic Saiyan, female = Saiyan Rose, other/neutral = Saiyan Blue.
+- Keeps manual palette selection available in Profile.
+- Preserves existing data stores and app features; no database schema changes.
+- Service worker cache version advanced to v53.

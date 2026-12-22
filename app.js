@@ -285,9 +285,13 @@ function applyBodyType(type="masculine") {
   });
 }
 async function applyAppearance() {
-  const theme=await getSetting("theme","classic");
-  document.body.dataset.theme=["classic","rose","neutral"].includes(theme)?theme:"classic";
-  const profile=await getSetting("profile",{}); applyBodyType((profile.illustrationType||profile.bodyType)==="feminine"?"feminine":"masculine");
+  const profile=await getSetting("profile",{});
+  const gender=profile.gender||(profile.bodyType==="feminine"?"female":"male");
+  const identityTheme=gender==="female"?"rose":(gender==="other"?"neutral":"classic");
+  const storedTheme=await getSetting("theme",null);
+  const theme=["classic","rose","neutral"].includes(storedTheme)?storedTheme:identityTheme;
+  document.body.dataset.theme=theme;
+  applyBodyType((profile.illustrationType||profile.bodyType)==="feminine"?"feminine":"masculine");
   const reduce=Boolean(await getSetting("reduceMotion",false));
   document.body.classList.toggle("reduce-motion",reduce);
   const choice=document.querySelector(`input[name="themeChoice"][value="${theme}"]`);
@@ -944,7 +948,10 @@ function bindEvents() {
     const gender=$("profileGender")?.value||oldProfile.gender||(oldProfile.bodyType==="feminine"?"female":"male");
     const illustration=$("profileIllustration")?.value||oldProfile.illustrationType||"masculine";
     await setSetting("profile",{...oldProfile,name:$("profileName").value.trim(),age,height,weight:Number($("profileWeight").value)||null,experience:$("profileExperience").value,units:$("profileUnits").value,activity:$("profileActivity").value,goal:$("profileGoal").value,gender,illustrationType:illustration,bodyType:gender==="female"?"feminine":"masculine"});
+    const identityTheme=gender==="female"?"rose":(gender==="other"?"neutral":"classic");
+    await setSetting("theme",identityTheme);
     applyBodyType(illustration);
+    await applyAppearance();
     await applyProfileGreeting();
     $("profileFeedback").textContent="Profile saved on this device."; applyBodyType($("profileIllustration")?.value||"masculine"); await renderTraining();
   });
