@@ -460,15 +460,23 @@ async function renderTraining(){
  const host=$("trainingContent"), date=$("trainingDate")?.value||today();
  const future=date>today();
  const records=await getRecords("workouts");
+ const recoveryRecords=await getRecords("recovery");
  const profile=await getSetting("profile",{});
  const activePlanData=await getActivePlanData();
  const activePlans=activePlanData.plans;
+ const todayDate=new Date(`${today()}T12:00:00`);
+ const recentDates=Array.from({length:3},(_,i)=>{const d=new Date(todayDate);d.setDate(d.getDate()-i);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;});
+ const recentSleep=recoveryRecords.filter(x=>x.activity==="Sleep"&&recentDates.includes(x.date)&&Number(x.minutes)>0);
+ const sleepAverage=recentSleep.length?recentSleep.reduce((sum,x)=>sum+Number(x.minutes)/60,0)/recentSleep.length:null;
+ const recentWorkoutCount=records.filter(x=>{const d=new Date(`${x.date}T12:00:00`);return x.completed&&(todayDate-d)/(86400000)<7&&(todayDate-d)>=0;}).length;
+ const readiness=sleepAverage===null?{label:"Building your baseline",tone:"neutral",tip:"Log a few nights of sleep to unlock recovery-aware suggestions."}:sleepAverage>=7?{label:"Recovery looks supported",tone:"good",tip:"Your recent logged sleep average is within or above the 7-hour target. Still use your energy and technique as the final guide."}:sleepAverage>=6?{label:"Take a measured approach",tone:"caution",tip:"Your recent sleep average is below 7 hours. Consider keeping effort controlled and prioritising technique."}:{label:"Prioritise recovery",tone:"caution",tip:"Your recent sleep average is under 6 hours. Consider an easier session or recovery day if you feel tired."};
+ const coachHtml=`<section class="panel smart-coach-panel"><div class="section-head"><div><p class="eyebrow">STAGE 16 · SMART COACH</p><h3>Your training guidance</h3></div><span class="coach-status ${readiness.tone}">${readiness.label}</span></div><div class="coach-metrics"><div><strong>${sleepAverage===null?"—":sleepAverage.toFixed(1)+" h"}</strong><small>Recent sleep average · ${recentSleep.length}/3 nights</small></div><div><strong>${recentWorkoutCount}</strong><small>Completed sessions · last 7 days</small></div></div><p class="coach-tip">${readiness.tip}</p><p class="tiny muted">Guidance is based only on information you log here. It is not a medical assessment; adjust or stop if you feel unwell or your technique deteriorates.</p></section>`;
  const focusNote=activePlanData.customPlanId
   ? `<div class="profile-training-note"><strong>${safeText(activePlanData.customPlanName)} · Custom programme</strong><span>Your selected personal training plan is active. Edit it in My Plans at any time.</span></div>`
   : (profile.gender||(profile.bodyType==="feminine"?"female":"male"))==="female"
   ? `<div class="profile-training-note recommended-program-active"><strong>✓ Using recommended programme</strong><span>Glute & Core Focus · Your profile-based programme is active.</span><small>Training focus can be changed by switching your body profile; progress and previous logs are preserved.</small></div>`
   : `<div class="profile-training-note recommended-program-active"><strong>✓ Using recommended programme</strong><span>Balanced Strength Focus · Your profile-based programme is active.</span></div>`;
- host.innerHTML=focusNote+activePlans.map((plan,index)=>{
+ host.innerHTML=coachHtml+focusNote+activePlans.map((plan,index)=>{
   const scheduled=dateForPlan(plan,date);
   const already=records.some(x=>x.date===date&&x.plan===plan.name&&x.completed&&(activePlanData.customPlanId?(x.customPlanId===activePlanData.customPlanId):!x.customPlanId));
   const isToday=date===today();
@@ -482,9 +490,9 @@ async function renderTraining(){
   ${!scheduled?`<p class="tiny muted">Not scheduled for ${isToday?"today":`the selected date (${dateLabel(new Date(date+"T12:00:00"))})`}. This session is scheduled for ${plan.day}.</p>`:""}
   ${already?`<p class="feedback">${loggedLabel}</p>`:""}
   ${plan.groups.length?`<div class="session-groups">${plan.groups.map(group=>`<span>${muscleGroups.find(x=>x[0]===group)?.[1]||group}</span>`).join("")}</div>`:""}
-  <div class="exercise-list">${plan.items.map((item,i)=>`<details class="exercise exercise-compact">
+  <div class="exercise-list">${plan.items.map((item,i)=>{const previous=records.filter(session=>session.completed&&session.date<date).flatMap(session=>(session.exercises||[]).filter(ex=>ex.name===item[0]).map(ex=>({...ex,sessionDate:session.date}))).sort((a,b)=>b.sessionDate.localeCompare(a.sessionDate))[0];const previousWeight=Number(previous?.weight)||0;const previousSets=Number(previous?.completedSets)||0;const previousPlanned=Number(previous?.sets)||0;const advice=!previous?"Log a session to build your baseline.":previousWeight<=0?"Add a working weight next time to unlock load guidance.":previousPlanned>0&&previousSets>=previousPlanned?`Last logged ${previousWeight} kg with all ${previousPlanned} sets completed. If reps and technique were controlled, consider the smallest available increase next time.`:`Last logged ${previousWeight} kg and ${previousSets}/${previousPlanned||"—"} sets. Aim to complete your planned sets with consistent technique before increasing.`;return `<details class="exercise exercise-compact">
     <summary><span class="exercise-name">${item[0]}</span><span class="exercise-prescription">${item[1]}</span><span class="exercise-chevron">＋</span></summary>
-    <div class="exercise-detail">
+    <div class="exercise-detail"><p class="exercise-coach-advice"><strong>Coach:</strong> ${safeText(advice)}${previous?` <small>Previous session: ${dateLabel(previous.sessionDate)}</small>`:""}</p>
       <div class="exercise-inputs"><label>Sets planned<input type="number" min="1" max="10" step="1" value="2" data-ex="${index}-${i}" data-field="sets"></label>
       <label>Reps<input type="number" min="1" max="100" step="1" value="${Number(item[1].split("×")[1]?.match(/\d+/)?.[0])||10}" data-ex="${index}-${i}" data-field="reps"></label>
       <label>Weight kg<input type="number" min="0" max="500" step="0.5" placeholder="0" data-ex="${index}-${i}" data-field="weight"></label>
@@ -492,7 +500,7 @@ async function renderTraining(){
       <div class="exercise-action-row"><label class="exercise-done-toggle"><input type="checkbox" data-ex="${index}-${i}" data-field="exerciseDone"> Exercise completed</label><button type="button" class="secondary start-rest-timer" data-rest="${Number(plan.restSeconds??90)}">Start rest · ${Number(plan.restSeconds??90)}s</button></div>
       <a class="exercise-video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(item[0]+" exercise proper form tutorial")}" target="_blank" rel="noopener noreferrer">Watch technique video ↗</a>
     </div>
-  </details>`).join("")}</div>
+  </details>`;}).join("")}</div>
   <div class="workout-rest-timer" aria-live="polite" hidden><span class="rest-timer-label">REST</span><strong class="rest-timer-value">01:30</strong><button type="button" class="text-action stop-rest-timer">Stop</button></div>
   <details class="session-notes"><summary>Session notes <span class="muted tiny">(optional)</span></summary><label>How did the session feel?<input id="notes-${index}" type="text" placeholder="Add a note"></label></details>
   <button class="primary complete-workout ${already?"is-complete":""}" data-plan="${index}" ${enabled?"":"disabled"}>${already?loggedLabel:scheduled?(future?"Future dates unavailable":`${saveLabel} · ${plan.type==="Strength"?"+50 XP":"0 XP"}`):unavailableLabel}</button></div></details>`;

@@ -161,3 +161,9 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - When a custom plan is active, the control returns to “Use recommended programme”.
 - The active state card and button use the current profile theme accent (Classic orange/gold, Rose pink, or Neutral blue).
 - No data structure or stored workout records are changed.
+
+## Stage 16 — Smart Training Coach
+- Added a training guidance panel showing a recent sleep average (last three logged days) and completed workouts in the last seven days.
+- Added recovery-aware, non-medical guidance based on logged sleep, with a neutral baseline state when no sleep entries exist.
+- Added exercise-level coaching based on the most recent earlier logged performance: previous working weight, completed sets, and a conservative prompt to consider a small increase only when all planned sets were completed with controlled technique.
+- All guidance is generated locally from existing IndexedDB workout and recovery records. No new stores, schema changes, accounts, cloud services, or external APIs.
