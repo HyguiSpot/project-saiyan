@@ -109,3 +109,13 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - The Training tab uses the active custom plan when selected; otherwise it retains the existing profile-based recommended programme. The Home next-workout summary follows the active plan. Workout logging, XP and history use the selected session.
 - The Sleep log button follows the active Classic / Rose / Neutral theme accent and retains the once-per-day rule.
 - No account, cloud database, analytics or personal-data sync was added. Existing images and icons are unchanged.
+
+
+## v3.1 Stage 11 — minimal number-wheel refinement
+- Reduced the number-wheel height and visual footprint by roughly one quarter.
+- Replaced the heavy outer border with a quieter transparent surface and a thin accent-coloured selected-value outline.
+- Reduced neighbouring-number emphasis and typography while preserving readable selected values.
+- Made the selector modal and direct-entry field more compact for smaller Android screens.
+- Preserved vertical swipe, tap-to-open, direct typing, keyboard controls and min/max limits.
+- Service-worker cache updated to v41.
+- No database changes, data migration, image changes or icon changes.

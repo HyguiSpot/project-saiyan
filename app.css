@@ -582,3 +582,61 @@ body.reduce-motion .celebration-play *{animation:none!important}
 
 .session-actions{display:flex;gap:12px;align-items:center;flex:none}
 @media(max-width:520px){.session-actions{flex-direction:column;align-items:flex-end;gap:3px}}
+
+/* v3.1 Stage 11 — minimal compact number wheels */
+.number-wheel-wrap { gap: 3px; }
+.number-wheel {
+  min-width: 68px; max-width: 150px; border: 0; border-radius: 10px;
+  background: transparent; padding: 2px 5px; box-shadow: none;
+}
+.number-wheel button {
+  min-height: 23px; padding: 1px 8px;
+  color: color-mix(in srgb, var(--muted) 68%, transparent);
+  font-size: .82rem; line-height: 1.15;
+  transition: color .16s ease, opacity .16s ease, background .16s ease;
+}
+.number-wheel .wheel-current {
+  min-height: 34px; border: 1px solid color-mix(in srgb, var(--accent) 72%, var(--line));
+  border-radius: 8px; color: var(--text);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  font-size: 1rem; font-weight: 700; letter-spacing: -.02em;
+}
+.number-wheel button:disabled { opacity: .14; }
+.number-wheel button:not(:disabled):active {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.number-wheel-wrap:focus-within .number-wheel {
+  outline: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 2px;
+}
+.number-wheel-wrap:after {
+  margin-top: 1px; font-size: .64rem; letter-spacing: .01em; opacity: .72;
+}
+
+/* Compact selector overlay; swipe and direct-entry behaviour are unchanged. */
+.number-picker-modal { padding: 14px; }
+.number-picker-card {
+  width: min(100%, 330px); padding: 20px 18px 17px;
+  border-radius: 17px;
+}
+.number-picker-close { width: 34px; height: 34px; font-size: 1.3rem; }
+.number-picker-slot { min-height: 112px; margin: 10px auto 13px; }
+.number-picker-slot .number-wheel {
+  width: 132px; min-width: 110px; padding: 3px 6px;
+}
+.number-picker-slot .number-wheel button { min-height: 29px; font-size: .9rem; }
+.number-picker-slot .number-wheel .wheel-current { min-height: 42px; font-size: 1.2rem; }
+.number-picker-entry-label { margin: 8px 0 5px; font-size: .76rem; }
+.number-picker-input {
+  width: min(100%, 185px); margin-bottom: 7px; padding: 9px 11px;
+  border-radius: 10px; font-size: 1.08rem;
+}
+.number-picker-card .number-picker-slot { margin: 8px auto 12px; }
+.number-picker-done { min-height: 42px; }
+@media (max-width: 420px) {
+  .number-wheel { max-width: 132px; }
+  .number-picker-card { padding: 18px 14px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .number-wheel button { transition: none; }
+}
