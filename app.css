@@ -1226,3 +1226,24 @@ body{padding-bottom:92px}
 }
 body{padding-bottom:100px!important}
 @media(max-width:420px){body{padding-bottom:88px!important}}
+
+
+/* Stage 29 — Original bundled Saiyan character artwork */
+.home-character-image{
+ width:min(100%,285px)!important;
+ height:320px!important;
+ object-fit:contain!important;
+ object-position:center bottom!important;
+ mix-blend-mode:normal!important;
+ filter:drop-shadow(0 12px 24px var(--accentGlow))!important;
+ border-radius:12px;
+}
+.home-hero-art{min-height:325px!important}
+@media(max-width:720px){
+ .home-hero-art{min-height:235px!important}
+ .home-character-image{height:235px!important;width:min(100%,185px)!important}
+}
+@media(max-width:420px){
+ .home-hero-art{min-height:195px!important}
+ .home-character-image{height:195px!important;width:100%!important}
+}

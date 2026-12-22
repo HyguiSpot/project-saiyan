@@ -265,3 +265,11 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Fixes conflicting mobile sticky navigation rules by explicitly clearing top and constraining dock height.
 - Keeps five destinations in a compact fixed bottom dock with safe-area spacing.
 - No database or application data changes. Service worker cache advanced to v61.
+
+
+## Stage 29 — Original Saiyan Character Artwork
+- Adds three original full-body warrior illustrations: Classic Saiyan (male), Saiyan Rose (female), and Saiyan Blue (neutral).
+- Bundles locally optimised WebP artwork for offline use.
+- Home hero character is selected from the saved profile identity; anatomical body diagrams continue to use their existing male/female artwork.
+- Keeps Stage 28 compact fixed navigation and all local data. No database schema changes. Service worker cache advanced to v62.
+- Transformation-stage variants and XP unlock logic are not part of this package; this stage integrates the base character identities.

@@ -279,15 +279,17 @@ function applyBodyType(type="masculine") {
   const profileChoice=$("profileIllustration"); if(profileChoice) profileChoice.value=value;
   ["Front","Back"].forEach(side=>{
     const image=$("body"+side+"Image");
-    const artworkType = value==="feminine" ? "female" : "male";
+    const artworkType=value==="feminine"?"female":"male";
     const key=artworkType+"-"+side.toLowerCase();
     if(image && BODY_ARTWORK[key]) image.src=BODY_ARTWORK[key];
-    const homeCharacter=$("homeCharacterImage");
-    if(homeCharacter && BODY_ARTWORK[key]) {
-      homeCharacter.src=BODY_ARTWORK[key];
-      homeCharacter.alt=value==="feminine"?"Female character illustration":"Male character illustration";
-    }
   });
+  const homeCharacter=$("homeCharacterImage");
+  if(homeCharacter) {
+    const identity=document.body.dataset.characterIdentity|| (value==="feminine"?"female":"male");
+    const characterKey=identity==="female"?"female-rose":identity==="other"?"neutral-blue":"male-classic";
+    homeCharacter.src=`images/characters/${characterKey}.webp`;
+    homeCharacter.alt=identity==="female"?"Saiyan Rose — female warrior":identity==="other"?"Saiyan Blue — neutral warrior":"Classic Saiyan — male warrior";
+  }
 }
 async function applyAppearance() {
   const profile=await getSetting("profile",{});
@@ -296,6 +298,7 @@ async function applyAppearance() {
   const storedTheme=await getSetting("theme",null);
   const theme=["classic","rose","neutral"].includes(storedTheme)?storedTheme:identityTheme;
   document.body.dataset.theme=theme;
+  document.body.dataset.characterIdentity=gender==="female"?"female":(gender==="other"||gender==="neutral"?"other":"male");
   applyBodyType((profile.illustrationType||profile.bodyType)==="feminine"?"feminine":"masculine");
   const reduce=Boolean(await getSetting("reduceMotion",false));
   document.body.classList.toggle("reduce-motion",reduce);
