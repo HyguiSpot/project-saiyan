@@ -273,3 +273,9 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Home hero character is selected from the saved profile identity; anatomical body diagrams continue to use their existing male/female artwork.
 - Keeps Stage 28 compact fixed navigation and all local data. No database schema changes. Service worker cache advanced to v62.
 - Transformation-stage variants and XP unlock logic are not part of this package; this stage integrates the base character identities.
+
+
+## Stage 30 — Seamless Saiyan Hero Integration
+- Removes the rectangular artwork backgrounds from the three bundled character assets using locally generated alpha masks.
+- Refines Home hero composition with transparent character cutouts, theme-coloured radial aura, shadow integration and responsive sizing.
+- Retains original artwork and Stage 28 fixed navigation. Assets remain local/offline. No database changes. Service worker cache advanced to v63.

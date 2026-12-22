@@ -1247,3 +1247,64 @@ body{padding-bottom:100px!important}
  .home-hero-art{min-height:195px!important}
  .home-character-image{height:195px!important;width:100%!important}
 }
+
+
+/* Stage 30 — Seamless Saiyan hero composition */
+.home-hero-art{
+  position:relative!important;
+  isolation:isolate;
+  overflow:visible!important;
+  min-height:340px!important;
+  display:flex!important;
+  align-items:flex-end!important;
+  justify-content:center!important;
+  padding:0 6px!important;
+}
+.home-hero-art:before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  width:92%;
+  height:82%;
+  bottom:2%;
+  left:4%;
+  border-radius:50%;
+  background:radial-gradient(ellipse at 50% 62%,var(--accentGlow) 0%,color-mix(in srgb,var(--accent) 10%,transparent) 36%,transparent 72%);
+  filter:blur(20px);
+  pointer-events:none;
+}
+.home-aura{
+  z-index:0!important;
+  width:90%!important;height:88%!important;
+  min-width:0!important;min-height:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:radial-gradient(ellipse at center bottom,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%)!important;
+  filter:blur(18px)!important;
+}
+.home-character-image{
+  position:relative!important;z-index:2!important;
+  display:block!important;
+  width:min(100%,300px)!important;
+  height:330px!important;
+  object-fit:contain!important;
+  object-position:center bottom!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  mix-blend-mode:normal!important;
+  filter:drop-shadow(0 10px 24px color-mix(in srgb,var(--accent) 22%,transparent))!important;
+}
+.home-form-label{
+  z-index:3;right:0!important;bottom:4px!important;
+  padding:4px 7px;border-radius:6px;
+  background:linear-gradient(90deg,transparent,#202731a8);
+}
+@media(max-width:720px){
+ .home-hero-art{min-height:255px!important}
+ .home-character-image{height:250px!important;width:min(100%,205px)!important}
+}
+@media(max-width:420px){
+ .home-hero-art{min-height:215px!important}
+ .home-character-image{height:210px!important;width:min(100%,180px)!important}
+}
