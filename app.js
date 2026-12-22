@@ -830,15 +830,16 @@ async function refreshAll() {
   await renderFoodDiary(); await renderWaterHistory(); await renderStatistics(); await renderPersonalTargets(); await renderQuestBoard(); await renderJourney();
 }
 function showTab(name) {
+  const primary = name==="library"||name==="plans" ? "training" : name==="recovery" ? "nutrition" : name;
   document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id===name));
   if(name==="profile") loadProfile().catch(error=>console.warn("Profile refresh failed:",error));
   if(name==="recovery") { renderRecoveryInsights().catch(error=>console.warn("Recovery summary refresh failed:",error)); refreshSleepButton().catch(error=>console.warn("Sleep button refresh failed:",error)); }
   if(name==="progress") { renderProgress().then(renderStatistics).catch(error=>console.warn("Progress dashboard refresh failed:",error)); }
-  document.querySelectorAll(".tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.tab===name));
+  document.querySelectorAll(".tabs .tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.tab===primary));
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function bindEvents() {
-  document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>showTab(tab.dataset.tab)));
+  document.querySelectorAll(".tab,.shortcut-chip").forEach(tab=>tab.addEventListener("click",()=>showTab(tab.dataset.tab)));
   document.querySelectorAll("[data-goto]").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.goto)));
   $("statsRange")?.addEventListener("change",()=>renderStatistics().catch(error=>console.warn("Statistics refresh failed:",error)));
   $("waterLogDate").value=today(); $("waterLogDate").max=today();

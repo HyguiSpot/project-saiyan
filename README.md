@@ -245,3 +245,10 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Adds Profile hero, clearer settings hierarchy and theme-aware styling.
 - Existing profile fields, palette controls, preferences, backup and restore remain in place.
 - No database schema changes. Service worker cache advanced to v58.
+
+
+## Stage 26 — Five-Destination Navigation & Interface Integration
+- Replaces the eight-item top tab row with a floating five-destination dock: Home, Training, Nutrition, Progress and Profile.
+- Exercise Library and My Plans are accessible from Training; Recovery Centre is accessible from Nutrition.
+- Secondary pages remain intact and show the corresponding primary destination as active.
+- No database schema changes. Service worker cache advanced to v59.

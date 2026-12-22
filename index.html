@@ -21,14 +21,11 @@
   </header>
 
   <nav class="tabs" aria-label="Main navigation">
-    <button class="tab active" data-tab="home">Home</button>
-    <button class="tab" data-tab="training">Training</button>
-    <button class="tab" data-tab="library">Exercise Library</button>
-    <button class="tab" data-tab="plans">My Plans</button>
-    <button class="tab" data-tab="nutrition">Nutrition</button>
-    <button class="tab" data-tab="recovery">Recovery</button>
-    <button class="tab" data-tab="progress">Progress</button>
-     <button class="tab" data-tab="profile">Profile</button>
+    <button class="tab active" data-tab="home"><span class="nav-icon">⌂</span><span>Home</span></button>
+    <button class="tab" data-tab="training"><span class="nav-icon">✦</span><span>Training</span></button>
+    <button class="tab" data-tab="nutrition"><span class="nav-icon">◉</span><span>Nutrition</span></button>
+    <button class="tab" data-tab="progress"><span class="nav-icon">↗</span><span>Progress</span></button>
+    <button class="tab" data-tab="profile"><span class="nav-icon">◎</span><span>Profile</span></button>
   </nav>
 
   <main>
@@ -95,6 +92,10 @@
         <div class="training-hero-symbol" aria-hidden="true"><span>力</span><small>TRAIN WITH PURPOSE</small></div>
       </section>
       <div class="training-section-intro"><div><p class="eyebrow">YOUR PROGRAMME</p><h2>Training</h2><p class="muted">Push / Pull / Lower Body + Core, with all 11 muscle groups tracked across the week.</p></div><span class="tag">TRAIN · PROGRESS · REPEAT</span></div>
+      <div class="section-shortcuts" aria-label="Training tools">
+        <button class="shortcut-chip" data-tab="library">Exercise Library <span>→</span></button>
+        <button class="shortcut-chip" data-tab="plans">My Plans <span>→</span></button>
+      </div>
       <div class="training-subsection-heading"><span class="eyebrow">01 / MUSCLE COVERAGE</span><h3>Know what you're training</h3></div>
       <article class="panel body-tracker" data-body-type="masculine">
         <div class="section-head"><div><p class="eyebrow">MUSCLE GROUP TRACKER</p><h3>Your weekly coverage</h3></div><span class="tag" id="muscleCoverage">0 / 11 trained</span></div>
@@ -181,6 +182,9 @@
         <div class="nutrition-hero-mark" aria-hidden="true"><span>食</span><small>POWER YOUR PROGRESS</small></div>
       </section>
       <div class="nutrition-section-intro"><div><p class="eyebrow">DAILY FUEL</p><h2>Nutrition</h2><p class="muted">Your targets, meals and hydration in one place.</p></div><span class="tag">BALANCE OVER PERFECTION</span></div>
+      <div class="section-shortcuts" aria-label="Nutrition and recovery tools">
+        <button class="shortcut-chip" data-tab="recovery">Recovery Centre <span>→</span></button>
+      </div>
       <div class="page-title"><p class="eyebrow">FUEL THE MISSION</p><h2>Nutrition</h2><p class="muted">Log complete meals from your four-week plan. Use individual ingredients only when you cook something different.</p></div>
       <article class="panel"><div class="section-head"><h3>Your daily macro targets</h3><span class="tag">Calculated from your profile</span></div>
         <div id="personalTargets"></div><p id="bmiInfo" class="tiny muted"></p>

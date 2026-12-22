@@ -1114,3 +1114,44 @@ input:focus,select:focus,button:focus-visible {outline-color:var(--accent)}
  .profile-hero-mark span{font-size:3.4rem}
  .profile-hero-mark small{font-size:.46rem;text-align:center}
 }
+
+
+/* Stage 26 — Five-destination floating navigation */
+.tabs{
+ position:fixed;z-index:100;left:50%;bottom:max(12px,env(safe-area-inset-bottom));
+ transform:translateX(-50%);width:min(560px,calc(100% - 28px));
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
+ padding:7px;border:1px solid #ffffff20;border-radius:22px;
+ background:rgba(35,42,52,.88);backdrop-filter:blur(18px);
+ box-shadow:0 12px 40px #0007,inset 0 1px 0 #ffffff12;
+}
+.tabs .tab{
+ min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ padding:8px 4px;border:1px solid transparent;border-radius:15px;
+ background:transparent;color:var(--muted);font-size:.68rem;font-weight:750;
+}
+.tabs .tab .nav-icon{font-size:1.15rem;line-height:1;color:var(--muted)}
+.tabs .tab.active{
+ background:color-mix(in srgb,var(--accent) 15%,#303640);
+ border-color:color-mix(in srgb,var(--accent) 35%,#46515f);
+ color:var(--text);box-shadow:none;
+}
+.tabs .tab.active .nav-icon{color:var(--accent2)}
+body{padding-bottom:92px}
+.section-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:0 2px 14px}
+.shortcut-chip{
+ display:inline-flex;align-items:center;gap:10px;padding:9px 13px;border-radius:999px;
+ color:var(--text);font-size:.76rem;font-weight:750;
+ background:rgba(42,50,61,.85);border:1px solid var(--line);
+}
+.shortcut-chip span{color:var(--accent2)}
+.shortcut-chip:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,#252d37)}
+@media(min-width:900px){
+ .tabs{bottom:18px}
+}
+@media(max-width:420px){
+ .tabs{width:calc(100% - 18px);bottom:max(8px,env(safe-area-inset-bottom));padding:5px;gap:2px}
+ .tabs .tab{font-size:.62rem;padding:7px 2px}
+ .tabs .tab .nav-icon{font-size:1.05rem}
+ body{padding-bottom:82px}
+}
