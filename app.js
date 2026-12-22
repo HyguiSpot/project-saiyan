@@ -649,6 +649,51 @@ async function renderRecoveryHistory() {
   const items=(await getRecords("recovery")).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,8);
   $("recoveryHistory").innerHTML=items.length?items.map(x=>`<div class="history-row"><div><strong>${safeText(x.activity)}</strong><small>${dateLabel(x.date)} · ${safeText(x.notes||"")}</small></div><strong>${x.minutes?`${x.minutes} min`:"—"}</strong></div>`).join(""):"<p class='muted'>No recovery sessions logged yet.</p>";
 }
+
+async function renderRecoveryInsights() {
+  const records = await getRecords("recovery");
+  const now = new Date();
+  const dayKey = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+  const days = [];
+  for (let offset=6; offset>=0; offset--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()-offset);
+    days.push({date:dayKey(d), label:d.toLocaleDateString(undefined,{weekday:"short"}), sleep:null, activities:0});
+  }
+  const byDate = new Map(days.map(d=>[d.date,d]));
+  const recent = records.filter(x=>byDate.has(x.date));
+  for (const item of recent) {
+    const day = byDate.get(item.date);
+    if (item.activity === "Sleep") day.sleep = Math.max(0, Number(item.minutes)||0)/60;
+    else day.activities++;
+  }
+  const sleepDays = days.filter(d=>d.sleep!==null);
+  const average = sleepDays.length ? sleepDays.reduce((sum,d)=>sum+d.sleep,0)/sleepDays.length : null;
+  const targetNights = sleepDays.filter(d=>d.sleep>=7 && d.sleep<=9).length;
+  const activitySessions = recent.filter(x=>x.activity!=="Sleep");
+  const activityMinutes = activitySessions.reduce((sum,x)=>sum+(Number(x.minutes)||0),0);
+  const overview = $("recoveryOverview");
+  if (overview) {
+    const metric = (label,value,note) => `<div class="recovery-metric"><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;
+    overview.innerHTML = [
+      metric("Average sleep", average===null?"—":`${average.toFixed(1)} h`, `${sleepDays.length} of 7 nights logged`),
+      metric("Target nights", `${targetNights}/7`, "Logged nights within 7–9 h"),
+      metric("Recovery sessions", `${activitySessions.length}`, "Swimming, walking, mobility, etc."),
+      metric("Recovery time", `${activityMinutes} min`, "Across the last 7 days")
+    ].join("");
+  }
+  const label = $("sleepConsistencyLabel");
+  if (label) label.textContent = sleepDays.length ? `${targetNights} target nights · ${sleepDays.length} logged` : "No sleep entries yet";
+  const chart = $("sleepWeekChart");
+  if (chart) {
+    chart.innerHTML = days.map(day => {
+      const hours = day.sleep;
+      const width = hours===null ? 0 : Math.min(100, hours/10*100);
+      const state = hours===null ? "Not logged" : `${hours.toFixed(1)} h`;
+      const targetClass = hours!==null && hours>=7 && hours<=9 ? " in-target" : "";
+      return `<div class="sleep-day-row"><span class="sleep-day-label">${day.label}</span><div class="sleep-day-track"><span class="sleep-day-fill${targetClass}" style="width:${width}%"></span></div><strong class="sleep-day-value">${state}</strong></div>`;
+    }).join("");
+  }
+}
 async function renderProgress() {
   const items=(await getRecords("measurements")).sort((a,b)=>b.date.localeCompare(a.date));
   const latest=items[0];
@@ -702,12 +747,13 @@ async function clearAllAppData() {
   $("backupFeedback").textContent = "All PROJECT SAIYAN data on this device has been cleared.";
 }
 async function refreshAll() {
-  await refreshHome(); await renderProgress(); await renderRecoveryHistory(); await renderMuscleTracker(); await renderTrainingHistory();
+  await refreshHome(); await renderProgress(); await renderRecoveryHistory(); await renderRecoveryInsights(); await renderMuscleTracker(); await renderTrainingHistory();
   await renderFoodDiary(); await renderStatistics(); await renderPersonalTargets(); await renderQuestBoard(); await renderJourney();
 }
 function showTab(name) {
   document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id===name));
   if(name==="profile") loadProfile().catch(error=>console.warn("Profile refresh failed:",error));
+  if(name==="recovery") renderRecoveryInsights().catch(error=>console.warn("Recovery summary refresh failed:",error));
   document.querySelectorAll(".tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.tab===name));
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -740,6 +786,7 @@ function bindEvents() {
     $("recoveryFeedback").textContent="Recovery session saved.";
     $("recoveryMinutes").value=""; $("recoveryNotes").value="";
     await renderRecoveryHistory();
+    await renderRecoveryInsights();
   });
   $("exerciseSearch").addEventListener("input",renderExerciseLibrary);
   $("exerciseFilter").addEventListener("change",renderExerciseLibrary);
@@ -756,6 +803,7 @@ function bindEvents() {
     $("sleepFeedback").textContent="Sleep logged for today.";
     await refreshSleepButton();
     await renderRecoveryHistory();
+    await renderRecoveryInsights();
   });
   $("saveMeasurement").addEventListener("click",async()=>{
     const weight=Number($("weightInput").value),waist=Number($("waistInput").value)||null;

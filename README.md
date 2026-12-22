@@ -119,3 +119,12 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Preserved vertical swipe, tap-to-open, direct typing, keyboard controls and min/max limits.
 - Service-worker cache updated to v41.
 - No database changes, data migration, image changes or icon changes.
+
+
+## v3.1 Stage 12 — Recovery Centre
+- Added a seven-day recovery overview using existing local recovery records.
+- Shows average sleep across logged nights, nights within the general 7–9 hour target, recovery session count and recovery minutes.
+- Added a seven-day sleep consistency bar view; unlogged nights remain explicitly unlogged rather than being treated as zero sleep.
+- Recovery summaries refresh after logging sleep or a recovery activity and when opening the Recovery tab.
+- Uses the existing `recovery` object store and record format. No schema changes, migration, reset, account, cloud service or remote personal-data access.
+- Updated the service-worker cache to v42.

@@ -640,3 +640,54 @@ body.reduce-motion .celebration-play *{animation:none!important}
 @media (prefers-reduced-motion: reduce) {
   .number-wheel button { transition: none; }
 }
+
+
+/* v3.1 Stage 12 — Recovery Centre */
+.recovery-overview-panel { overflow:hidden; }
+.recovery-overview-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px;
+  margin:14px 0 20px;
+}
+.recovery-metric {
+  min-width:0;
+  display:grid;
+  align-content:start;
+  gap:4px;
+  padding:12px 11px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--panel2) 58%,transparent);
+}
+.recovery-metric span { color:var(--muted);font-size:.72rem; }
+.recovery-metric strong { color:var(--accent);font-size:clamp(1.05rem,2.4vw,1.45rem);line-height:1.2; }
+.recovery-metric small { color:var(--muted);font-size:.68rem;line-height:1.35; }
+.recovery-week-block { border-top:1px solid var(--line);padding-top:15px; }
+.recovery-week-block h4 { margin:0; }
+.sleep-week-chart { display:grid;gap:10px;margin:14px 0; }
+.sleep-day-row {
+  display:grid;
+  grid-template-columns:38px minmax(0,1fr) 76px;
+  align-items:center;
+  gap:10px;
+}
+.sleep-day-label { color:var(--muted);font-size:.75rem;font-weight:650; }
+.sleep-day-track { height:9px;overflow:hidden;border-radius:99px;background:var(--line); }
+.sleep-day-fill {
+  display:block;height:100%;min-width:0;border-radius:99px;
+  background:color-mix(in srgb,var(--accent) 48%,var(--muted));
+  transition:width .25s ease;
+}
+.sleep-day-fill.in-target { background:var(--accent); }
+.sleep-day-value { color:var(--text);font-size:.75rem;text-align:right;font-variant-numeric:tabular-nums; }
+.recovery-guidance { margin:12px 0 0;line-height:1.5; }
+.sleep-save-button:disabled { opacity:.58;cursor:not-allowed;transform:none; }
+@media(max-width:700px) {
+  .recovery-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+  .recovery-metric { padding:11px 10px; }
+  .sleep-day-row { grid-template-columns:32px minmax(0,1fr) 66px;gap:7px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .sleep-day-fill { transition:none; }
+}

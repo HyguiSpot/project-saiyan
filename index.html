@@ -165,6 +165,20 @@
 
     <section id="recovery" class="page">
       <div class="page-title"><p class="eyebrow">ADAPTATION HAPPENS HERE</p><h2>Recovery</h2><p class="muted">Log low-impact movement, recovery facilities and sleep. Heat is optional, not a muscle-building shortcut.</p></div>
+      <article class="panel recovery-overview-panel">
+        <div class="section-head">
+          <div><p class="eyebrow">RECOVERY STATUS</p><h3>Your last 7 days</h3></div>
+          <span class="tag">Sleep &amp; recovery</span>
+        </div>
+        <div id="recoveryOverview" class="recovery-overview-grid" aria-live="polite">
+          <p class="muted tiny">Loading your recovery summary…</p>
+        </div>
+        <div class="recovery-week-block">
+          <div class="section-head"><h4>Sleep consistency</h4><span id="sleepConsistencyLabel" class="tiny muted">—</span></div>
+          <div id="sleepWeekChart" class="sleep-week-chart"></div>
+          <p class="tiny muted recovery-guidance">A useful general sleep target for most adults is 7–9 hours. Missing entries are shown as unlogged, not counted as zero sleep.</p>
+        </div>
+      </article>
       <div class="grid two">
         <article class="panel">
           <h3>Log recovery</h3>
