@@ -227,3 +227,9 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Adds a visual training hero and clearer hierarchy for muscle coverage, training date, today's session and training history.
 - Existing training, exercise, programme, logging and history elements retain their IDs and event wiring.
 - No database schema changes. Service worker cache advanced to v55.
+
+
+## Stage 23 — Nutrition Command Centre
+- Adds Nutrition visual hero and clearer page hierarchy using theme-aware graphite and accent styling.
+- Existing nutrition content, logging forms, food data, targets and event wiring remain in place.
+- No database schema changes. Service worker cache advanced to v56.
