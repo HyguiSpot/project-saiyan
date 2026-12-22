@@ -1308,3 +1308,43 @@ body{padding-bottom:100px!important}
  .home-hero-art{min-height:215px!important}
  .home-character-image{height:210px!important;width:min(100%,180px)!important}
 }
+
+
+/* Stage 31 — Cinematic full-scene character panels */
+.home-hero-art{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  min-height:350px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+  border-radius:18px!important;
+}
+.home-hero-art:before{display:none!important}
+.home-hero-art .home-aura{display:none!important}
+.home-character-image{
+  position:relative!important;
+  z-index:2!important;
+  display:block!important;
+  width:min(100%,310px)!important;
+  height:350px!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  border:0!important;
+  border-radius:16px!important;
+  background:transparent!important;
+  box-shadow:0 12px 32px #0004!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+}
+.home-form-label{display:none!important}
+@media(max-width:720px){
+  .home-hero-art{min-height:270px!important}
+  .home-character-image{height:270px!important;width:min(100%,220px)!important}
+}
+@media(max-width:420px){
+  .home-hero-art{min-height:220px!important}
+  .home-character-image{height:220px!important;width:min(100%,180px)!important}
+}
