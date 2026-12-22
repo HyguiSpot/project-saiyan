@@ -741,3 +741,22 @@ body.reduce-motion .celebration-play *{animation:none!important}
 .rest-timer-value{font-size:1.55rem;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .history-workout-summary{margin:0 0 12px;padding:9px 11px;border-radius:9px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:.82rem;font-weight:700}
 @media(max-width:520px){.exercise-action-row{align-items:stretch}.exercise-done-toggle{flex:1}.start-rest-timer{width:100%}.workout-rest-timer{gap:10px}}
+
+/* Stage 15.1 — recommended programme state and theme-aware styling */
+.recommended-program-active{
+  border:1px solid var(--accent)!important;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 15%,transparent),color-mix(in srgb,var(--accent2) 6%,transparent))!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 12%,transparent),0 8px 24px color-mix(in srgb,var(--accent) 8%,transparent);
+}
+.recommended-program-active strong{color:var(--accent)!important}
+.recommended-program-button-active,
+#useRecommendedPlan.recommended-program-button-active{
+  background:linear-gradient(110deg,var(--accent),var(--accent2))!important;
+  border-color:var(--accent)!important;
+  color:#111!important;
+  font-weight:800;
+  opacity:1!important;
+  cursor:default!important;
+  box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 22%,transparent);
+}
+#useRecommendedPlan:disabled{opacity:1}

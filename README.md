@@ -154,3 +154,10 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Training History displays the saved summary and per-exercise completion details where available; older records remain readable.
 - Personal-best weight detection remains part of Training History.
 - All changes use existing workout records and local IndexedDB; no schema migration or cloud services.
+
+
+## Stage 15.1 — Recommended Programme Indicator Hotfix
+- The Ready-made Programmes control now changes to “Using recommended programme ✓” and becomes non-interactive when the recommended profile-based programme is active.
+- When a custom plan is active, the control returns to “Use recommended programme”.
+- The active state card and button use the current profile theme accent (Classic orange/gold, Rose pink, or Neutral blue).
+- No data structure or stored workout records are changed.
