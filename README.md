@@ -176,3 +176,11 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Added backdated sleep logging and editing of an existing sleep entry for the selected date.
 - Date controls prevent future-dated sleep and water entries.
 - Uses the existing IndexedDB stores; no schema migration, account, cloud service, or external API.
+
+
+## Stage 18 — Body Transformation & Measurements (v49)
+- Expanded body check-ins to support optional waist, hips, chest, upper-arm and thigh measurements alongside weight.
+- Added date selection to backfill or correct missed historical check-ins; selecting an existing date loads its values for editing.
+- Added comparison insights against the previous recorded check-in and an expanded recent measurement history.
+- Comparisons are descriptive only and do not estimate body-fat percentage or diagnose health.
+- Existing measurements store remains in use; no database schema migration, cloud service, or external API.

@@ -765,10 +765,16 @@ async function renderRecoveryInsights() {
 }
 async function renderProgress() {
   const items=(await getRecords("measurements")).sort((a,b)=>b.date.localeCompare(a.date));
-  const latest=items[0];
+  const latest=items[0], previous=items.find(x=>x.date!==latest?.date);
   $("latestWeight").textContent=latest?`${latest.weight} kg`:"—";
   $("latestWaist").textContent=latest?.waist?`Waist: ${latest.waist} cm`:"No waist measurement yet";
-  $("weightHistory").innerHTML=items.length?items.slice(0,12).map(x=>`<div class="history-row"><div><strong>${x.weight} kg ${x.waist?`· ${x.waist} cm waist`:""}</strong><small>${dateLabel(x.date)} ${safeText(x.note||"")}</small></div></div>`).join(""):"<p class='muted'>No check-ins yet. Add your first measurement above.</p>";
+  const delta=(key,unit)=>latest?.[key]!=null&&previous?.[key]!=null?`${Number(latest[key])-Number(previous[key])>0?"+":""}${(Number(latest[key])-Number(previous[key])).toFixed(1)} ${unit} since previous check-in`:"";
+  const insight=$("bodyMeasurementInsight");
+  if(insight){
+    const changes=[["Weight",delta("weight","kg")],["Waist",delta("waist","cm")],["Hips",delta("hips","cm")],["Chest",delta("chest","cm")],["Arm",delta("arm","cm")],["Thigh",delta("thigh","cm")]].filter(x=>x[1]);
+    insight.innerHTML=latest?`<div class="body-insight-grid"><div><span>Check-ins</span><strong>${items.length}</strong></div><div><span>Latest recorded</span><strong>${dateLabel(latest.date)}</strong></div></div><p class="tiny muted">${changes.length?changes.map(([k,v])=>`<span class="change-chip">${k}: ${v}</span>`).join(" "):"Add another check-in to see changes from your previous measurements."}</p><p class="tiny muted">Changes are comparisons between recorded check-ins, not a diagnosis or a measure of body composition.</p>`:"<p class='muted tiny'>Your measurement trends will appear after your first check-in.</p>";
+  }
+  $("weightHistory").innerHTML=items.length?items.slice(0,20).map(x=>`<div class="history-row"><div><strong>${x.weight} kg ${x.waist?`· Waist ${x.waist} cm`:""} ${x.hips?`· Hips ${x.hips} cm`:""}</strong><small>${dateLabel(x.date)} ${x.chest?`· Chest ${x.chest} cm`:""} ${x.arm?`· Arm ${x.arm} cm`:""} ${x.thigh?`· Thigh ${x.thigh} cm`:""} ${safeText(x.note||"")}</small></div></div>`).join(""):"<p class='muted'>No check-ins yet. Add your first measurement above.</p>";
 }
 async function exportBackup() {
   const backup={app:"PROJECT SAIYAN",version:1,exportedAt:new Date().toISOString(),data:{}};
@@ -884,13 +890,26 @@ function bindEvents() {
     $("sleepHours").value="";
     await refreshSleepButton(); await renderRecoveryHistory(); await renderRecoveryInsights();
   });
+  $("measurementDate").value=today(); $("measurementDate").max=today();
+  $("measurementDate").addEventListener("change",async()=>{
+    const entry=(await getRecords("measurements")).find(x=>x.date===$("measurementDate").value);
+    const values={weightInput:entry?.weight,waistInput:entry?.waist,chestInput:entry?.chest,hipsInput:entry?.hips,armInput:entry?.arm,thighInput:entry?.thigh,measurementNote:entry?.note};
+    for(const [id,value] of Object.entries(values))$(id).value=value??"";
+    $("measurementFeedback").textContent=entry?"Existing check-in loaded. Saving will update it.":"No check-in for this date yet.";
+  });
   $("saveMeasurement").addEventListener("click",async()=>{
-    const weight=Number($("weightInput").value),waist=Number($("waistInput").value)||null;
-    if(!weight||weight<1){$("measurementFeedback").textContent="Enter a valid body weight.";return;}
-    await saveRecord("measurements",{date:today(),weight,waist,note:$("measurementNote").value});
-    $("measurementFeedback").textContent="Check-in saved.";
-    $("weightInput").value="";$("waistInput").value="";$("measurementNote").value="";
-    await awardXP(10,"measurement-log"); await renderProgress(); await renderStatistics(); await refreshHome();
+    const date=$("measurementDate").value;
+    const weight=Number($("weightInput").value);
+    const optional={waist:$("waistInput").value,chest:$("chestInput").value,hips:$("hipsInput").value,arm:$("armInput").value,thigh:$("thighInput").value};
+    if(!date||date>today()){$("measurementFeedback").textContent="Choose today or a previous check-in date.";return;}
+    if(!Number.isFinite(weight)||weight<1||weight>500){$("measurementFeedback").textContent="Enter a valid body weight.";return;}
+    for(const [key,value] of Object.entries(optional)){if(value!==""&&(!Number.isFinite(Number(value))||Number(value)<=0||Number(value)>300)){$("measurementFeedback").textContent=`Enter a valid ${key} measurement.`;return;}}
+    const all=await getRecords("measurements"),existing=all.find(x=>x.date===date);
+    const record={...(existing||{}),date,weight,...Object.fromEntries(Object.entries(optional).map(([k,v])=>[k,v===""?null:Number(v)])),note:$("measurementNote").value};
+    if(existing)await updateRecord("measurements",record);else await saveRecord("measurements",record);
+    $("measurementFeedback").textContent=existing?`Check-in updated for ${dateLabel(date)}.`:`Check-in saved for ${dateLabel(date)}.`;
+    ["weightInput","waistInput","chestInput","hipsInput","armInput","thighInput","measurementNote"].forEach(id=>$(id).value="");
+    await awardXP(10,`measurement-log-${date}`); await renderProgress(); await renderStatistics(); await refreshHome();
   });
   $("exportData").addEventListener("click",()=>exportBackup().catch(e=>alert(e.message)));
   $("resetData").addEventListener("click",()=>clearAllAppData().catch(e=>alert(`Couldn't reset data: ${e.message}`)));

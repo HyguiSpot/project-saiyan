@@ -789,3 +789,12 @@ body.reduce-motion .celebration-play *{animation:none!important}
 .meal-suggestion:last-child{border-bottom:0}
 .meal-suggestion small,.meal-suggestion span{color:var(--muted);font-size:.75rem}
 @media(max-width:520px){.nutrition-insight-grid{gap:6px}.nutrition-insight-grid>div{padding:9px}.nutrition-insight-grid strong{font-size:1rem}}
+
+/* Stage 18 — body transformation measurements */
+.measurement-fields-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.body-insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+.body-insight-grid>div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.body-insight-grid span{display:block;color:var(--muted);font-size:.72rem}
+.body-insight-grid strong{display:block;color:var(--accent);margin-top:5px}
+.change-chip{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 8px;margin:3px;font-size:.72rem}
+@media(max-width:520px){.measurement-fields-grid{gap:7px}.measurement-fields-grid label{font-size:.82rem}}
