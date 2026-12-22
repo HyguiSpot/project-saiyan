@@ -1155,3 +1155,74 @@ body{padding-bottom:92px}
  .tabs .tab .nav-icon{font-size:1.05rem}
  body{padding-bottom:82px}
 }
+
+
+/* Stage 27 — Adaptive character identity on Home */
+.home-hero-art{min-height:290px;align-items:end}
+.home-character-image{
+ position:relative;z-index:2;display:block;width:min(100%,245px);height:285px;
+ object-fit:contain;object-position:center bottom;
+ filter:drop-shadow(0 10px 24px var(--accentGlow));
+ mix-blend-mode:screen;
+}
+.home-aura{width:min(28vw,290px);height:min(28vw,290px)}
+@media(max-width:720px){
+ .home-hero-art{min-height:225px}
+ .home-character-image{height:225px;width:min(100%,175px)}
+ .home-aura{min-width:170px;min-height:170px}
+}
+@media(max-width:420px){
+ .home-hero-art{min-height:185px}
+ .home-character-image{height:185px;width:100%}
+}
+
+
+/* Stage 28 — Mobile navigation dock height/position correction.
+   Earlier mobile sticky-tab rules left top:0 active when the dock became fixed,
+   stretching the fixed navigation between top and bottom. */
+.tabs{
+ position:fixed!important;
+ top:auto!important;
+ right:auto!important;
+ bottom:max(10px,env(safe-area-inset-bottom))!important;
+ left:50%!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:76px!important;
+ width:min(560px,calc(100% - 28px))!important;
+ margin:0!important;
+ padding:6px!important;
+ display:grid!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ grid-template-rows:auto!important;
+ align-items:center!important;
+ align-content:center!important;
+ overflow:visible!important;
+ transform:translateX(-50%)!important;
+}
+.tabs .tab{
+ height:58px!important;
+ min-height:0!important;
+ max-height:58px!important;
+ width:100%!important;
+ margin:0!important;
+ align-self:center!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ padding:5px 2px!important;
+ line-height:1.15!important;
+ white-space:normal!important;
+}
+@media(max-width:420px){
+ .tabs{
+   width:calc(100% - 18px)!important;
+   bottom:max(8px,env(safe-area-inset-bottom))!important;
+   max-height:68px!important;
+   padding:5px!important;
+ }
+ .tabs .tab{height:54px!important;max-height:54px!important;font-size:.62rem!important}
+}
+body{padding-bottom:100px!important}
+@media(max-width:420px){body{padding-bottom:88px!important}}

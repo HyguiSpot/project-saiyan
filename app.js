@@ -282,6 +282,11 @@ function applyBodyType(type="masculine") {
     const artworkType = value==="feminine" ? "female" : "male";
     const key=artworkType+"-"+side.toLowerCase();
     if(image && BODY_ARTWORK[key]) image.src=BODY_ARTWORK[key];
+    const homeCharacter=$("homeCharacterImage");
+    if(homeCharacter && BODY_ARTWORK[key]) {
+      homeCharacter.src=BODY_ARTWORK[key];
+      homeCharacter.alt=value==="feminine"?"Female character illustration":"Male character illustration";
+    }
   });
 }
 async function applyAppearance() {

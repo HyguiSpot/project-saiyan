@@ -252,3 +252,16 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Exercise Library and My Plans are accessible from Training; Recovery Centre is accessible from Nutrition.
 - Secondary pages remain intact and show the corresponding primary destination as active.
 - No database schema changes. Service worker cache advanced to v59.
+
+
+## Stage 27 — Adaptive Home Character Identity
+- Replaces the Home hero emblem with a character illustration linked to the existing male/female body illustration assets.
+- Home character updates through the existing applyBodyType profile/illustration selection path.
+- Uses existing bundled artwork only; no external image requests and no database changes.
+- Service worker cache advanced to v60.
+
+
+## Stage 28 — Mobile Navigation Dock Fix
+- Fixes conflicting mobile sticky navigation rules by explicitly clearing top and constraining dock height.
+- Keeps five destinations in a compact fixed bottom dock with safe-area spacing.
+- No database or application data changes. Service worker cache advanced to v61.
