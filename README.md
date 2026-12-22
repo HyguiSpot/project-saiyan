@@ -239,3 +239,9 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Adds a themed Progress hero and clearer page hierarchy for transformation tracking.
 - Existing check-ins, measurements, charts, milestones and history remain in place.
 - No database schema changes. Service worker cache advanced to v57.
+
+
+## Stage 25 — Profile & Settings Centre
+- Adds Profile hero, clearer settings hierarchy and theme-aware styling.
+- Existing profile fields, palette controls, preferences, backup and restore remain in place.
+- No database schema changes. Service worker cache advanced to v58.

@@ -1274,3 +1274,14 @@ function stepperWrap(input){
  const stop=()=>{startY=null;lastY=null;carry=0;};wheel.addEventListener("pointerup",stop);wheel.addEventListener("pointercancel",stop);
  render();
 }
+
+
+/* Stage 25 — keep profile hero identity in sync with the existing profile field */
+document.addEventListener("DOMContentLoaded",()=>{
+ const source=document.getElementById("profileName");
+ const target=document.getElementById("profileHeroName");
+ if(!source||!target)return;
+ const sync=()=>{const name=(source.value||"").trim();target.textContent=name?`${name}'s Saiyan identity`:"Your Saiyan identity.";};
+ sync();
+ source.addEventListener("input",sync);
+});
