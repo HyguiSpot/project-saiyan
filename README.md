@@ -184,3 +184,10 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Added comparison insights against the previous recorded check-in and an expanded recent measurement history.
 - Comparisons are descriptive only and do not estimate body-fat percentage or diagnose health.
 - Existing measurements store remains in use; no database schema migration, cloud service, or external API.
+
+
+## Stage 18.1 — Profile/check-in consistency (v50)
+- Saving a check-in now synchronizes the Profile's current weight to the newest dated body check-in.
+- Backdated edits remain in measurement history but do not overwrite a newer current profile weight.
+- Refreshes the profile form and personal targets after a check-in so profile-based calculations use the current weight.
+- No database schema changes.

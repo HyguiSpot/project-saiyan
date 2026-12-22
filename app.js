@@ -907,9 +907,18 @@ function bindEvents() {
     const all=await getRecords("measurements"),existing=all.find(x=>x.date===date);
     const record={...(existing||{}),date,weight,...Object.fromEntries(Object.entries(optional).map(([k,v])=>[k,v===""?null:Number(v)])),note:$("measurementNote").value};
     if(existing)await updateRecord("measurements",record);else await saveRecord("measurements",record);
-    $("measurementFeedback").textContent=existing?`Check-in updated for ${dateLabel(date)}.`:`Check-in saved for ${dateLabel(date)}.`;
+    const allAfter=(await getRecords("measurements")).sort((a,b)=>b.date.localeCompare(a.date));
+    const newest=allAfter[0];
+    const profile=await getSetting("profile",{});
+    if(newest){
+      profile.weight=Number(newest.weight);
+      await setSetting("profile",profile);
+      if($("profileWeight")) $("profileWeight").value=profile.weight;
+    }
+    const isCurrent=!!newest&&newest.date===date;
+    $("measurementFeedback").textContent=(existing?`Check-in updated for ${dateLabel(date)}.`:`Check-in saved for ${dateLabel(date)}.`)+(isCurrent?" Profile weight updated automatically.":" Historical entry saved; profile weight remains based on the newest check-in.");
     ["weightInput","waistInput","chestInput","hipsInput","armInput","thighInput","measurementNote"].forEach(id=>$(id).value="");
-    await awardXP(10,`measurement-log-${date}`); await renderProgress(); await renderStatistics(); await refreshHome();
+    await awardXP(10,`measurement-log-${date}`); await renderProgress(); await renderStatistics(); await refreshHome(); await loadProfile(); await renderPersonalTargets();
   });
   $("exportData").addEventListener("click",()=>exportBackup().catch(e=>alert(e.message)));
   $("resetData").addEventListener("click",()=>clearAllAppData().catch(e=>alert(`Couldn't reset data: ${e.message}`)));
