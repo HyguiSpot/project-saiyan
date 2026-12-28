@@ -697,6 +697,19 @@ const PLANNED_MEAL_MACROS = [
  [{calories:500,protein:30,carbs:61,fat:14},{calories:640,protein:55,carbs:72,fat:12},{calories:300,protein:18,carbs:38,fat:8},{calories:590,protein:39,carbs:65,fat:16}]
 ];
 let selectedPlannedMeal=null;
+function suggestedMealCategory(date=new Date()){
+ const hour=date.getHours();
+ if(hour>=5&&hour<11)return "Breakfast";
+ if(hour>=11&&hour<15)return "Lunch";
+ if(hour>=15&&hour<18)return "Snack";
+ return "Dinner";
+}
+function refreshMealCategorySuggestion(){
+ const select=$("foodMeal"); if(!select)return;
+ const suggestion=suggestedMealCategory(); select.value=suggestion;
+ const hint=$("mealTimeHint");
+ if(hint)hint.textContent=`Suggested: ${suggestion}, based on your device's local time. You can change it before logging.`;
+}
 function mealMacros(week,index,multiplier=1){
  const m=PLANNED_MEAL_MACROS[week][index];
  return {calories:Math.round(m.calories*multiplier),protein:+(m.protein*multiplier).toFixed(1),carbs:+(m.carbs*multiplier).toFixed(1),fat:+(m.fat*multiplier).toFixed(1)};
@@ -719,6 +732,7 @@ function updatePlannedMealPreview(){
 }
 async function addPlannedMealToDiary(){
  if(!selectedPlannedMeal)return;
+ refreshMealCategorySuggestion();
  const {week,index}=selectedPlannedMeal,meal=meals[week][index],mult=Number($("mealPortion").value)||1;
  const m=mealMacros(week,index,mult);
  await saveRecord("nutrition",{date:today(),foodId:`planned-${week}-${index}`,foodName:meal[0]+" — "+meal[1],meal:$("foodMeal").value,portion:mult,grams:null,...m});
@@ -862,6 +876,7 @@ function bindEvents() {
     if(entries[0]) await deleteRecord("hydration",entries[0].id);
     await refreshHome(); await renderWaterHistory();
   });
+  refreshMealCategorySuggestion();
   $("mealWeek").addEventListener("change",()=>{selectedPlannedMeal=null;$("addPlannedMeal").disabled=true;$("mealMacroPreview").textContent="Choose a meal to see its estimated macros.";renderMeals();});
   $("mealPortion").addEventListener("change",updatePlannedMealPreview);
   $("addPlannedMeal").addEventListener("click",()=>addPlannedMealToDiary().catch(e=>alert(e.message)));
@@ -1164,13 +1179,20 @@ async function renderNutritionInsights(){
 }
 async function renderFoodDiary(){
  const entries=(await getRecords("nutrition")).filter(x=>x.date===today()&&x.foodName);
- const totals=entries.reduce((a,x)=>({calories:a.calories+x.calories,protein:a.protein+x.protein,carbs:a.carbs+(x.carbs||0),fat:a.fat+(x.fat||0)}),{calories:0,protein:0,carbs:0,fat:0});
- $("foodDiary").innerHTML=entries.length?entries.map(x=>`<div class="history-row"><div><strong>${safeText(x.foodName)}</strong><small>${safeText(x.meal||"Meal")} · ${x.portion?`${x.portion} portion(s)`:x.grams?`${x.grams}g`:""}</small></div><strong>${x.calories} kcal</strong></div>`).join(""):"<p class='muted tiny'>No food entries logged today.</p>";
+ const totals=entries.reduce((a,x)=>({calories:a.calories+(Number(x.calories)||0),protein:a.protein+(Number(x.protein)||0),carbs:a.carbs+(Number(x.carbs)||0),fat:a.fat+(Number(x.fat)||0)}),{calories:0,protein:0,carbs:0,fat:0});
+ const categories=["Breakfast","Lunch","Snack","Dinner"];
+ $("foodDiary").innerHTML=categories.map((category,index)=>{
+  const items=entries.filter(x=>(x.meal||"Meal")===category);
+  const sum=items.reduce((a,x)=>({calories:a.calories+(Number(x.calories)||0),protein:a.protein+(Number(x.protein)||0)}),{calories:0,protein:0});
+  const rows=items.length?items.map(x=>`<div class="history-row"><div><strong>${safeText(x.foodName)}</strong><small>${x.portion?`${x.portion} portion(s)`:x.grams?`${x.grams}g`:"Food entry"}</small></div><strong>${Math.round(Number(x.calories)||0)} kcal</strong></div>`).join(""):`<p class="muted tiny meal-empty">Nothing logged here yet.</p>`;
+  return `<details class="meal-summary-card" ${items.length&&index===0?"open":""}><summary><span class="meal-summary-title"><strong>${category}</strong><small>${items.length} ${items.length===1?"entry":"entries"}</small></span><span class="meal-summary-total"><strong>${Math.round(sum.calories)} kcal</strong><small>P ${sum.protein.toFixed(1)}g</small></span></summary><div class="meal-summary-content">${rows}</div></details>`;
+ }).join("");
  $("dailyMacroTotals").innerHTML=`<strong>Today:</strong> ${Math.round(totals.calories)} kcal · P ${totals.protein.toFixed(1)}g · C ${totals.carbs.toFixed(1)}g · F ${totals.fat.toFixed(1)}g`;
  await renderNutritionInsights();
 }
 async function addFoodToDiary(){
  if(!selectedFood)return;
+ refreshMealCategorySuggestion();
  const grams=Number($("foodGrams").value);
  if(!Number.isFinite(grams)||grams<1||grams>2000){alert("Enter a portion between 1 and 2000 grams.");return;}
  const m=macrosFor(selectedFood,grams);
