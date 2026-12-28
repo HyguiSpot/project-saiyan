@@ -286,3 +286,16 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Uses bundled local wide artwork assets for Classic, Rose and Blue identities; no embedded UI text or controls in the scene assets.
 - Responsive mobile composition uses a darker vertical overlay to preserve live text legibility.
 - Preserves Stage 28 navigation and local data; no database changes. Service worker cache advanced to v65.
+
+
+## Stage 33 — Android Hero Composition Fix
+- Forces compact/tablet/mobile layouts to render the selected cinematic scene as the Home hero background.
+- Hides the legacy inline character image container at responsive widths so it cannot appear as a small thumbnail beside the power card.
+- Keeps the live greeting and power-level card above a dark readability overlay; navigation and local data unchanged.
+- Service worker cache advanced to v66; no database changes.
+
+
+## Stage 34 — Classic and Neutral Character Artwork Correction
+- Replaces the damaged male Classic and neutral Blue scene assets with newly generated, complete wide cinematic compositions matching the approved Rose scene direction.
+- Preserves the existing Rose artwork, Stage 33 Android hero layout, Stage 28 navigation fix, and all local data. No database changes.
+- Artwork remains bundled locally for offline use. Service worker cache advanced to v67.
