@@ -698,17 +698,25 @@ const PLANNED_MEAL_MACROS = [
 ];
 let selectedPlannedMeal=null;
 function suggestedMealCategory(date=new Date()){
- const hour=date.getHours();
- if(hour>=5&&hour<11)return "Breakfast";
- if(hour>=11&&hour<15)return "Lunch";
- if(hour>=15&&hour<18)return "Snack";
- return "Dinner";
+ const minutes=date.getHours()*60+date.getMinutes();
+ if(minutes>=300&&minutes<660)return "Breakfast"; // 05:00–10:59
+ if(minutes>=660&&minutes<900)return "Lunch";     // 11:00–14:59
+ if(minutes>=900&&minutes<1080)return "Snack";    // 15:00–17:59
+ if(minutes>=1080&&minutes<1380)return "Dinner";  // 18:00–22:59
+ return "Snack";                                  // 23:00–04:59
 }
 function refreshMealCategorySuggestion(){
  const select=$("foodMeal"); if(!select)return;
- const suggestion=suggestedMealCategory(); select.value=suggestion;
+ const suggestion=suggestedMealCategory();
+ select.value=suggestion;
+ const display=$("mealTimeDisplay"); if(display)display.textContent=suggestion;
  const hint=$("mealTimeHint");
- if(hint)hint.textContent=`Suggested: ${suggestion}, based on your device's local time. You can change it before logging.`;
+ if(hint)hint.textContent=`Automatically detected from local time (${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}).`;
+}
+function showMealSaveFeedback(id,message){
+ const host=$(id); if(!host)return;
+ host.textContent=message;
+ host.classList.add("visible");
 }
 function mealMacros(week,index,multiplier=1){
  const m=PLANNED_MEAL_MACROS[week][index];
@@ -738,6 +746,7 @@ async function addPlannedMealToDiary(){
  await saveRecord("nutrition",{date:today(),foodId:`planned-${week}-${index}`,foodName:meal[0]+" — "+meal[1],meal:$("foodMeal").value,portion:mult,grams:null,...m});
  await awardXP(2,`planned-meal-${week}-${index}-${today()}`);
  await renderFoodDiary();await renderStatistics();
+ showMealSaveFeedback("plannedMealFeedback",`✓ ${meal[0]} added to ${$("foodMeal").value}.`);
 }
 
 async function renderRecoveryHistory() {
@@ -879,6 +888,7 @@ function bindEvents() {
   refreshMealCategorySuggestion();
   $("mealWeek").addEventListener("change",()=>{selectedPlannedMeal=null;$("addPlannedMeal").disabled=true;$("mealMacroPreview").textContent="Choose a meal to see its estimated macros.";renderMeals();});
   $("mealPortion").addEventListener("change",updatePlannedMealPreview);
+  $("mealContent").addEventListener("click",()=>{const f=$("plannedMealFeedback");if(f)f.textContent="";});
   $("addPlannedMeal").addEventListener("click",()=>addPlannedMealToDiary().catch(e=>alert(e.message)));
   $("trainingDate").value=today();
   $("trainingDate").max=today();
@@ -888,6 +898,7 @@ function bindEvents() {
   document.addEventListener("click",e=>{if(!e.target.closest("#foodSearch")&&!e.target.closest("#foodResults")){$("foodResults").hidden=true;}});
   $("foodSearch").addEventListener("focus",()=>{if(!$("foodSearch").value.trim())$("foodResults").hidden=true;});
   $("foodGrams").addEventListener("input",updateFoodPreview);
+  $("foodSearch").addEventListener("input",()=>{const f=$("foodEntryFeedback");if(f)f.textContent="";});
   $("addFoodEntry").addEventListener("click",()=>addFoodToDiary().catch(e=>alert(e.message)));
   $("saveRecovery").addEventListener("click",async()=>{
     const minutes=Number($("recoveryMinutes").value)||0;
@@ -1199,6 +1210,7 @@ async function addFoodToDiary(){
  await saveRecord("nutrition",{date:today(),foodId:selectedFood.id,foodName:selectedFood.name,meal:$("foodMeal").value,grams,...m});
  await awardXP(2,"food-entry-"+selectedFood.id);
  await renderFoodDiary();
+ showMealSaveFeedback("foodEntryFeedback",`✓ ${selectedFood.name} added to ${$("foodMeal").value}.`);
 }
 function renderBars(hostId,values,unit){
  const host=$(hostId); if(!host)return;
