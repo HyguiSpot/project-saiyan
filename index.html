@@ -263,7 +263,6 @@
 <div aria-hidden="true" class="progress-hero-mark"><span>進</span><small>YOUR JOURNEY</small></div>
 </section>
 <div class="progress-section-intro"><div><p class="eyebrow">YOUR TRANSFORMATION</p><h2>Progress</h2><p class="muted">Your check-ins, trends and achievements.</p></div><span class="tag">SMALL STEPS · REAL CHANGE</span></div>
-<div class="page-title"><p class="eyebrow">MEASURE WHAT MATTERS</p><h2>Progress</h2><p class="muted">Track trends over time. One weigh-in never tells the whole story.</p></div>
 <div class="grid two">
 <article class="panel">
 <h3>Body check-in</h3>
@@ -282,11 +281,12 @@
 <button class="primary" id="saveMeasurement">Save check-in</button>
 <p aria-live="polite" class="feedback" id="measurementFeedback"></p>
 </article>
-<article class="panel">
-<h3>Latest check-in</h3>
+<article class="panel latest-checkin-panel">
+<div class="section-head"><div><p class="eyebrow">MOST RECENT RECORD</p><h3>Latest check-in</h3></div><span class="tag">Body metrics</span></div>
 <strong class="big-number" id="latestWeight">—</strong>
 <p class="muted" id="latestWaist">No waist measurement yet</p>
-<p class="muted tiny">Try weighing under similar conditions and compare weekly averages.</p>
+<div class="latest-checkin-meta" id="latestCheckinMeta">Your latest recorded measurements will appear here.</div>
+<p class="muted tiny">Compare trends over several weeks and use similar weighing conditions where possible.</p>
 </article>
 </div>
 <article class="panel body-transformation-panel"><div class="section-head"><div><p class="eyebrow">STAGE 18 · BODY TRANSFORMATION</p><h3>Measurement insights</h3></div><span class="tag">Check-in trends</span></div><div id="bodyMeasurementInsight"></div><p class="tiny muted">Progress is not linear. Compare measurements over several weeks, not day-to-day fluctuations.</p></article>
@@ -295,13 +295,12 @@
 <div class="stats-summary" id="statsSummary"></div>
 <section aria-label="Advanced progress overview" class="advanced-progress">
 <div class="advanced-progress-head"><div><p class="eyebrow">YOUR TRAINING SIGNALS</p><h4>Performance snapshot</h4></div><span class="tag">Selected period</span></div>
-<div class="progress-metric-grid" id="progressMetricGrid"></div>
+<div class="progress-period-note" id="progressPeriodNote">Based on the selected date range.</div><div class="progress-metric-grid" id="progressMetricGrid"></div>
 <div class="advanced-progress-head"><div><h4>Weekly consistency</h4><p class="muted tiny">Completed workouts and days with nutrition entries.</p></div></div>
 <div class="progress-consistency" id="progressConsistency"></div>
 <p aria-live="polite" class="progress-insight muted" id="progressInsight"></p>
 </section>
-<div class="grid two"><div><h4>Weight trend</h4><div class="mini-chart" id="weightChart"></div></div><div><h4>Waist trend</h4><div class="mini-chart" id="waistChart"></div></div></div>
-<div><h4>Nutrition averages</h4><div class="mini-chart" id="nutritionChart"></div></div><div><h4>Training sessions</h4><div class="mini-chart" id="trainingChart"></div></div>
+<div class="progress-chart-grid"><article class="progress-chart-card"><div class="section-head"><h4>Weight trend</h4><span class="tiny muted">kg</span></div><div class="mini-chart" id="weightChart"></div></article><article class="progress-chart-card"><div class="section-head"><h4>Waist trend</h4><span class="tiny muted">cm</span></div><div class="mini-chart" id="waistChart"></div></article><article class="progress-chart-card"><div class="section-head"><h4>Daily nutrition averages</h4><span class="tiny muted">Logged days</span></div><div class="mini-chart" id="nutritionChart"></div></article><article class="progress-chart-card"><div class="section-head"><h4>Workouts by week</h4><span class="tiny muted">Completed</span></div><div class="mini-chart" id="trainingChart"></div></article></div>
 </article>
 <article class="panel"><div class="section-head"><h3>Weight history</h3><span class="tag">Recent entries</span></div><div class="history" id="weightHistory"></div></article>
 </section>

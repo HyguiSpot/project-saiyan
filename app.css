@@ -1528,3 +1528,20 @@ body{padding-bottom:100px!important}
 .recovery-form-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-size:1.35rem}
 .recovery-history-panel{margin-top:4px}
 @media(max-width:600px){.recovery-command-hero{padding:22px 18px;gap:8px}.recovery-hero-mark{flex-basis:82px;width:82px;height:82px}.recovery-hero-mark span{font-size:2.5rem}.recovery-hero-mark small{font-size:.48rem}.recovery-section-intro{align-items:flex-start;flex-direction:column}.recovery-log-grid{grid-template-columns:1fr}}
+
+/* Stage 42 — Progress dashboard refinement */
+.latest-checkin-panel{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:100%;box-sizing:border-box}
+.latest-checkin-panel .section-head{width:100%}
+.latest-checkin-panel .big-number{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:8px 0}
+.latest-checkin-meta{padding:9px 11px;margin:6px 0 10px;border-radius:10px;background:rgba(255,255,255,.045);color:var(--muted);font-size:.76rem}
+.progress-period-note{margin:0 0 12px;color:var(--muted);font-size:.78rem}
+.progress-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.progress-chart-card{min-width:0;padding:14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:16px;background:rgba(255,255,255,.025)}
+.progress-chart-card .section-head{align-items:center;margin-bottom:8px}
+.progress-chart-card h4{margin:0}
+.progress-chart-card .mini-chart{min-width:0}
+.progress-chart-card .chart-row{gap:8px}
+.progress-chart-card .chart-row>span{min-width:72px;max-width:96px;font-size:.73rem}
+.progress-chart-card .chart-row>strong{font-size:.75rem;white-space:nowrap}
+.progress-chart-card .chart-track{min-width:20px}
+@media(max-width:640px){.progress-chart-grid{grid-template-columns:1fr}.progress-chart-card{padding:12px}.progress-chart-card .chart-row>span{min-width:82px}}

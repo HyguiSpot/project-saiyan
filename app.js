@@ -818,6 +818,8 @@ async function renderProgress() {
   const latest=items[0], previous=items.find(x=>x.date!==latest?.date);
   $("latestWeight").textContent=latest?`${latest.weight} kg`:"—";
   $("latestWaist").textContent=latest?.waist?`Waist: ${latest.waist} cm`:"No waist measurement yet";
+  const meta=$("latestCheckinMeta");
+  if(meta)meta.textContent=latest?`Recorded ${dateLabel(latest.date)}${previous?` · Previous check-in ${dateLabel(previous.date)}`:" · First recorded check-in"}`:"No body check-ins recorded yet.";
   const delta=(key,unit)=>latest?.[key]!=null&&previous?.[key]!=null?`${Number(latest[key])-Number(previous[key])>0?"+":""}${(Number(latest[key])-Number(previous[key])).toFixed(1)} ${unit} since previous check-in`:"";
   const insight=$("bodyMeasurementInsight");
   if(insight){
@@ -1234,36 +1236,70 @@ function renderBars(hostId,values,unit){
  host.innerHTML=values.map(x=>`<div class="chart-row"><span>${x.label}</span><div class="chart-track"><i style="width:${Math.max(3,x.value/max*100)}%"></i></div><strong>${x.value.toFixed(1)}${unit}</strong></div>`).join("");
 }
 async function renderStatistics(){
- const range=$("statsRange")?.value||"30",cutoff=new Date();cutoff.setDate(cutoff.getDate()-(range==="all"?36500:Number(range)));
- const start=cutoff.toISOString().slice(0,10);
+ const range=$("statsRange")?.value||"30";
+ const now=new Date();
+ const cutoff=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(range==="all"?36500:Number(range)));
+ const localKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+ const start=localKey(cutoff),end=localKey(now);
  const [allMeasurements,allNutrition,allWorkouts]=await Promise.all([getRecords("measurements"),getRecords("nutrition"),getRecords("workouts")]);
- const ms=allMeasurements.filter(x=>x.date>=start).sort((a,b)=>a.date.localeCompare(b.date));
- const ns=allNutrition.filter(x=>x.date>=start);
- const ws=allWorkouts.filter(x=>x.date>=start&&x.completed);
+ const ms=allMeasurements.filter(x=>x.date>=start&&x.date<=end).sort((a,b)=>a.date.localeCompare(b.date));
+ const ns=allNutrition.filter(x=>x.date>=start&&x.date<=end);
+ const ws=allWorkouts.filter(x=>x.date>=start&&x.date<=end&&x.completed);
  $("statsSummary").textContent=`${ms.length} body check-ins · ${ns.length} nutrition entries · ${ws.length} completed workouts`;
- renderBars("weightChart",ms.map(x=>({label:x.date.slice(5),value:Number(x.weight)})),"kg");
- renderBars("waistChart",ms.filter(x=>x.waist).map(x=>({label:x.date.slice(5),value:Number(x.waist)})),"cm");
+ const periodNote=$("progressPeriodNote");
+ if(periodNote)periodNote.textContent=range==="all"?"Showing all recorded history.":`Showing the last ${range} days through ${dateLabel(end)}.`;
+ renderBars("weightChart",ms.map(x=>({label:x.date.slice(5),value:Number(x.weight)})).filter(x=>Number.isFinite(x.value)&&x.value>0),"kg");
+ renderBars("waistChart",ms.filter(x=>Number(x.waist)>0).map(x=>({label:x.date.slice(5),value:Number(x.waist)})),"cm");
  const logged=ns.filter(x=>x.foodName||x.calories||x.protein);
- const avg=key=>logged.length?logged.reduce((s,x)=>s+Number(x[key]||0),0)/logged.length:0;
- renderBars("nutritionChart",[{label:"Calories avg",value:avg("calories")},{label:"Protein avg",value:avg("protein")},{label:"Carbs avg",value:avg("carbs")},{label:"Fat avg",value:avg("fat")}],"");
- renderBars("trainingChart",ws.map(x=>({label:x.date.slice(5),value:1})),"");
+ const daily=new Map();
+ for(const item of logged){
+  const key=item.date;
+  if(!daily.has(key))daily.set(key,{calories:0,protein:0,carbs:0,fat:0,entries:0});
+  const day=daily.get(key);
+  day.calories+=Number(item.calories)||0;day.protein+=Number(item.protein)||0;day.carbs+=Number(item.carbs)||0;day.fat+=Number(item.fat)||0;day.entries++;
+ }
+ const dailyRows=[...daily.values()];
+ const avg=key=>dailyRows.length?dailyRows.reduce((sum,x)=>sum+x[key],0)/dailyRows.length:0;
+ if(dailyRows.length){
+  renderBars("nutritionChart",[{label:"Calories",value:avg("calories")},{label:"Protein",value:avg("protein")},{label:"Carbs",value:avg("carbs")},{label:"Fat",value:avg("fat")}],"");
+ }else{
+  $("nutritionChart").innerHTML="<p class='muted tiny'>No nutrition entries in this period yet.</p>";
+ }
+ const workoutWeeks=new Map();
+ for(const workout of ws){
+  const d=new Date(`${workout.date}T12:00:00`);
+  const weekday=(d.getDay()+6)%7;
+  d.setDate(d.getDate()-weekday);
+  const key=localKey(d);
+  workoutWeeks.set(key,(workoutWeeks.get(key)||0)+1);
+ }
+ const weeklyRows=[...workoutWeeks.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-8).map(([week,count])=>({label:week.slice(5),value:count}));
+ if(weeklyRows.length)renderBars("trainingChart",weeklyRows,"");
+ else $("trainingChart").innerHTML="<p class='muted tiny'>No completed workouts in this period yet.</p>";
  const first=ms[0],last=ms[ms.length-1],weightDelta=first&&last&&ms.length>1?Number(last.weight)-Number(first.weight):null;
  const waistRows=ms.filter(x=>Number(x.waist)>0),waistDelta=waistRows.length>1?Number(waistRows.at(-1).waist)-Number(waistRows[0].waist):null;
- const workoutDays=new Set(ws.map(x=>x.date)),nutritionDays=new Set(logged.map(x=>x.date));
- const periodDays=range==="all"?Math.max(1,Math.ceil((Date.now()-new Date(start+"T00:00:00").getTime())/86400000)+1):Number(range)+1;
+ const nutritionDays=new Set(logged.map(x=>x.date));
+ const periodDays=range==="all"?Math.max(1,Math.ceil((new Date(`${end}T12:00:00`).getTime()-new Date(`${start}T12:00:00`).getTime())/86400000)+1):Number(range)+1;
  const weeks=Math.max(1,periodDays/7),sessionsPerWeek=ws.length/weeks;
  const metric=(label,value,detail)=>`<div class="progress-metric"><span>${label}</span><strong>${value}</strong><small>${detail}</small></div>`;
  const fmtDelta=v=>v===null?"—":`${v>0?"+":""}${v.toFixed(1)}`;
  $("progressMetricGrid").innerHTML=[
-  metric("Weight change",weightDelta===null?"—":`${fmtDelta(weightDelta)} kg`,ms.length>1?`${ms.length} check-ins in period`:"Add another check-in to show change"),
+  metric("Weight change",weightDelta===null?"—":`${fmtDelta(weightDelta)} kg`,ms.length>1?`${ms.length} check-ins · first to latest`:"Add another check-in to show change"),
   metric("Waist change",waistDelta===null?"—":`${fmtDelta(waistDelta)} cm`,waistRows.length>1?`${waistRows.length} waist check-ins`:"Waist data is optional"),
-  metric("Workouts / week",sessionsPerWeek.toFixed(1),`${ws.length} completed sessions`),
+  metric("Workouts / week",sessionsPerWeek.toFixed(1),`${ws.length} completed sessions in period`),
   metric("Nutrition days",`${nutritionDays.size}`,`${periodDays?Math.round(nutritionDays.size/periodDays*100):0}% of days logged`)
  ].join("");
  const bars=[];
- for(let i=3;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i*7);const weekStart=new Date(d);weekStart.setDate(d.getDate()-6);const a=weekStart.toISOString().slice(0,10),b=d.toISOString().slice(0,10);const wc=ws.filter(x=>x.date>=a&&x.date<=b).length;const nc=[...nutritionDays].filter(x=>x>=a&&x<=b).length;bars.push(`<div class="consistency-week"><span>${i===0?"This week":`${i+1}w ago`}</span><div class="consistency-bars"><i title="${wc} workouts" style="width:${Math.min(100,wc/5*100)}%"></i><b title="${nc} nutrition days" style="width:${Math.min(100,nc/7*100)}%"></b></div><strong>${wc} / ${nc}</strong></div>`)}
+ for(let i=3;i>=0;i--){
+  const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i*7);
+  const weekStart=new Date(d);weekStart.setDate(d.getDate()-6);
+  const a=localKey(weekStart),b=localKey(d);
+  const wc=ws.filter(x=>x.date>=a&&x.date<=b).length;
+  const nc=[...nutritionDays].filter(x=>x>=a&&x<=b).length;
+  bars.push(`<div class="consistency-week"><span>${i===0?"This week":`${i+1}w ago`}</span><div class="consistency-bars"><i title="${wc} workouts" style="width:${Math.min(100,wc/5*100)}%"></i><b title="${nc} nutrition days" style="width:${Math.min(100,nc/7*100)}%"></b></div><strong>${wc} / ${nc}</strong></div>`);
+ }
  $("progressConsistency").innerHTML=bars.join("");
- $("progressInsight").textContent=ws.length?`You logged ${ws.length} completed workout${ws.length===1?"":"s"} in this period. Look for steady habits and compare trends across several weeks, not single-day fluctuations.`:"Your dashboard is ready. Log workouts and check-ins to build a clearer picture of your progress.";
+ $("progressInsight").textContent=ws.length?`You logged ${ws.length} completed workout${ws.length===1?"":"s"} in this period. Nutrition averages use logged days, and workout charts group completed sessions by week. Compare trends across several weeks rather than single-day fluctuations.`:"Your dashboard is ready. Log workouts and check-ins to build a clearer picture of your progress.";
 }
 async function getPersonalTargets(){
  const p=await getSetting("profile",{}),weight=Number(p.weight)||105,height=Number(p.height)||185,age=Number(p.age)||26;
