@@ -1360,8 +1360,9 @@ function stepperWrap(input){
   modal.innerHTML='<section class="number-picker-card" role="dialog" aria-modal="true" aria-labelledby="numberPickerTitle"><button type="button" class="number-picker-close" aria-label="Close selector">×</button><p class="eyebrow">SELECT VALUE</p><h3 id="numberPickerTitle"></h3><label class="number-picker-entry-label" for="numberPickerDirectInput">Or type a value</label><input id="numberPickerDirectInput" class="number-picker-input" type="number" inputmode="decimal"><p class="muted tiny">Type a value, swipe up or down, or tap the values.</p><div class="number-picker-slot"></div><button type="button" class="primary number-picker-done">Done</button></section>';
   const field=modal.querySelector(".number-picker-input");
   field.addEventListener("input",()=>{const active=modal._activeInput;if(!active)return;const raw=field.value;if(raw==="")return;const value=Number(raw),lo=Number(active.min||0),hi=Number(active.max||99999);if(Number.isFinite(value)&&value>=lo&&value<=hi){active.value=raw;active.dispatchEvent(new Event("input",{bubbles:true}));active.dispatchEvent(new Event("change",{bubbles:true}));active._wheelRender?.();}});
-  const close=()=>{const active=modal._activeInput,raw=field.value;if(active&&raw!==""){const value=Number(raw),lo=Number(active.min||0),hi=Number(active.max||99999);if(Number.isFinite(value)&&value>=lo&&value<=hi){active.value=String(value);active.dispatchEvent(new Event("input",{bubbles:true}));active.dispatchEvent(new Event("change",{bubbles:true}));active._wheelRender?.();}}modal.hidden=true;const home=modal._home;if(home&&modal._wheel)home.append(modal._wheel);modal._activeInput=null;modal._wheel=null;};
-  modal.querySelector(".number-picker-close").addEventListener("click",close);modal.querySelector(".number-picker-done").addEventListener("click",close);modal.addEventListener("click",e=>{if(e.target===modal)close();});
+  const close=({commit=true}={})=>{const active=modal._activeInput,raw=field.value;if(commit&&active&&raw!==""){const value=Number(raw),lo=Number(active.min||0),hi=Number(active.max||99999);if(!Number.isFinite(value)||value<lo||value>hi){field.setCustomValidity(`Enter a value between ${lo} and ${hi}.`);field.reportValidity();return false;}field.setCustomValidity("");active.value=String(value);active.dispatchEvent(new Event("input",{bubbles:true}));active.dispatchEvent(new Event("change",{bubbles:true}));active._wheelRender?.();}modal.hidden=true;const home=modal._home;if(home&&modal._wheel)home.append(modal._wheel);modal._activeInput=null;modal._wheel=null;return true;};
+  field.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();close();}});
+  modal.querySelector(".number-picker-close").addEventListener("click",()=>close());modal.querySelector(".number-picker-done").addEventListener("click",()=>close());modal.addEventListener("click",e=>{if(e.target===modal)close();});
   document.body.append(modal);return modal;
  };
  const open=()=>{const modal=ensureModal(),field=modal.querySelector(".number-picker-input");modal._activeInput=input;modal._wheel=wheel;modal._home=wrap;modal.querySelector("#numberPickerTitle").textContent=input.labels?.[0]?.textContent?.trim()||"Choose a value";field.min=String(min);field.max=String(max);field.step=String(step);field.value=get()===null?"":fmt(get());modal.querySelector(".number-picker-slot").replaceChildren(wheel);render();modal.hidden=false;field.focus();field.select();};
@@ -1386,4 +1387,19 @@ document.addEventListener("DOMContentLoaded",()=>{
  const sync=()=>{const name=(source.value||"").trim();target.textContent=name?`${name}'s Saiyan identity`:"Your Saiyan identity.";};
  sync();
  source.addEventListener("input",sync);
+});
+
+
+/* Stage 43 — keep the profile overview in sync with editable profile fields. */
+document.addEventListener("DOMContentLoaded",()=>{
+ const experience=document.getElementById("profileExperience"),goal=document.getElementById("profileGoal"),illustration=document.getElementById("profileIllustration");
+ const expOut=document.getElementById("profileExperienceSummary"),goalOut=document.getElementById("profileGoalSummary"),bodyOut=document.getElementById("profileBodySummary");
+ if(!experience||!goal||!illustration||!expOut||!goalOut||!bodyOut)return;
+ const sync=()=>{
+  expOut.textContent=experience.options[experience.selectedIndex]?.text||experience.value;
+  goalOut.textContent=goal.options[goal.selectedIndex]?.text||goal.value;
+  bodyOut.textContent=illustration.options[illustration.selectedIndex]?.text||illustration.value;
+ };
+ [experience,goal,illustration].forEach(field=>field.addEventListener("change",sync));
+ sync();
 });

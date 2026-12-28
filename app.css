@@ -1545,3 +1545,14 @@ body{padding-bottom:100px!important}
 .progress-chart-card .chart-row>strong{font-size:.75rem;white-space:nowrap}
 .progress-chart-card .chart-track{min-width:20px}
 @media(max-width:640px){.progress-chart-grid{grid-template-columns:1fr}.progress-chart-card{padding:12px}.progress-chart-card .chart-row>span{min-width:82px}}
+
+
+/* Stage 43 — clearer profile overview and theme selection feedback */
+.profile-at-a-glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.profile-glance-card{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;align-items:center;padding:14px 15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 95%,#fff 5%),#171e29);min-width:0}
+.profile-glance-icon{grid-row:span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--accent) 15%,#202833);color:var(--accent2);font-size:1.05rem}
+.profile-glance-card small{font-size:.64rem;letter-spacing:.09em;color:var(--muted);font-weight:750}
+.profile-glance-card strong{font-size:.88rem;line-height:1.25;overflow-wrap:anywhere}
+.theme-choice{transition:border-color .18s ease,background .18s ease}
+.theme-choice:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+@media(max-width:600px){.profile-at-a-glance{grid-template-columns:1fr;gap:8px}.profile-glance-card{padding:11px 13px}.profile-glance-card strong{font-size:.84rem}}
