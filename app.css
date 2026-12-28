@@ -1419,3 +1419,35 @@ body{padding-bottom:100px!important}
 @media(max-width:900px){.home-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-stat-card:first-child{grid-column:1/-1}}
 @media(max-width:560px){.home-quick-actions{gap:7px}.home-quick-action{gap:7px;padding:10px 8px;border-radius:12px}.home-quick-icon{width:29px;height:29px;flex-basis:29px;font-size:.95rem}.home-quick-action strong{font-size:.74rem}.home-quick-action small{font-size:.59rem;white-space:normal;line-height:1.2}.home-quick-arrow{display:none}}
 @media(prefers-reduced-motion:reduce){.home-quick-action{transition:none}}
+
+
+/* Stage 39 — Training hub hierarchy and quick navigation */
+.training-hub-actions{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px;
+}
+.training-hub-action{
+  min-width:0;display:flex;align-items:center;gap:10px;padding:12px;
+  border:1px solid var(--line);border-radius:14px;color:var(--text);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--card) 95%,var(--accent) 5%),var(--card));
+  text-decoration:none;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease;
+}
+.training-hub-action:hover,.training-hub-action:focus-visible{
+  border-color:color-mix(in srgb,var(--accent) 58%,var(--line));
+  background:color-mix(in srgb,var(--card) 88%,var(--accent) 12%);
+}
+.training-hub-action:active{transform:scale(.985)}
+.training-hub-action>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.training-hub-action strong{font-size:.8rem;line-height:1.15}
+.training-hub-action small{font-size:.64rem;line-height:1.25;color:var(--muted)}
+.training-hub-icon{
+  flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;
+  border-radius:10px;color:var(--accent2);background:color-mix(in srgb,var(--accent) 13%,var(--card));
+  font-size:1.05rem;font-weight:850;
+}
+.training-hub-arrow{margin-left:auto;color:var(--muted);font-size:.85rem}
+#trainingContent{scroll-margin-top:16px}
+#trainingContent>.panel,#trainingContent .exercise-day{border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line))}
+#trainingCalendarPanel,#trainingHistoryPanel{scroll-margin-top:22px}
+@media(max-width:760px){.training-hub-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media(max-width:390px){.training-hub-action{gap:7px;padding:10px 8px}.training-hub-icon{width:28px;height:28px;flex-basis:28px;font-size:.95rem}.training-hub-action strong{font-size:.73rem}.training-hub-action small{font-size:.59rem}.training-hub-arrow{display:none}}
+@media(prefers-reduced-motion:reduce){.training-hub-action{transition:none}}
