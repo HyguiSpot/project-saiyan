@@ -220,18 +220,6 @@ async function renderJourney(total=null) {
   $("rankTitle").textContent=currentRank(level,theme);
   $("rankDescription").textContent=`Level ${level} · ${total} total XP. Keep training, recovering and showing up.`;
   $("powerLevel").textContent=`POWER LEVEL ${power.toLocaleString()}`;
-  // Character evolution is tied to the existing XP level; it changes presentation only.
-  const evolution=level>=20?{key:"apex",name:"APEX FORM"}:level>=10?{key:"ascended",name:"ASCENDED FORM"}:level>=5?{key:"awakened",name:"AWAKENED FORM"}:{key:"base",name:"BASE FORM"};
-  const hero=document.querySelector(".home-command-hero");
-  if(hero){
-    hero.dataset.evolution=evolution.key;
-    const powerBlock=$("powerLevel")?.closest(".home-power-block");
-    if(powerBlock){
-      let formTag=powerBlock.querySelector(".home-evolution-tag");
-      if(!formTag){formTag=document.createElement("span");formTag.className="home-evolution-tag";formTag.setAttribute("aria-live","polite");$("powerLevel").insertAdjacentElement("afterend",formTag);}
-      formTag.textContent=evolution.name;
-    }
-  }
   $("rankProgress").style.width=`${within}%`;
   $("rankCurrent").textContent=`LEVEL ${level}`;
   $("rankNext").textContent=`${100-within} XP to next level`;
@@ -850,16 +838,18 @@ async function refreshAll() {
   await renderFoodDiary(); await renderWaterHistory(); await renderStatistics(); await renderPersonalTargets(); await renderQuestBoard(); await renderJourney();
 }
 function showTab(name) {
-  const primary = name==="library"||name==="plans" ? "training" : name==="recovery" ? "nutrition" : name;
+  const settingsPages = ["settings","settings-appearance","settings-preferences","settings-data"];
+  const primary = name==="library"||name==="plans" ? "training" : name==="recovery" ? "nutrition" : settingsPages.includes(name) ? "profile" : name;
   document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id===name));
   if(name==="profile") loadProfile().catch(error=>console.warn("Profile refresh failed:",error));
+  if(name==="settings-appearance"||name==="settings-preferences") loadProfile().catch(error=>console.warn("Settings refresh failed:",error));
   if(name==="recovery") { renderRecoveryInsights().catch(error=>console.warn("Recovery summary refresh failed:",error)); refreshSleepButton().catch(error=>console.warn("Sleep button refresh failed:",error)); }
   if(name==="progress") { renderProgress().then(renderStatistics).catch(error=>console.warn("Progress dashboard refresh failed:",error)); }
   document.querySelectorAll(".tabs .tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.tab===primary));
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function bindEvents() {
-  document.querySelectorAll(".tab,.shortcut-chip").forEach(tab=>tab.addEventListener("click",()=>showTab(tab.dataset.tab)));
+  document.querySelectorAll("[data-tab]").forEach(tab=>tab.addEventListener("click",()=>showTab(tab.dataset.tab)));
   document.querySelectorAll("[data-goto]").forEach(button=>button.addEventListener("click",()=>showTab(button.dataset.goto)));
   $("statsRange")?.addEventListener("change",()=>renderStatistics().catch(error=>console.warn("Statistics refresh failed:",error)));
   $("waterLogDate").value=today(); $("waterLogDate").max=today();
@@ -975,6 +965,12 @@ function bindEvents() {
     await applyAppearance();
     await applyProfileGreeting();
     $("profileFeedback").textContent="Profile saved on this device."; applyBodyType($("profileIllustration")?.value||"masculine"); await renderTraining();
+  });
+  $("saveUnitsPreferences").addEventListener("click",async()=>{
+    const profile=await getSetting("profile",{});
+    profile.units=$("profileUnits").value;
+    await setSetting("profile",profile);
+    $("unitsPreferencesFeedback").textContent="Measurement preferences saved on this device.";
   });
   $("saveAppearance").addEventListener("click",async()=>{
     const theme=document.querySelector('input[name="themeChoice"]:checked')?.value||"classic";

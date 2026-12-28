@@ -301,8 +301,11 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Artwork remains bundled locally for offline use. Service worker cache advanced to v67.
 
 
-## Stage 35 — XP-Linked Character Evolution
-- Adds a live form label to the Home power panel, driven by the existing XP level.
-- Evolution milestones: Base (levels 1–4), Awakened (5–9), Ascended (10–19), Apex (20+).
-- Applies restrained theme-coloured aura intensity progression where the existing aura element is shown; the live scene artwork, navigation and all other features remain intact.
-- Presentation-only; no XP awards, rank calculations, database schema, or stored user data are changed. Offline assets preserved; cache advanced to v68.
+## Stage 37 — Navigation Foundation
+- Preserved the five main destinations: Home, Training, Nutrition, Progress and Profile.
+- Separated Profile (personal details, body metrics and goals) from Settings.
+- Added a Settings hub with dedicated Appearance & Themes, Units & Preferences, and Data & Backups screens.
+- Preserved existing setting controls and IDs so their current local save/load behaviour remains connected.
+- Added nested navigation and back-to-hub links; nested Settings screens keep Profile highlighted in the five-item dock.
+- No IndexedDB schema, store, record, workout, nutrition, progression or character-art changes.
+- Service worker cache advanced to v68.

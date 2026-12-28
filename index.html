@@ -1,414 +1,405 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#242a33">
-  <meta name="description" content="PROJECT SAIYAN — train, eat, recover, repeat.">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./app.css">
-  <title>PROJECT SAIYAN</title>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#242a33" name="theme-color"/>
+<meta content="PROJECT SAIYAN — train, eat, recover, repeat." name="description"/>
+<link href="./manifest.json" rel="manifest"/>
+<link href="./icons/icon-192.png" rel="icon"/>
+<link href="./app.css" rel="stylesheet"/>
+<title>PROJECT SAIYAN</title>
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <p class="eyebrow">YOUR RECOMPOSITION COMPANION</p>
-      <h1>PROJECT <span>SAIYAN</span></h1>
-      <p class="tagline">Train. Eat. Recover. Repeat.</p>
-    </div>
-    <div class="level-pill"><span id="levelLabel">LEVEL 1</span><strong id="xpLabel">0 XP</strong></div>
-  </header>
-
-  <nav class="tabs" aria-label="Main navigation">
-    <button class="tab active" data-tab="home"><span class="nav-icon">⌂</span><span>Home</span></button>
-    <button class="tab" data-tab="training"><span class="nav-icon">✦</span><span>Training</span></button>
-    <button class="tab" data-tab="nutrition"><span class="nav-icon">◉</span><span>Nutrition</span></button>
-    <button class="tab" data-tab="progress"><span class="nav-icon">↗</span><span>Progress</span></button>
-    <button class="tab" data-tab="profile"><span class="nav-icon">◎</span><span>Profile</span></button>
-  </nav>
-
-  <main>
-    <section id="home" class="page active">
-      <section class="home-command-hero">
-        <div class="home-hero-copy">
-          <p class="eyebrow">YOUR SAIYAN JOURNEY</p>
-          <h2 id="greeting">Your mission starts here.</h2>
-          <p class="muted" id="todayText"></p>
-          <div class="home-power-block">
-            <span class="home-power-label">CURRENT POWER LEVEL</span>
-            <strong id="powerLevel">POWER LEVEL 0</strong>
-            <div class="home-xp-line"><span id="rankCurrent">LEVEL 1</span><span id="rankNext">100 XP to next level</span></div>
-            <div class="journey-track"><div id="rankProgress" class="progress-fill"></div></div>
-            <p class="home-rank-name" id="rankTitle">Saiyan Initiate</p>
-            <p class="tiny muted" id="rankDescription">Your journey begins with consistency.</p>
-          </div>
-        </div>
-        <div class="home-hero-art" aria-label="Your character identity">
-          <div class="home-aura"></div><img class="home-character-image" id="homeCharacterImage" alt="Your selected character illustration" />
-          <span class="home-form-label">PROJECT SAIYAN</span>
-        </div>
-      </section>
-
-      <section class="home-today-card panel">
-        <div class="home-today-heading">
-          <div><p class="eyebrow">TODAY'S MISSION</p><h3 id="nextWorkoutTitle">Full Body A</h3><p class="muted" id="nextWorkoutText">Start with controlled movement and good technique.</p></div>
-          <span class="home-mission-mark">01</span>
-        </div>
-        <div class="home-today-actions"><button class="primary" data-goto="training">Open training <span aria-hidden="true">→</span></button><span class="home-mission-caption">CONSISTENCY BUILDS POWER</span></div>
-      </section>
-
-      <section class="home-stat-grid">
-        <article class="home-stat-card panel"><span class="home-stat-icon">◉</span><span class="home-stat-label">HYDRATION</span><strong id="waterStat">0 ml</strong><small>Target: 2,500 ml</small><div class="progress-track"><div id="waterBar" class="progress-fill"></div></div><div class="home-stat-action"><button id="addWaterSmall" class="secondary">+50 ml</button><button id="addWater" class="secondary">+250 ml</button><button id="undoWater" class="secondary">Undo</button></div></article>
-        <article class="home-stat-card panel"><span class="home-stat-icon">✦</span><span class="home-stat-label">TRAINING LOG</span><strong id="workoutStat">0</strong><small>Workouts logged</small><button class="text-action" data-goto="training">View training →</button></article>
-        <article class="home-stat-card panel"><span class="home-stat-icon">↗</span><span class="home-stat-label">BODY WEIGHT</span><strong id="weightStat">—</strong><small>Latest check-in</small><button class="text-action" data-goto="progress">View progress →</button></article>
-      </section>
-
-      <section class="home-lower-grid">
-        <article class="panel home-quests-panel">
-          <div class="section-head"><div><p class="eyebrow">DAILY PROTOCOLS</p><h3>Quests &amp; milestones</h3></div><span class="tag">Earn XP</span></div>
-          <div class="home-featured-quest"><div><span class="home-quest-kicker">FEATURED QUEST</span><h4>Hydration protocol</h4><p class="muted">Work towards 2.5 litres of water today.</p></div><span class="home-quest-reward">+10 XP</span></div>
-          <div id="questBoard" class="quest-board"></div>
-          <div id="achievementBoard" class="achievement-board"></div><div id="achievementStrip" class="achievement-strip"></div>
-        </article>
-        <article class="panel home-progression-panel">
-          <div class="section-head"><div><p class="eyebrow">TRANSFORMATION</p><h3>Your evolution</h3></div><span class="tag">Journey</span></div>
-          <div class="home-evolution-mark">✧</div>
-          <p class="home-evolution-title">Every session counts.</p>
-          <p class="muted tiny">Build strength through training, nutrition and recovery. Your next form is earned through consistency.</p>
-          <button class="secondary" data-goto="progress">Explore progress</button>
-        </article>
-      </section>
-    </section>
-
-    <section id="training" class="page">
-      <section class="training-command-hero">
-        <div class="training-hero-copy">
-          <p class="eyebrow">TRAINING COMMAND CENTRE</p>
-          <h2>Build strength.<br/>Earn your next form.</h2>
-          <p class="muted">Your programme, exercise library and training history — organised around today's session.</p>
-          <div class="training-hero-actions"><span class="training-hero-chip">PERSONALISED PROGRAMME</span><span class="training-hero-chip">TRACK EVERY SESSION</span></div>
-        </div>
-        <div class="training-hero-symbol" aria-hidden="true"><span>力</span><small>TRAIN WITH PURPOSE</small></div>
-      </section>
-      <div class="training-section-intro"><div><p class="eyebrow">YOUR PROGRAMME</p><h2>Training</h2><p class="muted">Push / Pull / Lower Body + Core, with all 11 muscle groups tracked across the week.</p></div><span class="tag">TRAIN · PROGRESS · REPEAT</span></div>
-      <div class="section-shortcuts" aria-label="Training tools">
-        <button class="shortcut-chip" data-tab="library">Exercise Library <span>→</span></button>
-        <button class="shortcut-chip" data-tab="plans">My Plans <span>→</span></button>
-      </div>
-      <div class="training-subsection-heading"><span class="eyebrow">01 / MUSCLE COVERAGE</span><h3>Know what you're training</h3></div>
-      <article class="panel body-tracker" data-body-type="masculine">
-        <div class="section-head"><div><p class="eyebrow">MUSCLE GROUP TRACKER</p><h3>Your weekly coverage</h3></div><span class="tag" id="muscleCoverage">0 / 11 trained</span></div>
-        <p class="muted tiny">Your chosen character stays on display. Weekly muscle coverage is tracked in the checklist below.</p>
-        <label class="body-type-control">Body illustration
+<header class="topbar">
+<div>
+<p class="eyebrow">YOUR RECOMPOSITION COMPANION</p>
+<h1>PROJECT <span>SAIYAN</span></h1>
+<p class="tagline">Train. Eat. Recover. Repeat.</p>
+</div>
+<div class="level-pill"><span id="levelLabel">LEVEL 1</span><strong id="xpLabel">0 XP</strong></div>
+</header>
+<nav aria-label="Main navigation" class="tabs">
+<button class="tab active" data-tab="home"><span class="nav-icon">⌂</span><span>Home</span></button>
+<button class="tab" data-tab="training"><span class="nav-icon">✦</span><span>Training</span></button>
+<button class="tab" data-tab="nutrition"><span class="nav-icon">◉</span><span>Nutrition</span></button>
+<button class="tab" data-tab="progress"><span class="nav-icon">↗</span><span>Progress</span></button>
+<button class="tab" data-tab="profile"><span class="nav-icon">◎</span><span>Profile</span></button>
+</nav>
+<main>
+<section class="page active" id="home">
+<section class="home-command-hero">
+<div class="home-hero-copy">
+<p class="eyebrow">YOUR SAIYAN JOURNEY</p>
+<h2 id="greeting">Your mission starts here.</h2>
+<p class="muted" id="todayText"></p>
+<div class="home-power-block">
+<span class="home-power-label">CURRENT POWER LEVEL</span>
+<strong id="powerLevel">POWER LEVEL 0</strong>
+<div class="home-xp-line"><span id="rankCurrent">LEVEL 1</span><span id="rankNext">100 XP to next level</span></div>
+<div class="journey-track"><div class="progress-fill" id="rankProgress"></div></div>
+<p class="home-rank-name" id="rankTitle">Saiyan Initiate</p>
+<p class="tiny muted" id="rankDescription">Your journey begins with consistency.</p>
+</div>
+</div>
+<div aria-label="Your character identity" class="home-hero-art">
+<div class="home-aura"></div><img alt="Your selected character illustration" class="home-character-image" id="homeCharacterImage"/>
+<span class="home-form-label">PROJECT SAIYAN</span>
+</div>
+</section>
+<section class="home-today-card panel">
+<div class="home-today-heading">
+<div><p class="eyebrow">TODAY'S MISSION</p><h3 id="nextWorkoutTitle">Full Body A</h3><p class="muted" id="nextWorkoutText">Start with controlled movement and good technique.</p></div>
+<span class="home-mission-mark">01</span>
+</div>
+<div class="home-today-actions"><button class="primary" data-goto="training">Open training <span aria-hidden="true">→</span></button><span class="home-mission-caption">CONSISTENCY BUILDS POWER</span></div>
+</section>
+<section class="home-stat-grid">
+<article class="home-stat-card panel"><span class="home-stat-icon">◉</span><span class="home-stat-label">HYDRATION</span><strong id="waterStat">0 ml</strong><small>Target: 2,500 ml</small><div class="progress-track"><div class="progress-fill" id="waterBar"></div></div><div class="home-stat-action"><button class="secondary" id="addWaterSmall">+50 ml</button><button class="secondary" id="addWater">+250 ml</button><button class="secondary" id="undoWater">Undo</button></div></article>
+<article class="home-stat-card panel"><span class="home-stat-icon">✦</span><span class="home-stat-label">TRAINING LOG</span><strong id="workoutStat">0</strong><small>Workouts logged</small><button class="text-action" data-goto="training">View training →</button></article>
+<article class="home-stat-card panel"><span class="home-stat-icon">↗</span><span class="home-stat-label">BODY WEIGHT</span><strong id="weightStat">—</strong><small>Latest check-in</small><button class="text-action" data-goto="progress">View progress →</button></article>
+</section>
+<section class="home-lower-grid">
+<article class="panel home-quests-panel">
+<div class="section-head"><div><p class="eyebrow">DAILY PROTOCOLS</p><h3>Quests &amp; milestones</h3></div><span class="tag">Earn XP</span></div>
+<div class="home-featured-quest"><div><span class="home-quest-kicker">FEATURED QUEST</span><h4>Hydration protocol</h4><p class="muted">Work towards 2.5 litres of water today.</p></div><span class="home-quest-reward">+10 XP</span></div>
+<div class="quest-board" id="questBoard"></div>
+<div class="achievement-board" id="achievementBoard"></div><div class="achievement-strip" id="achievementStrip"></div>
+</article>
+<article class="panel home-progression-panel">
+<div class="section-head"><div><p class="eyebrow">TRANSFORMATION</p><h3>Your evolution</h3></div><span class="tag">Journey</span></div>
+<div class="home-evolution-mark">✧</div>
+<p class="home-evolution-title">Every session counts.</p>
+<p class="muted tiny">Build strength through training, nutrition and recovery. Your next form is earned through consistency.</p>
+<button class="secondary" data-goto="progress">Explore progress</button>
+</article>
+</section>
+</section>
+<section class="page" id="training">
+<section class="training-command-hero">
+<div class="training-hero-copy">
+<p class="eyebrow">TRAINING COMMAND CENTRE</p>
+<h2>Build strength.<br/>Earn your next form.</h2>
+<p class="muted">Your programme, exercise library and training history — organised around today's session.</p>
+<div class="training-hero-actions"><span class="training-hero-chip">PERSONALISED PROGRAMME</span><span class="training-hero-chip">TRACK EVERY SESSION</span></div>
+</div>
+<div aria-hidden="true" class="training-hero-symbol"><span>力</span><small>TRAIN WITH PURPOSE</small></div>
+</section>
+<div class="training-section-intro"><div><p class="eyebrow">YOUR PROGRAMME</p><h2>Training</h2><p class="muted">Push / Pull / Lower Body + Core, with all 11 muscle groups tracked across the week.</p></div><span class="tag">TRAIN · PROGRESS · REPEAT</span></div>
+<div aria-label="Training tools" class="section-shortcuts">
+<button class="shortcut-chip" data-tab="library">Exercise Library <span>→</span></button>
+<button class="shortcut-chip" data-tab="plans">My Plans <span>→</span></button>
+</div>
+<div class="training-subsection-heading"><span class="eyebrow">01 / MUSCLE COVERAGE</span><h3>Know what you're training</h3></div>
+<article class="panel body-tracker" data-body-type="masculine">
+<div class="section-head"><div><p class="eyebrow">MUSCLE GROUP TRACKER</p><h3>Your weekly coverage</h3></div><span class="tag" id="muscleCoverage">0 / 11 trained</span></div>
+<p class="muted tiny">Your chosen character stays on display. Weekly muscle coverage is tracked in the checklist below.</p>
+<label class="body-type-control">Body illustration
           <select id="bodyTypeChoice"><option value="masculine">Masculine</option><option value="feminine">Feminine</option></select>
-        </label>
-        <div class="body-map-layout">
-          <div class="body-figure-wrap"><h4>FRONT</h4>
-            <div class="body-illustration front">
-      <img class="body-figure-image" id="bodyFrontImage" src="" alt="Front athletic body illustration" />
-    </div>
-          </div>
-          <div class="body-figure-wrap"><h4>BACK</h4>
-            <div class="body-illustration back">
-      <img class="body-figure-image" id="bodyBackImage" src="" alt="Back athletic body illustration" />
-    </div>
-          </div>
-        </div>
-        <div id="muscleLegend" class="muscle-legend"></div>
-        <p class="tiny muted">Simplified illustration for training coverage, not a medical anatomy reference. Front and back views show the muscle groups you train.</p>
-      </article>
-      <div class="training-subsection-heading"><span class="eyebrow">02 / WEEKLY SCHEDULE</span><h3>Choose your training day</h3></div>
-      <article class="panel training-calendar-panel">
-        <div class="section-head"><h3>Training calendar</h3><span class="tag">Scheduled days only</span></div>
-        <label>Workout date <input id="trainingDate" type="date"></label>
-        <p class="tiny muted">Choose today's scheduled session or backdate a missed session to its original scheduled weekday. Future dates and mismatched weekdays are blocked.</p>
-        <p id="trainingDateFeedback" class="feedback" aria-live="polite"></p>
-      </article>
-      <div class="training-subsection-heading"><span class="eyebrow">03 / TODAY'S SESSION</span><h3>Ready when you are</h3></div>
-      <div id="trainingContent"></div>
-      <div class="training-subsection-heading"><span class="eyebrow">04 / YOUR JOURNEY</span><h3>Session history</h3></div>
-      <article class="panel training-history-panel">
-        <div class="section-head">
-          <div><p class="eyebrow">YOUR RECORD</p><h3>Training History &amp; Progression</h3></div>
-          <span id="historySessionCount" class="tag">0 sessions</span>
-        </div>
-        <div id="trainingHistory" class="history">
-          <p class="muted">Loading your saved sessions…</p>
-        </div>
-      </article>
-    </section>
+</label>
+<div class="body-map-layout">
+<div class="body-figure-wrap"><h4>FRONT</h4>
+<div class="body-illustration front">
+<img alt="Front athletic body illustration" class="body-figure-image" id="bodyFrontImage" src=""/>
+</div>
+</div>
+<div class="body-figure-wrap"><h4>BACK</h4>
+<div class="body-illustration back">
+<img alt="Back athletic body illustration" class="body-figure-image" id="bodyBackImage" src=""/>
+</div>
+</div>
+</div>
+<div class="muscle-legend" id="muscleLegend"></div>
+<p class="tiny muted">Simplified illustration for training coverage, not a medical anatomy reference. Front and back views show the muscle groups you train.</p>
+</article>
+<div class="training-subsection-heading"><span class="eyebrow">02 / WEEKLY SCHEDULE</span><h3>Choose your training day</h3></div>
+<article class="panel training-calendar-panel">
+<div class="section-head"><h3>Training calendar</h3><span class="tag">Scheduled days only</span></div>
+<label>Workout date <input id="trainingDate" type="date"/></label>
+<p class="tiny muted">Choose today's scheduled session or backdate a missed session to its original scheduled weekday. Future dates and mismatched weekdays are blocked.</p>
+<p aria-live="polite" class="feedback" id="trainingDateFeedback"></p>
+</article>
+<div class="training-subsection-heading"><span class="eyebrow">03 / TODAY'S SESSION</span><h3>Ready when you are</h3></div>
+<div id="trainingContent"></div>
+<div class="training-subsection-heading"><span class="eyebrow">04 / YOUR JOURNEY</span><h3>Session history</h3></div>
+<article class="panel training-history-panel">
+<div class="section-head">
+<div><p class="eyebrow">YOUR RECORD</p><h3>Training History &amp; Progression</h3></div>
+<span class="tag" id="historySessionCount">0 sessions</span>
+</div>
+<div class="history" id="trainingHistory">
+<p class="muted">Loading your saved sessions…</p>
+</div>
+</article>
+</section>
+<section class="page" id="library">
+<div class="page-title"><p class="eyebrow">TRAIN SMARTER</p><h2>Exercise Library</h2><p class="muted">Browse exercise instructions, target muscles and technique guidance. Video searches open only when you choose them.</p></div>
+<article class="panel">
+<div class="library-controls"><label>Search exercises<input id="exerciseSearch" placeholder="Search hip thrust, row, squat…" type="search"/></label><label>Muscle group<select id="exerciseFilter"><option value="all">All muscle groups</option></select></label></div>
+<div class="exercise-library-list" id="exerciseLibraryList"></div>
+</article>
+</section>
+<section class="page" id="plans">
+<div class="page-title"><p class="eyebrow">YOUR TRAINING, YOUR RULES</p><h2>My Plans</h2><p class="muted">Build a personal programme, add sessions across the week and choose which plan appears in Training.</p></div>
+<article class="panel plan-builder-panel">
+<div class="section-head"><div><p class="eyebrow">PLAN BUILDER</p><h3 id="planBuilderTitle">Create a training plan</h3></div><span class="tag">Saved on this device</span></div>
+<label>Plan name<input id="customPlanName" maxlength="48" placeholder="e.g. My 4-day strength plan" type="text"/></label>
+<div class="grid two">
+<label>Training day<select id="customPlanDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label>
+<label>Session type<select id="customPlanType"><option value="Strength">Strength</option><option value="Cardio">Cardio</option><option value="Recovery">Recovery</option></select></label>
+</div>
+<label>Session name<input id="customSessionName" maxlength="48" placeholder="e.g. Upper body" type="text"/></label>
+<div class="grid two plan-programming-fields">
+<label>Default rest between sets (seconds)<input id="customSessionRest" max="600" min="0" step="5" type="number" value="90"/></label>
+<label>Session notes (optional)<input id="customSessionNotes" maxlength="180" placeholder="e.g. Leave 1–2 reps in reserve" type="text"/></label>
+</div>
+<div class="library-add-row"><label>Choose an exercise<select id="planExerciseSelect"></select></label><label>Sets × reps / duration<input id="planExercisePrescription" maxlength="32" placeholder="e.g. 3 × 8–12" type="text"/></label><button class="secondary" id="addPlanExercise" type="button">Add exercise</button></div>
+<div class="plan-draft-exercises" id="planDraftExercises"><p class="muted tiny">Add exercises from the library to build this session.</p></div>
+<div class="button-row"><button class="primary" id="saveCustomSession" type="button">Save session to plan</button><button class="secondary" hidden="" id="cancelCustomPlanEdit" type="button">Cancel edit</button></div>
+<p aria-live="polite" class="feedback" id="customPlanFeedback"></p>
+</article>
+<div class="section-head plan-list-heading"><h3>Your saved plans</h3><span class="tag" id="customPlanCount">0 plans</span></div>
+<div class="custom-plans-list" id="customPlansList"></div>
+<article class="panel plan-template-note"><h3>Ready-made programmes</h3><p class="muted tiny">Your original profile-based programme remains available. Select “Use recommended programme” below whenever you want to switch back. Existing workout history is retained.</p><button class="secondary" id="useRecommendedPlan" type="button">Use recommended programme</button></article>
+</section>
+<section class="page" id="nutrition">
+<section class="nutrition-command-hero">
+<div class="nutrition-hero-copy">
+<p class="eyebrow">NUTRITION COMMAND CENTRE</p>
+<h2>Fuel your<br/>transformation.</h2>
+<p class="muted">Build consistency with balanced meals, practical targets and daily hydration.</p>
+<div class="nutrition-hero-tags"><span>FUEL</span><span>RECOVER</span><span>REPEAT</span></div>
+</div>
+<div aria-hidden="true" class="nutrition-hero-mark"><span>食</span><small>POWER YOUR PROGRESS</small></div>
+</section>
+<div class="nutrition-section-intro"><div><p class="eyebrow">DAILY FUEL</p><h2>Nutrition</h2><p class="muted">Your targets, meals and hydration in one place.</p></div><span class="tag">BALANCE OVER PERFECTION</span></div>
+<div aria-label="Nutrition and recovery tools" class="section-shortcuts">
+<button class="shortcut-chip" data-tab="recovery">Recovery Centre <span>→</span></button>
+</div>
+<div class="page-title"><p class="eyebrow">FUEL THE MISSION</p><h2>Nutrition</h2><p class="muted">Log complete meals from your four-week plan. Use individual ingredients only when you cook something different.</p></div>
+<article class="panel"><div class="section-head"><h3>Your daily macro targets</h3><span class="tag">Calculated from your profile</span></div>
+<div id="personalTargets"></div><p class="tiny muted" id="bmiInfo"></p>
+<details class="target-adjust-details"><summary>Adjust my targets</summary><div class="grid two target-editors">
+<label>Calories / day <input id="targetCalories" max="6000" min="1200" step="50" type="number"/></label>
+<label>Protein (g) <input id="targetProtein" max="350" min="50" step="5" type="number"/></label>
+<label>Water (ml) <input id="targetWater" max="6000" min="500" step="250" type="number"/></label>
+<label>Daily step target <input id="targetSteps" max="30000" min="1000" step="500" type="number"/></label>
+</div><button class="secondary" id="saveTargets">Save target adjustments</button><p aria-live="polite" class="feedback" id="targetFeedback"></p></details>
+</article>
+<article class="panel nutrition-coach-panel"><div class="section-head"><div><p class="eyebrow">STAGE 17 · NUTRITION COACH</p><h3>Your weekly nutrition picture</h3></div><span class="tag">7-day insights</span></div><div id="nutritionInsights"></div><div class="meal-suggestions-block"><h4>Meal ideas for today</h4><div id="mealSuggestions"><p class="muted tiny">Log a meal to see suggestions based on your remaining targets.</p></div></div></article>
+<article class="panel"><div class="section-head"><h3>Add a planned meal</h3><span class="tag">Four-week library</span></div>
+<label>Meal plan week <select id="mealWeek"><option value="0">Week 1</option><option value="1">Week 2</option><option value="2">Week 3</option><option value="3">Week 4</option></select></label>
+<div class="meal-picker-list" id="mealContent"></div><div class="grid two">
+<label>Meal time <select id="foodMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label>
+<label>Portion multiplier <select id="mealPortion"><option value="0.5">Half portion</option><option value="0.75">¾ portion</option><option selected="" value="1">1 portion</option><option value="1.25">1¼ portions</option><option value="1.5">1½ portions</option><option value="2">2 portions</option></select></label>
+</div><p class="macro-preview" id="mealMacroPreview">Choose a meal to see its estimated macros.</p><button class="primary" disabled="" id="addPlannedMeal">Add meal to today's diary</button>
+</article>
+<article class="panel water-history-panel"><div class="section-head"><h3>Log water for any day</h3><span class="tag">Backdated entries</span></div><p class="tiny muted">Forgot to log water? Add it to the correct day. Multiple entries are combined into that day's total.</p><div class="grid two"><label>Date<input id="waterLogDate" type="date"/></label><label>Amount (ml)<input id="waterLogAmount" max="6000" min="1" step="50" type="number" value="250"/></label></div><button class="secondary" id="logWaterForDate">Add water entry</button><p aria-live="polite" class="feedback" id="waterLogFeedback"></p><h4>Recent water totals</h4><div class="history" id="waterHistory"></div></article>
+<article class="panel"><div class="section-head"><h3>Today's food diary</h3><span class="tag">Daily totals</span></div><div class="history" id="foodDiary"></div><div class="macro-totals" id="dailyMacroTotals"></div><p class="tiny muted">Meal values are estimates for the listed recipe and portions. Brands, oils and exact quantities can change the totals.</p></article>
+<details class="panel ingredient-fallback"><summary><strong>Log a different food or ingredient</strong></summary><p class="tiny muted">Use this only for foods outside the planned meal library.</p>
+<label>Search common ingredients <input id="foodSearch" placeholder="Search oats, eggs, chicken, rice…" type="search"/></label><div class="food-results" id="foodResults"></div>
+<label>Selected ingredient <input id="selectedFoodName" placeholder="Choose an ingredient" readonly=""/></label><div class="grid two"><label>Amount (g) <input id="foodGrams" max="2000" min="1" step="1" type="number" value="100"/></label><div class="macro-preview" id="foodMacroPreview">Choose an ingredient.</div></div>
+<button class="secondary" disabled="" id="addFoodEntry">Add ingredient</button>
+</details>
+<details class="panel meal-rotation-details"><summary><strong>Browse the four-week meal plan</strong></summary><div class="grid two" id="mealRotationBrowse"></div></details>
+<article class="panel"><h3>Economical shopping staples</h3><div class="chips"><span>Oats</span><span>Eggs</span><span>Chicken</span><span>Tuna / sardines</span><span>Beans &amp; lentils</span><span>Rice &amp; pasta</span><span>Potatoes</span><span>Frozen vegetables</span><span>Seasonal fruit</span><span>Plain yogurt</span></div></article>
+</section>
+<section class="page" id="recovery">
+<div class="page-title"><p class="eyebrow">ADAPTATION HAPPENS HERE</p><h2>Recovery</h2><p class="muted">Log low-impact movement, recovery facilities and sleep. Heat is optional, not a muscle-building shortcut.</p></div>
+<article class="panel recovery-overview-panel">
+<div class="section-head">
+<div><p class="eyebrow">RECOVERY STATUS</p><h3>Your last 7 days</h3></div>
+<span class="tag">Sleep &amp; recovery</span>
+</div>
+<div aria-live="polite" class="recovery-overview-grid" id="recoveryOverview">
+<p class="muted tiny">Loading your recovery summary…</p>
+</div>
+<div class="recovery-week-block">
+<div class="section-head"><h4>Sleep consistency</h4><span class="tiny muted" id="sleepConsistencyLabel">—</span></div>
+<div class="sleep-week-chart" id="sleepWeekChart"></div>
+<p class="tiny muted recovery-guidance">A useful general sleep target for most adults is 7–9 hours. Missing entries are shown as unlogged, not counted as zero sleep.</p>
+</div>
+</article>
+<div class="grid two">
+<article class="panel">
+<h3>Log recovery</h3>
+<label>Activity<select id="recoveryType"><option>Swimming</option><option>Walking</option><option>Cycling</option><option>Sauna</option><option>Turkish bath / steam</option><option>Jacuzzi</option><option>Mobility</option><option>Rest day</option></select></label>
+<label>Duration (minutes)<input id="recoveryMinutes" min="0" placeholder="e.g. 30" type="number"/></label>
+<label>Notes<input id="recoveryNotes" placeholder="How did it feel?" type="text"/></label>
+<button class="primary" id="saveRecovery">Save recovery session</button>
+<p aria-live="polite" class="feedback" id="recoveryFeedback"></p>
+</article>
+<article class="panel">
+<h3>Sleep log</h3>
+<label>Night / wake-up date<input id="sleepLogDate" type="date"/></label>
+<label>Hours slept<input id="sleepHours" max="24" min="0.25" placeholder="e.g. 7.5" step="0.25" type="number"/></label>
+<button class="primary sleep-save-button" id="saveSleep">Log sleep</button>
+<p class="muted tiny">You can fill in missed nights or update an existing entry. Choose the date you want the sleep recorded against (today or earlier).</p>
+<p aria-live="polite" class="feedback" id="sleepFeedback"></p>
+</article>
+</div>
+<article class="panel"><div class="section-head"><h3>Recent recovery</h3><span class="tag">History</span></div><div class="history" id="recoveryHistory"></div></article>
+</section>
+<section class="page" id="progress">
+<section class="progress-command-hero">
+<div class="progress-hero-copy">
+<p class="eyebrow">TRANSFORMATION COMMAND CENTRE</p>
+<h2>Progress is<br/>earned daily.</h2>
+<p class="muted">See the work adding up — from body measurements to training consistency and personal milestones.</p>
+<div class="progress-hero-tags"><span>MEASURE</span><span>REFLECT</span><span>EVOLVE</span></div>
+</div>
+<div aria-hidden="true" class="progress-hero-mark"><span>進</span><small>YOUR JOURNEY</small></div>
+</section>
+<div class="progress-section-intro"><div><p class="eyebrow">YOUR TRANSFORMATION</p><h2>Progress</h2><p class="muted">Your check-ins, trends and achievements.</p></div><span class="tag">SMALL STEPS · REAL CHANGE</span></div>
+<div class="page-title"><p class="eyebrow">MEASURE WHAT MATTERS</p><h2>Progress</h2><p class="muted">Track trends over time. One weigh-in never tells the whole story.</p></div>
+<div class="grid two">
+<article class="panel">
+<h3>Body check-in</h3>
+<p class="muted tiny">Record measurements under consistent conditions. Optional measurements can be left blank.</p>
+<label>Check-in date<input id="measurementDate" type="date"/></label>
+<label>Body weight (kg)<input id="weightInput" max="500" min="1" placeholder="e.g. 105.0" step="0.1" type="number"/></label>
+<div class="measurement-fields-grid">
+<label>Waist (cm)<input id="waistInput" max="300" min="1" placeholder="Optional" step="0.1" type="number"/></label>
+<label>Hips (cm)<input id="hipsInput" max="300" min="1" placeholder="Optional" step="0.1" type="number"/></label>
+<label>Chest (cm)<input id="chestInput" max="300" min="1" placeholder="Optional" step="0.1" type="number"/></label>
+<label>Shoulders (cm)<input id="shouldersInput" max="300" min="1" placeholder="Optional" step="0.1" type="number"/></label>
+<label>Upper arm (cm)<input id="armInput" max="300" min="1" placeholder="Optional" step="0.1" type="number"/></label>
+<label>Thigh (cm)<input id="thighInput" max="300" min="1" placeholder="Optional" step="0.1" type="number"/></label>
+</div>
+<label>Note (optional)<input id="measurementNote" placeholder="Energy, sleep, strength..." type="text"/></label>
+<button class="primary" id="saveMeasurement">Save check-in</button>
+<p aria-live="polite" class="feedback" id="measurementFeedback"></p>
+</article>
+<article class="panel">
+<h3>Latest check-in</h3>
+<strong class="big-number" id="latestWeight">—</strong>
+<p class="muted" id="latestWaist">No waist measurement yet</p>
+<p class="muted tiny">Try weighing under similar conditions and compare weekly averages.</p>
+</article>
+</div>
+<article class="panel body-transformation-panel"><div class="section-head"><div><p class="eyebrow">STAGE 18 · BODY TRANSFORMATION</p><h3>Measurement insights</h3></div><span class="tag">Check-in trends</span></div><div id="bodyMeasurementInsight"></div><p class="tiny muted">Progress is not linear. Compare measurements over several weeks, not day-to-day fluctuations.</p></article>
+<article class="panel">
+<div class="section-head"><h3>Evolution dashboard</h3><select id="statsRange"><option value="7">7 days</option><option selected="" value="30">30 days</option><option value="90">90 days</option><option value="all">All time</option></select></div>
+<div class="stats-summary" id="statsSummary"></div>
+<section aria-label="Advanced progress overview" class="advanced-progress">
+<div class="advanced-progress-head"><div><p class="eyebrow">YOUR TRAINING SIGNALS</p><h4>Performance snapshot</h4></div><span class="tag">Selected period</span></div>
+<div class="progress-metric-grid" id="progressMetricGrid"></div>
+<div class="advanced-progress-head"><div><h4>Weekly consistency</h4><p class="muted tiny">Completed workouts and days with nutrition entries.</p></div></div>
+<div class="progress-consistency" id="progressConsistency"></div>
+<p aria-live="polite" class="progress-insight muted" id="progressInsight"></p>
+</section>
+<div class="grid two"><div><h4>Weight trend</h4><div class="mini-chart" id="weightChart"></div></div><div><h4>Waist trend</h4><div class="mini-chart" id="waistChart"></div></div></div>
+<div><h4>Nutrition averages</h4><div class="mini-chart" id="nutritionChart"></div></div><div><h4>Training sessions</h4><div class="mini-chart" id="trainingChart"></div></div>
+</article>
+<article class="panel"><div class="section-head"><h3>Weight history</h3><span class="tag">Recent entries</span></div><div class="history" id="weightHistory"></div></article>
+</section>
+<section class="page" id="profile">
+<div class="profile-section-intro"><div><p class="eyebrow">YOUR SAIYAN IDENTITY</p><h2>Profile</h2><p class="muted">Manage your personal details, body metrics and fitness goals.</p></div><span class="tag">LOCAL · PRIVATE · YOURS</span></div><section class="profile-command-hero">
+<div class="profile-hero-copy">
+<p class="eyebrow">WARRIOR PROFILE</p>
+<h2 id="profileHeroName">Your Saiyan identity.</h2>
+<p class="muted">Your personal details, body metrics and fitness goals.</p>
+<div class="profile-hero-tags"><span>IDENTITY</span><span>PERSONALISE</span><span>PROGRESS</span></div>
+</div>
+<div aria-hidden="true" class="profile-hero-mark"><span>人</span><small>YOUR PATH · YOUR POWER</small></div>
+</section>
 
-    <section id="library" class="page">
-      <div class="page-title"><p class="eyebrow">TRAIN SMARTER</p><h2>Exercise Library</h2><p class="muted">Browse exercise instructions, target muscles and technique guidance. Video searches open only when you choose them.</p></div>
-      <article class="panel">
-        <div class="library-controls"><label>Search exercises<input id="exerciseSearch" type="search" placeholder="Search hip thrust, row, squat…"></label><label>Muscle group<select id="exerciseFilter"><option value="all">All muscle groups</option></select></label></div>
-        <div id="exerciseLibraryList" class="exercise-library-list"></div>
-      </article>
-    </section>
 
-    <section id="plans" class="page">
-      <div class="page-title"><p class="eyebrow">YOUR TRAINING, YOUR RULES</p><h2>My Plans</h2><p class="muted">Build a personal programme, add sessions across the week and choose which plan appears in Training.</p></div>
-      <article class="panel plan-builder-panel">
-        <div class="section-head"><div><p class="eyebrow">PLAN BUILDER</p><h3 id="planBuilderTitle">Create a training plan</h3></div><span class="tag">Saved on this device</span></div>
-        <label>Plan name<input id="customPlanName" type="text" maxlength="48" placeholder="e.g. My 4-day strength plan"></label>
-        <div class="grid two">
-          <label>Training day<select id="customPlanDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label>
-          <label>Session type<select id="customPlanType"><option value="Strength">Strength</option><option value="Cardio">Cardio</option><option value="Recovery">Recovery</option></select></label>
-        </div>
-        <label>Session name<input id="customSessionName" type="text" maxlength="48" placeholder="e.g. Upper body"></label>
-        <div class="grid two plan-programming-fields">
-          <label>Default rest between sets (seconds)<input id="customSessionRest" type="number" min="0" max="600" step="5" value="90"></label>
-          <label>Session notes (optional)<input id="customSessionNotes" type="text" maxlength="180" placeholder="e.g. Leave 1–2 reps in reserve"></label>
-        </div>
-        <div class="library-add-row"><label>Choose an exercise<select id="planExerciseSelect"></select></label><label>Sets × reps / duration<input id="planExercisePrescription" type="text" maxlength="32" placeholder="e.g. 3 × 8–12"></label><button id="addPlanExercise" class="secondary" type="button">Add exercise</button></div>
-        <div id="planDraftExercises" class="plan-draft-exercises"><p class="muted tiny">Add exercises from the library to build this session.</p></div>
-        <div class="button-row"><button id="saveCustomSession" class="primary" type="button">Save session to plan</button><button id="cancelCustomPlanEdit" class="secondary" type="button" hidden>Cancel edit</button></div>
-        <p id="customPlanFeedback" class="feedback" aria-live="polite"></p>
-      </article>
-      <div class="section-head plan-list-heading"><h3>Your saved plans</h3><span class="tag" id="customPlanCount">0 plans</span></div>
-      <div id="customPlansList" class="custom-plans-list"></div>
-      <article class="panel plan-template-note"><h3>Ready-made programmes</h3><p class="muted tiny">Your original profile-based programme remains available. Select “Use recommended programme” below whenever you want to switch back. Existing workout history is retained.</p><button id="useRecommendedPlan" class="secondary" type="button">Use recommended programme</button></article>
-    </section>
+<article class="panel">
+<div class="section-head"><h3>Personal profile</h3><span class="tag">Stored on this device</span></div>
+<div class="profile-grid">
+<label>Display name<input id="profileName" maxlength="40" placeholder="Your name or nickname" type="text"/></label>
+<label>Age<input id="profileAge" max="100" min="13" placeholder="Years" type="number"/></label>
+<label>Current weight (kg)<input id="profileWeight" max="350" min="30" placeholder="Optional" step="0.1" type="number"/></label>
+<label>Experience level<select id="profileExperience"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
 
-    <section id="nutrition" class="page">
-      <section class="nutrition-command-hero">
-        <div class="nutrition-hero-copy">
-          <p class="eyebrow">NUTRITION COMMAND CENTRE</p>
-          <h2>Fuel your<br/>transformation.</h2>
-          <p class="muted">Build consistency with balanced meals, practical targets and daily hydration.</p>
-          <div class="nutrition-hero-tags"><span>FUEL</span><span>RECOVER</span><span>REPEAT</span></div>
-        </div>
-        <div class="nutrition-hero-mark" aria-hidden="true"><span>食</span><small>POWER YOUR PROGRESS</small></div>
-      </section>
-      <div class="nutrition-section-intro"><div><p class="eyebrow">DAILY FUEL</p><h2>Nutrition</h2><p class="muted">Your targets, meals and hydration in one place.</p></div><span class="tag">BALANCE OVER PERFECTION</span></div>
-      <div class="section-shortcuts" aria-label="Nutrition and recovery tools">
-        <button class="shortcut-chip" data-tab="recovery">Recovery Centre <span>→</span></button>
-      </div>
-      <div class="page-title"><p class="eyebrow">FUEL THE MISSION</p><h2>Nutrition</h2><p class="muted">Log complete meals from your four-week plan. Use individual ingredients only when you cook something different.</p></div>
-      <article class="panel"><div class="section-head"><h3>Your daily macro targets</h3><span class="tag">Calculated from your profile</span></div>
-        <div id="personalTargets"></div><p id="bmiInfo" class="tiny muted"></p>
-        <details class="target-adjust-details"><summary>Adjust my targets</summary><div class="grid two target-editors">
-          <label>Calories / day <input id="targetCalories" type="number" min="1200" max="6000" step="50"></label>
-          <label>Protein (g) <input id="targetProtein" type="number" min="50" max="350" step="5"></label>
-          <label>Water (ml) <input id="targetWater" type="number" min="500" max="6000" step="250"></label>
-          <label>Daily step target <input id="targetSteps" type="number" min="1000" max="30000" step="500"></label>
-        </div><button id="saveTargets" class="secondary">Save target adjustments</button><p id="targetFeedback" class="feedback" aria-live="polite"></p></details>
-      </article>
-      <article class="panel nutrition-coach-panel"><div class="section-head"><div><p class="eyebrow">STAGE 17 · NUTRITION COACH</p><h3>Your weekly nutrition picture</h3></div><span class="tag">7-day insights</span></div><div id="nutritionInsights"></div><div class="meal-suggestions-block"><h4>Meal ideas for today</h4><div id="mealSuggestions"><p class="muted tiny">Log a meal to see suggestions based on your remaining targets.</p></div></div></article>
-      <article class="panel"><div class="section-head"><h3>Add a planned meal</h3><span class="tag">Four-week library</span></div>
-        <label>Meal plan week <select id="mealWeek"><option value="0">Week 1</option><option value="1">Week 2</option><option value="2">Week 3</option><option value="3">Week 4</option></select></label>
-        <div id="mealContent" class="meal-picker-list"></div><div class="grid two">
-          <label>Meal time <select id="foodMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label>
-          <label>Portion multiplier <select id="mealPortion"><option value="0.5">Half portion</option><option value="0.75">¾ portion</option><option value="1" selected>1 portion</option><option value="1.25">1¼ portions</option><option value="1.5">1½ portions</option><option value="2">2 portions</option></select></label>
-        </div><p id="mealMacroPreview" class="macro-preview">Choose a meal to see its estimated macros.</p><button id="addPlannedMeal" class="primary" disabled>Add meal to today's diary</button>
-      </article>
-      <article class="panel water-history-panel"><div class="section-head"><h3>Log water for any day</h3><span class="tag">Backdated entries</span></div><p class="tiny muted">Forgot to log water? Add it to the correct day. Multiple entries are combined into that day's total.</p><div class="grid two"><label>Date<input id="waterLogDate" type="date"></label><label>Amount (ml)<input id="waterLogAmount" type="number" min="1" max="6000" step="50" value="250"></label></div><button id="logWaterForDate" class="secondary">Add water entry</button><p id="waterLogFeedback" class="feedback" aria-live="polite"></p><h4>Recent water totals</h4><div id="waterHistory" class="history"></div></article>
-      <article class="panel"><div class="section-head"><h3>Today's food diary</h3><span class="tag">Daily totals</span></div><div id="foodDiary" class="history"></div><div id="dailyMacroTotals" class="macro-totals"></div><p class="tiny muted">Meal values are estimates for the listed recipe and portions. Brands, oils and exact quantities can change the totals.</p></article>
-      <details class="panel ingredient-fallback"><summary><strong>Log a different food or ingredient</strong></summary><p class="tiny muted">Use this only for foods outside the planned meal library.</p>
-        <label>Search common ingredients <input id="foodSearch" type="search" placeholder="Search oats, eggs, chicken, rice…"></label><div id="foodResults" class="food-results"></div>
-        <label>Selected ingredient <input id="selectedFoodName" readonly placeholder="Choose an ingredient"></label><div class="grid two"><label>Amount (g) <input id="foodGrams" type="number" min="1" max="2000" step="1" value="100"></label><div id="foodMacroPreview" class="macro-preview">Choose an ingredient.</div></div>
-        <button id="addFoodEntry" class="secondary" disabled>Add ingredient</button>
-      </details>
-      <details class="panel meal-rotation-details"><summary><strong>Browse the four-week meal plan</strong></summary><div id="mealRotationBrowse" class="grid two"></div></details>
-      <article class="panel"><h3>Economical shopping staples</h3><div class="chips"><span>Oats</span><span>Eggs</span><span>Chicken</span><span>Tuna / sardines</span><span>Beans & lentils</span><span>Rice & pasta</span><span>Potatoes</span><span>Frozen vegetables</span><span>Seasonal fruit</span><span>Plain yogurt</span></div></article>
-    </section>
+<label>Height (cm)<input id="profileHeight" max="230" min="100" placeholder="e.g. 175" step="0.1" type="number"/></label>
+<label>Activity outside training<select id="profileActivity"><option value="low">Mostly sitting</option><option value="light">Lightly active</option><option value="moderate">Moderately active</option><option value="high">Very active</option></select></label>
+<label>Gender<select id="profileGender"><option value="male">Male</option><option value="female">Female</option><option value="other">Other / prefer not to say</option></select></label>
+<label>Body illustration<select id="profileIllustration"><option value="masculine">Masculine</option><option value="feminine">Feminine</option></select></label>
+<label>Primary goal<select id="profileGoal"><option value="recomposition">Lose fat &amp; build/maintain muscle</option><option value="muscle">Build muscle</option><option value="fat-loss">Lose body fat</option><option value="fitness">Improve general fitness</option><option value="strength">Build strength</option></select></label>
+</div>
+<button class="primary" id="saveProfile">Save profile</button><p aria-live="polite" class="feedback" id="profileFeedback"></p>
+<p class="tiny muted">Profile details are optional. Your saved training and progress history is not changed when you edit them.</p>
+</article><article class="panel profile-settings-entry"><div class="section-head"><div><p class="eyebrow">PERSONALISE YOUR EXPERIENCE</p><h3>Settings</h3></div><span class="tag">On this device</span></div><p class="muted">Appearance, preferences and backup tools are organised separately from your fitness profile.</p><button class="primary" data-tab="settings">Open Settings <span aria-hidden="true">→</span></button></article>
 
-    <section id="recovery" class="page">
-      <div class="page-title"><p class="eyebrow">ADAPTATION HAPPENS HERE</p><h2>Recovery</h2><p class="muted">Log low-impact movement, recovery facilities and sleep. Heat is optional, not a muscle-building shortcut.</p></div>
-      <article class="panel recovery-overview-panel">
-        <div class="section-head">
-          <div><p class="eyebrow">RECOVERY STATUS</p><h3>Your last 7 days</h3></div>
-          <span class="tag">Sleep &amp; recovery</span>
-        </div>
-        <div id="recoveryOverview" class="recovery-overview-grid" aria-live="polite">
-          <p class="muted tiny">Loading your recovery summary…</p>
-        </div>
-        <div class="recovery-week-block">
-          <div class="section-head"><h4>Sleep consistency</h4><span id="sleepConsistencyLabel" class="tiny muted">—</span></div>
-          <div id="sleepWeekChart" class="sleep-week-chart"></div>
-          <p class="tiny muted recovery-guidance">A useful general sleep target for most adults is 7–9 hours. Missing entries are shown as unlogged, not counted as zero sleep.</p>
-        </div>
-      </article>
-      <div class="grid two">
-        <article class="panel">
-          <h3>Log recovery</h3>
-          <label>Activity<select id="recoveryType"><option>Swimming</option><option>Walking</option><option>Cycling</option><option>Sauna</option><option>Turkish bath / steam</option><option>Jacuzzi</option><option>Mobility</option><option>Rest day</option></select></label>
-          <label>Duration (minutes)<input id="recoveryMinutes" type="number" min="0" placeholder="e.g. 30"></label>
-          <label>Notes<input id="recoveryNotes" type="text" placeholder="How did it feel?"></label>
-          <button id="saveRecovery" class="primary">Save recovery session</button>
-          <p id="recoveryFeedback" class="feedback" aria-live="polite"></p>
-        </article>
-        <article class="panel">
-          <h3>Sleep log</h3>
-          <label>Night / wake-up date<input id="sleepLogDate" type="date"></label>
-          <label>Hours slept<input id="sleepHours" type="number" min="0.25" max="24" step="0.25" placeholder="e.g. 7.5"></label>
-          <button id="saveSleep" class="primary sleep-save-button">Log sleep</button>
-          <p class="muted tiny">You can fill in missed nights or update an existing entry. Choose the date you want the sleep recorded against (today or earlier).</p>
-          <p id="sleepFeedback" class="feedback" aria-live="polite"></p>
-        </article>
-      </div>
-      <article class="panel"><div class="section-head"><h3>Recent recovery</h3><span class="tag">History</span></div><div id="recoveryHistory" class="history"></div></article>
-    </section>
 
-    <section id="progress" class="page">
-      <section class="progress-command-hero">
-        <div class="progress-hero-copy">
-          <p class="eyebrow">TRANSFORMATION COMMAND CENTRE</p>
-          <h2>Progress is<br/>earned daily.</h2>
-          <p class="muted">See the work adding up — from body measurements to training consistency and personal milestones.</p>
-          <div class="progress-hero-tags"><span>MEASURE</span><span>REFLECT</span><span>EVOLVE</span></div>
-        </div>
-        <div class="progress-hero-mark" aria-hidden="true"><span>進</span><small>YOUR JOURNEY</small></div>
-      </section>
-      <div class="progress-section-intro"><div><p class="eyebrow">YOUR TRANSFORMATION</p><h2>Progress</h2><p class="muted">Your check-ins, trends and achievements.</p></div><span class="tag">SMALL STEPS · REAL CHANGE</span></div>
-      <div class="page-title"><p class="eyebrow">MEASURE WHAT MATTERS</p><h2>Progress</h2><p class="muted">Track trends over time. One weigh-in never tells the whole story.</p></div>
-      <div class="grid two">
-        <article class="panel">
-          <h3>Body check-in</h3>
-          <p class="muted tiny">Record measurements under consistent conditions. Optional measurements can be left blank.</p>
-          <label>Check-in date<input id="measurementDate" type="date"></label>
-          <label>Body weight (kg)<input id="weightInput" type="number" min="1" max="500" step="0.1" placeholder="e.g. 105.0"></label>
-          <div class="measurement-fields-grid">
-            <label>Waist (cm)<input id="waistInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
-            <label>Hips (cm)<input id="hipsInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
-            <label>Chest (cm)<input id="chestInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
-            <label>Shoulders (cm)<input id="shouldersInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
-            <label>Upper arm (cm)<input id="armInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
-            <label>Thigh (cm)<input id="thighInput" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
-          </div>
-          <label>Note (optional)<input id="measurementNote" type="text" placeholder="Energy, sleep, strength..."></label>
-          <button id="saveMeasurement" class="primary">Save check-in</button>
-          <p id="measurementFeedback" class="feedback" aria-live="polite"></p>
-        </article>
-        <article class="panel">
-          <h3>Latest check-in</h3>
-          <strong id="latestWeight" class="big-number">—</strong>
-          <p id="latestWaist" class="muted">No waist measurement yet</p>
-          <p class="muted tiny">Try weighing under similar conditions and compare weekly averages.</p>
-        </article>
-      </div>
-      <article class="panel body-transformation-panel"><div class="section-head"><div><p class="eyebrow">STAGE 18 · BODY TRANSFORMATION</p><h3>Measurement insights</h3></div><span class="tag">Check-in trends</span></div><div id="bodyMeasurementInsight"></div><p class="tiny muted">Progress is not linear. Compare measurements over several weeks, not day-to-day fluctuations.</p></article>
-      <article class="panel">
-        <div class="section-head"><h3>Evolution dashboard</h3><select id="statsRange"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="all">All time</option></select></div>
-        <div id="statsSummary" class="stats-summary"></div>
-        <section class="advanced-progress" aria-label="Advanced progress overview">
-          <div class="advanced-progress-head"><div><p class="eyebrow">YOUR TRAINING SIGNALS</p><h4>Performance snapshot</h4></div><span class="tag">Selected period</span></div>
-          <div id="progressMetricGrid" class="progress-metric-grid"></div>
-          <div class="advanced-progress-head"><div><h4>Weekly consistency</h4><p class="muted tiny">Completed workouts and days with nutrition entries.</p></div></div>
-          <div id="progressConsistency" class="progress-consistency"></div>
-          <p id="progressInsight" class="progress-insight muted" aria-live="polite"></p>
-        </section>
-        <div class="grid two"><div><h4>Weight trend</h4><div id="weightChart" class="mini-chart"></div></div><div><h4>Waist trend</h4><div id="waistChart" class="mini-chart"></div></div></div>
-        <div><h4>Nutrition averages</h4><div id="nutritionChart" class="mini-chart"></div></div><div><h4>Training sessions</h4><div id="trainingChart" class="mini-chart"></div></div>
-      </article>
-      <article class="panel"><div class="section-head"><h3>Weight history</h3><span class="tag">Recent entries</span></div><div id="weightHistory" class="history"></div></article>
-    </section>
+<article class="panel">
+<div class="section-head"><h3>Rank progression</h3><span class="tag">Earn XP through consistency</span></div>
+<div class="rank-roadmap" id="rankRoadmap"></div>
+</article>
 
-    <section id="profile" class="page">
-      <section class="profile-command-hero">
-        <div class="profile-hero-copy">
-          <p class="eyebrow">WARRIOR PROFILE</p>
-          <h2 id="profileHeroName">Your Saiyan identity.</h2>
-          <p class="muted">Personalise your journey, your appearance and the way PROJECT SAIYAN works for you.</p>
-          <div class="profile-hero-tags"><span>IDENTITY</span><span>PERSONALISE</span><span>PROGRESS</span></div>
-        </div>
-        <div class="profile-hero-mark" aria-hidden="true"><span>人</span><small>YOUR PATH · YOUR POWER</small></div>
-      </section>
-      <div class="profile-section-intro"><div><p class="eyebrow">CONTROL YOUR EXPERIENCE</p><h2>Profile &amp; Settings</h2><p class="muted">Your personal details, preferences and local data tools.</p></div><span class="tag">LOCAL · PRIVATE · YOURS</span></div>
-      <div class="page-title"><p class="eyebrow">YOUR SAIYAN IDENTITY</p><h2>Profile &amp; Settings</h2><p class="muted">Personalize your journey, targets and transformation style. You can change these choices at any time.</p></div>
-      <article class="panel">
-        <div class="section-head"><h3>Personal profile</h3><span class="tag">Stored on this device</span></div>
-        <div class="profile-grid">
-          <label>Display name<input id="profileName" type="text" maxlength="40" placeholder="Your name or nickname"></label>
-          <label>Age<input id="profileAge" type="number" min="13" max="100" placeholder="Years"></label>
-          <label>Current weight (kg)<input id="profileWeight" type="number" min="30" max="350" step="0.1" placeholder="Optional"></label>
-          <label>Experience level<select id="profileExperience"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
-          <label>Units<select id="profileUnits"><option value="metric">Metric (kg, cm)</option><option value="imperial">Imperial (lb, ft/in)</option></select></label>
-          <label>Height (cm)<input id="profileHeight" type="number" min="100" max="230" step="0.1" placeholder="e.g. 175"></label>
-          <label>Activity outside training<select id="profileActivity"><option value="low">Mostly sitting</option><option value="light">Lightly active</option><option value="moderate">Moderately active</option><option value="high">Very active</option></select></label>
-          <label>Gender<select id="profileGender"><option value="male">Male</option><option value="female">Female</option><option value="other">Other / prefer not to say</option></select></label>
-          <label>Body illustration<select id="profileIllustration"><option value="masculine">Masculine</option><option value="feminine">Feminine</option></select></label>
-          <label>Primary goal<select id="profileGoal"><option value="recomposition">Lose fat &amp; build/maintain muscle</option><option value="muscle">Build muscle</option><option value="fat-loss">Lose body fat</option><option value="fitness">Improve general fitness</option><option value="strength">Build strength</option></select></label>
-        </div>
-        <button id="saveProfile" class="primary">Save profile</button><p id="profileFeedback" class="feedback" aria-live="polite"></p>
-        <p class="tiny muted">Profile details are optional. Your saved training and progress history is not changed when you edit them.</p>
-      </article>
-      <article class="panel">
-        <div class="section-head"><h3>Transformation theme</h3><span class="tag">Choose your style</span></div>
-        <div class="theme-options">
-          <label class="theme-choice"><input type="radio" name="themeChoice" value="classic"><span><strong>Classic Saiyan</strong><small>Black · orange · gold. The original battle-ready energy.</small></span></label>
-          <label class="theme-choice"><input type="radio" name="themeChoice" value="rose"><span><strong>Saiyan Rose</strong><small>Black · deep pink · silver. Fierce female-Saiyan-inspired energy.</small></span></label>
-          <label class="theme-choice"><input type="radio" name="themeChoice" value="neutral"><span><strong>Neutral</strong><small>Black · electric blue · silver.</small></span></label>
-        </div>
-        <label>Animation intensity<select id="animationIntensity"><option value="off">Off</option><option value="reduced">Reduced</option><option value="normal" selected>Normal</option><option value="full">Full</option></select></label>
-        <label class="toggle-line"><input id="soundEffects" type="checkbox"> Sound effects</label>
-        <label class="toggle-line"><input id="reduceMotion" type="checkbox"> Respect reduced-motion accessibility preference</label>
-        <button id="saveAppearance" class="secondary">Save appearance</button><p id="appearanceFeedback" class="feedback" aria-live="polite"></p>
-        <p class="tiny muted">Your profile selects a matching default palette: male = Classic Saiyan, female = Saiyan Rose, and neutral / other = Saiyan Blue. You can still change the palette here. All themes keep the same tools, quests and rewards.</p>
-      </article>
-      <article class="panel animation-chamber">
-        <div class="section-head"><h3>Animation Test Chamber</h3><span class="tag">Preview effects</span></div>
-        <p class="muted tiny">Preview the visual effects before choosing your settings. Effects are local and optional.</p>
-        <div id="transformationPreview" class="transformation-preview" aria-live="polite"><div class="aura-ring"></div><strong id="previewTitle">BASE FORM</strong><span id="previewCaption">Ready when you are.</span></div>
-        <div class="button-row preview-buttons"><button class="secondary preview-effect" data-effect="ssj">Super Saiyan</button><button class="secondary preview-effect" data-effect="ssj2">Super Saiyan 2</button><button class="secondary preview-effect" data-effect="rose">Saiyan Rose</button></div>
-        <div class="button-row preview-buttons"><button class="secondary preview-effect" data-effect="level">Level up</button><button class="secondary preview-effect" data-effect="achievement">Achievement</button><button class="secondary preview-effect" data-effect="quest">Quest complete</button></div>
-      </article>
-      <article class="panel">
-        <div class="section-head"><h3>Rank progression</h3><span class="tag">Earn XP through consistency</span></div>
-        <div id="rankRoadmap" class="rank-roadmap"></div>
-      </article>
-        <section class="panel data-panel">
-      <div class="section-head"><div><p class="eyebrow">YOUR DATA</p><h3>Backup & restore</h3></div><span class="tag">On this device</span></div>
-      <p class="muted tiny">Export a backup regularly, especially before changing phones or clearing browser data.</p>
-      <div class="button-row"><button id="exportData" class="secondary">Export backup</button><label class="file-button secondary">Import backup<input id="importData" type="file" accept="application/json"></label></div>
-      <div class="button-row"><button id="resetData" class="secondary">Erase all app data</button></div>
-      <p class="tiny muted">This reset is permanent and only affects this browser/device. It requires a second confirmation.</p>
-      <p id="backupFeedback" class="feedback" aria-live="polite"></p>
-    </section>
-    </section>
-
-  </main>
-
-  <div id="onboarding" class="onboarding-backdrop" hidden>
-    <section class="onboarding-card" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
-      <p class="eyebrow">YOUR SAIYAN JOURNEY BEGINS</p><h2 id="onboardingTitle">Awaken your potential.</h2>
-      <p class="muted">Choose your identity and style. You can change everything later in Profile.</p>
-      <label>Saiyan name / nickname<input id="onboardName" maxlength="40" placeholder="e.g. Kakarot" autocomplete="nickname"></label>
-      <div class="profile-grid">
-        <label>Age (optional)<input id="onboardAge" type="number" min="13" max="100" placeholder="Years"></label>
-        <label>Weight in kg (optional)<input id="onboardWeight" type="number" min="30" max="350" step="0.1" placeholder="e.g. 70"></label>
-        <label>Height in cm (optional)<input id="onboardHeight" type="number" min="100" max="230" step="0.1" placeholder="e.g. 175"></label>
-        <label>Experience<select id="onboardExperience"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
-        <label>Gender<select id="onboardGender"><option value="male">Male</option><option value="female">Female</option><option value="other">Other / prefer not to say</option></select></label>
-        <label>Daily activity<select id="onboardActivity"><option value="low">Mostly sitting</option><option value="light">Lightly active</option><option value="moderate">Moderately active</option><option value="high">Very active</option></select></label>
-        <label>Main goal<select id="onboardGoal"><option value="recomposition">Lose fat & build/maintain muscle</option><option value="muscle">Build muscle</option><option value="fat-loss">Lose body fat</option><option value="fitness">Improve general fitness</option><option value="strength">Build strength</option></select></label>
-      </div>
-      <p class="eyebrow">CHOOSE YOUR AURA</p>
-      <div class="theme-options onboarding-themes">
-        <label class="theme-choice"><input type="radio" name="onboardTheme" value="classic" checked><span><strong>Classic Saiyan</strong><small>Orange · gold</small></span></label>
-        <label class="theme-choice"><input type="radio" name="onboardTheme" value="rose"><span><strong>Saiyan Rose</strong><small>Pink · silver</small></span></label>
-        <label class="theme-choice"><input type="radio" name="onboardTheme" value="neutral"><span><strong>Neutral</strong><small>Blue · silver</small></span></label>
-      </div>
-      <label>Animation intensity<select id="onboardIntensity"><option value="off">Off</option><option value="reduced">Reduced</option><option value="normal" selected>Normal</option><option value="full">Full</option></select></label>
-      <label class="toggle-line"><input id="onboardSound" type="checkbox"> Enable sound effects</label>
-      <button id="finishOnboarding" class="primary">Enter my journey</button>
-      <p class="tiny muted">All information is saved only in this browser on this device. Optional details can be skipped.</p>
-    </section>
-  </div>
-  <div id="celebrationOverlay" class="celebration-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="celebrationTitle">
-    <div class="celebration-backdrop"></div>
-    <div class="celebration-card">
-      <div class="celebration-aura"></div>
-      <p id="celebrationEyebrow" class="eyebrow">POWER AWAKENING</p>
-      <div class="celebration-character-wrap"><img id="celebrationFighter" class="celebration-fighter" alt="Your Saiyan character celebrating"></div>
-      <h2 id="celebrationTitle">LEVEL UP!</h2>
-      <p id="celebrationMessage">Your power is growing.</p>
-      <div id="celebrationLevel" class="celebration-level"></div>
-      <button id="celebrationClose" class="primary">Continue</button>
-    </div>
-  </div>
-  <footer><span>PROJECT SAIYAN</span><span>Built for consistency, not perfection.</span></footer>
-  <script src="./app.js"></script>
+</section>
+<section class="page settings-page" id="settings"><div class="settings-page-head"><button class="text-action settings-back" data-goto="profile">← Back to Profile</button><p class="eyebrow">PERSONALISE YOUR EXPERIENCE</p><h2>Settings</h2><p class="muted">Manage how PROJECT SAIYAN looks, works and protects your data.</p></div><div class="settings-category-grid">
+<button class="panel settings-category" data-tab="settings-appearance"><span class="settings-category-icon">✧</span><strong>Appearance &amp; Themes</strong><small>Character palette, animation and sound</small><span class="settings-arrow">→</span></button>
+<button class="panel settings-category" data-tab="settings-preferences"><span class="settings-category-icon">⚙</span><strong>Units &amp; Preferences</strong><small>Measurement units and personal preferences</small><span class="settings-arrow">→</span></button>
+<button class="panel settings-category" data-tab="settings-data"><span class="settings-category-icon">▣</span><strong>Data &amp; Backups</strong><small>Export, restore or reset local app data</small><span class="settings-arrow">→</span></button>
+</div><p class="tiny muted settings-privacy-note">Your settings and personal records stay in this browser on this device. No account or cloud sync is used.</p></section><section class="page settings-page" id="settings-appearance"><div class="settings-page-head"><button class="text-action settings-back" data-goto="settings">← Back to Settings</button><p class="eyebrow">MAKE IT YOURS</p><h2>Appearance &amp; Themes</h2><p class="muted">Choose your Saiyan palette and visual effects.</p></div><article class="panel">
+<div class="section-head"><h3>Transformation theme</h3><span class="tag">Choose your style</span></div>
+<div class="theme-options">
+<label class="theme-choice"><input name="themeChoice" type="radio" value="classic"/><span><strong>Classic Saiyan</strong><small>Black · orange · gold. The original battle-ready energy.</small></span></label>
+<label class="theme-choice"><input name="themeChoice" type="radio" value="rose"/><span><strong>Saiyan Rose</strong><small>Black · deep pink · silver. Fierce female-Saiyan-inspired energy.</small></span></label>
+<label class="theme-choice"><input name="themeChoice" type="radio" value="neutral"/><span><strong>Neutral</strong><small>Black · electric blue · silver.</small></span></label>
+</div>
+<label>Animation intensity<select id="animationIntensity"><option value="off">Off</option><option value="reduced">Reduced</option><option selected="" value="normal">Normal</option><option value="full">Full</option></select></label>
+<label class="toggle-line"><input id="soundEffects" type="checkbox"/> Sound effects</label>
+<label class="toggle-line"><input id="reduceMotion" type="checkbox"/> Respect reduced-motion accessibility preference</label>
+<button class="secondary" id="saveAppearance">Save appearance</button><p aria-live="polite" class="feedback" id="appearanceFeedback"></p>
+<p class="tiny muted">Your profile selects a matching default palette: male = Classic Saiyan, female = Saiyan Rose, and neutral / other = Saiyan Blue. You can still change the palette here. All themes keep the same tools, quests and rewards.</p>
+</article><article class="panel animation-chamber">
+<div class="section-head"><h3>Animation Test Chamber</h3><span class="tag">Preview effects</span></div>
+<p class="muted tiny">Preview the visual effects before choosing your settings. Effects are local and optional.</p>
+<div aria-live="polite" class="transformation-preview" id="transformationPreview"><div class="aura-ring"></div><strong id="previewTitle">BASE FORM</strong><span id="previewCaption">Ready when you are.</span></div>
+<div class="button-row preview-buttons"><button class="secondary preview-effect" data-effect="ssj">Super Saiyan</button><button class="secondary preview-effect" data-effect="ssj2">Super Saiyan 2</button><button class="secondary preview-effect" data-effect="rose">Saiyan Rose</button></div>
+<div class="button-row preview-buttons"><button class="secondary preview-effect" data-effect="level">Level up</button><button class="secondary preview-effect" data-effect="achievement">Achievement</button><button class="secondary preview-effect" data-effect="quest">Quest complete</button></div>
+</article></section><section class="page settings-page" id="settings-preferences"><div class="settings-page-head"><button class="text-action settings-back" data-goto="settings">← Back to Settings</button><p class="eyebrow">YOUR APP PREFERENCES</p><h2>Units &amp; Preferences</h2><p class="muted">Choose how measurements are displayed throughout the app.</p></div><article class="panel"><div class="section-head"><h3>Measurement units</h3><span class="tag">Applied across the app</span></div><p class="muted tiny">Choose metric or imperial units for the values displayed in your profile and tracking screens.</p><div class="profile-grid"><label>Units<select id="profileUnits"><option value="metric">Metric (kg, cm)</option><option value="imperial">Imperial (lb, ft/in)</option></select></label></div><button id="saveUnitsPreferences" class="primary" type="button">Save preferences</button><p id="unitsPreferencesFeedback" class="feedback" aria-live="polite"></p><p class="tiny muted">Your existing measurements are preserved when changing display units.</p></article></section><section class="page settings-page" id="settings-data"><div class="settings-page-head"><button class="text-action settings-back" data-goto="settings">← Back to Settings</button><p class="eyebrow">LOCAL DATA CONTROL</p><h2>Data &amp; Backups</h2><p class="muted">Export a backup before replacing app files or changing devices.</p></div><section class="panel data-panel">
+<div class="section-head"><div><p class="eyebrow">YOUR DATA</p><h3>Backup &amp; restore</h3></div><span class="tag">On this device</span></div>
+<p class="muted tiny">Export a backup regularly, especially before changing phones or clearing browser data.</p>
+<div class="button-row"><button class="secondary" id="exportData">Export backup</button><label class="file-button secondary">Import backup<input accept="application/json" id="importData" type="file"/></label></div>
+<div class="button-row"><button class="secondary" id="resetData">Erase all app data</button></div>
+<p class="tiny muted">This reset is permanent and only affects this browser/device. It requires a second confirmation.</p>
+<p aria-live="polite" class="feedback" id="backupFeedback"></p>
+</section></section></main>
+<div class="onboarding-backdrop" hidden="" id="onboarding">
+<section aria-labelledby="onboardingTitle" aria-modal="true" class="onboarding-card" role="dialog">
+<p class="eyebrow">YOUR SAIYAN JOURNEY BEGINS</p><h2 id="onboardingTitle">Awaken your potential.</h2>
+<p class="muted">Choose your identity and style. You can change everything later in Profile.</p>
+<label>Saiyan name / nickname<input autocomplete="nickname" id="onboardName" maxlength="40" placeholder="e.g. Kakarot"/></label>
+<div class="profile-grid">
+<label>Age (optional)<input id="onboardAge" max="100" min="13" placeholder="Years" type="number"/></label>
+<label>Weight in kg (optional)<input id="onboardWeight" max="350" min="30" placeholder="e.g. 70" step="0.1" type="number"/></label>
+<label>Height in cm (optional)<input id="onboardHeight" max="230" min="100" placeholder="e.g. 175" step="0.1" type="number"/></label>
+<label>Experience<select id="onboardExperience"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
+<label>Gender<select id="onboardGender"><option value="male">Male</option><option value="female">Female</option><option value="other">Other / prefer not to say</option></select></label>
+<label>Daily activity<select id="onboardActivity"><option value="low">Mostly sitting</option><option value="light">Lightly active</option><option value="moderate">Moderately active</option><option value="high">Very active</option></select></label>
+<label>Main goal<select id="onboardGoal"><option value="recomposition">Lose fat &amp; build/maintain muscle</option><option value="muscle">Build muscle</option><option value="fat-loss">Lose body fat</option><option value="fitness">Improve general fitness</option><option value="strength">Build strength</option></select></label>
+</div>
+<p class="eyebrow">CHOOSE YOUR AURA</p>
+<div class="theme-options onboarding-themes">
+<label class="theme-choice"><input checked="" name="onboardTheme" type="radio" value="classic"/><span><strong>Classic Saiyan</strong><small>Orange · gold</small></span></label>
+<label class="theme-choice"><input name="onboardTheme" type="radio" value="rose"/><span><strong>Saiyan Rose</strong><small>Pink · silver</small></span></label>
+<label class="theme-choice"><input name="onboardTheme" type="radio" value="neutral"/><span><strong>Neutral</strong><small>Blue · silver</small></span></label>
+</div>
+<label>Animation intensity<select id="onboardIntensity"><option value="off">Off</option><option value="reduced">Reduced</option><option selected="" value="normal">Normal</option><option value="full">Full</option></select></label>
+<label class="toggle-line"><input id="onboardSound" type="checkbox"/> Enable sound effects</label>
+<button class="primary" id="finishOnboarding">Enter my journey</button>
+<p class="tiny muted">All information is saved only in this browser on this device. Optional details can be skipped.</p>
+</section>
+</div>
+<div aria-labelledby="celebrationTitle" aria-modal="true" class="celebration-overlay" hidden="" id="celebrationOverlay" role="dialog">
+<div class="celebration-backdrop"></div>
+<div class="celebration-card">
+<div class="celebration-aura"></div>
+<p class="eyebrow" id="celebrationEyebrow">POWER AWAKENING</p>
+<div class="celebration-character-wrap"><img alt="Your Saiyan character celebrating" class="celebration-fighter" id="celebrationFighter"/></div>
+<h2 id="celebrationTitle">LEVEL UP!</h2>
+<p id="celebrationMessage">Your power is growing.</p>
+<div class="celebration-level" id="celebrationLevel"></div>
+<button class="primary" id="celebrationClose">Continue</button>
+</div>
+</div>
+<footer><span>PROJECT SAIYAN</span><span>Built for consistency, not perfection.</span></footer>
+<script src="./app.js"></script>
 </body>
 </html>

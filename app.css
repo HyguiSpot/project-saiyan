@@ -1384,19 +1384,19 @@ body{padding-bottom:100px!important}
 }
 
 
-/* Stage 35 — XP-linked character evolution presentation */
-.home-evolution-tag{
- display:inline-flex;align-items:center;width:max-content;
- margin:7px 0 2px;padding:4px 9px;border-radius:999px;
- border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);
- background:color-mix(in srgb,var(--accent) 10%,transparent);
- color:var(--accent);font-size:.64rem;font-weight:800;
- letter-spacing:.12em;
-}
-.home-command-hero[data-evolution="base"] .home-aura{opacity:.35}
-.home-command-hero[data-evolution="awakened"] .home-aura{opacity:.55;filter:blur(15px)}
-.home-command-hero[data-evolution="ascended"] .home-aura{opacity:.72;filter:blur(18px)}
-.home-command-hero[data-evolution="apex"] .home-aura{opacity:.9;filter:blur(21px)}
-.home-command-hero[data-evolution="awakened"]{--evolution-glow:color-mix(in srgb,var(--accent) 12%,transparent)}
-.home-command-hero[data-evolution="ascended"]{--evolution-glow:color-mix(in srgb,var(--accent) 20%,transparent)}
-.home-command-hero[data-evolution="apex"]{--evolution-glow:color-mix(in srgb,var(--accent) 28%,transparent)}
+/* Stage 37 — navigation foundation and separated Settings hub */
+.settings-page-head{padding:10px 0 18px}
+.settings-page-head h2{margin:5px 0 6px;font-size:clamp(1.55rem,4vw,2rem);letter-spacing:-.025em}
+.settings-back{display:inline-flex;margin:0 0 16px;padding:7px 0;color:var(--muted);font-size:.82rem;text-decoration:none}
+.settings-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.settings-category{position:relative;display:grid;gap:8px;min-height:150px;text-align:left;white-space:normal;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 94%,#fff 6%),#171e29);border-color:var(--line);padding:18px}
+.settings-category:hover{border-color:var(--accent);transform:translateY(-2px)}
+.settings-category-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--accent) 15%,#202833);color:var(--accent2);font-size:1.15rem}
+.settings-category strong{font-size:.94rem;color:var(--text)}
+.settings-category small{font-size:.75rem;line-height:1.4;color:var(--muted);white-space:normal}
+.settings-arrow{position:absolute;right:16px;top:17px;color:var(--accent2)}
+.settings-privacy-note{margin:18px 2px}
+.profile-settings-entry{background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 96%,var(--accent) 4%),#171e29)}
+.profile-settings-entry .section-head{align-items:flex-start}
+.profile-settings-entry p{max-width:620px}
+@media(max-width:680px){.settings-category-grid{grid-template-columns:1fr;gap:10px}.settings-category{min-height:0;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:14px}.settings-category-icon{grid-row:span 2}.settings-category strong,.settings-category small{grid-column:2}.settings-arrow{position:static;grid-column:3;grid-row:1 / span 2}}
