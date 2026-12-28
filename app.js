@@ -755,7 +755,7 @@ async function renderRecoveryHistory() {
 }
 
 async function renderRecoveryInsights() {
-  const records = await getRecords("recovery");
+  const [records,waterRecords] = await Promise.all([getRecords("recovery"),getRecords("hydration")]);
   const now = new Date();
   const dayKey = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
   const days = [];
@@ -775,6 +775,9 @@ async function renderRecoveryInsights() {
   const targetNights = sleepDays.filter(d=>d.sleep>=7 && d.sleep<=9).length;
   const activitySessions = recent.filter(x=>x.activity!=="Sleep");
   const activityMinutes = activitySessions.reduce((sum,x)=>sum+(Number(x.minutes)||0),0);
+  const waterToday = waterRecords.filter(x=>x.date===dayKey(now)).reduce((sum,x)=>sum+(Number(x.ml)||0),0);
+  const targets = await getPersonalTargets();
+  const waterTarget = Number(targets.water)||2500;
   const overview = $("recoveryOverview");
   if (overview) {
     const metric = (label,value,note) => `<div class="recovery-metric"><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;
@@ -782,8 +785,20 @@ async function renderRecoveryInsights() {
       metric("Average sleep", average===null?"—":`${average.toFixed(1)} h`, `${sleepDays.length} of 7 nights logged`),
       metric("Target nights", `${targetNights}/7`, "Logged nights within 7–9 h"),
       metric("Recovery sessions", `${activitySessions.length}`, "Swimming, walking, mobility, etc."),
-      metric("Recovery time", `${activityMinutes} min`, "Across the last 7 days")
+      metric("Recovery time", `${activityMinutes} min`, "Across the last 7 days"),
+      metric("Today's hydration", `${Math.round(waterToday).toLocaleString()} ml`, `Target: ${waterTarget.toLocaleString()} ml`)
     ].join("");
+  }
+  const focus = $("recoveryFocus");
+  if(focus){
+    let title="Keep your recovery routine steady.";
+    let message="Log sleep and gentle movement when you can. Missing entries are simply unlogged, not failures.";
+    if(average!==null && average<7){title="Give sleep some attention.";message=`Your logged-night average is ${average.toFixed(1)} hours. If possible, make room for more sleep; most adults generally benefit from 7–9 hours.`;}
+    else if(average!==null && average>9){title="Notice how you feel.";message=`Your logged-night average is ${average.toFixed(1)} hours. Longer sleep can be normal; consider how rested you feel and whether this is typical for you.`;}
+    else if(average!==null){title="Your logged sleep is within the general target.";message=`Your average is ${average.toFixed(1)} hours across ${sleepDays.length} logged nights. Keep prioritising consistency.`;}
+    if(waterToday<waterTarget) message+=` Today's hydration is ${Math.round(waterToday).toLocaleString()} of ${waterTarget.toLocaleString()} ml logged.`;
+    else message+=` Today's hydration target is reached.`;
+    focus.innerHTML=`<span class="recovery-focus-kicker">TODAY'S RECOVERY FOCUS</span><strong>${title}</strong><p>${message}</p>`;
   }
   const label = $("sleepConsistencyLabel");
   if (label) label.textContent = sleepDays.length ? `${targetNights} target nights · ${sleepDays.length} logged` : "No sleep entries yet";
@@ -883,7 +898,7 @@ function bindEvents() {
   $("undoWater").addEventListener("click",async()=>{
     const entries=(await getRecords("hydration")).filter(x=>x.date===today()).sort((a,b)=>b.id-a.id);
     if(entries[0]) await deleteRecord("hydration",entries[0].id);
-    await refreshHome(); await renderWaterHistory();
+    await refreshHome(); await renderWaterHistory(); await renderRecoveryInsights();
   });
   refreshMealCategorySuggestion();
   $("mealWeek").addEventListener("change",()=>{selectedPlannedMeal=null;$("addPlannedMeal").disabled=true;$("mealMacroPreview").textContent="Choose a meal to see its estimated macros.";renderMeals();});

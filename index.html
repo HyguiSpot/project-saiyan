@@ -215,7 +215,8 @@
 <article class="panel"><h3>Economical shopping staples</h3><div class="chips"><span>Oats</span><span>Eggs</span><span>Chicken</span><span>Tuna / sardines</span><span>Beans &amp; lentils</span><span>Rice &amp; pasta</span><span>Potatoes</span><span>Frozen vegetables</span><span>Seasonal fruit</span><span>Plain yogurt</span></div></article>
 </section>
 <section class="page" id="recovery">
-<div class="page-title"><p class="eyebrow">ADAPTATION HAPPENS HERE</p><h2>Recovery</h2><p class="muted">Log low-impact movement, recovery facilities and sleep. Heat is optional, not a muscle-building shortcut.</p></div>
+<section class="recovery-command-hero"><div><p class="eyebrow">RECOVER · REBUILD · REPEAT</p><h2>Progress happens<br/>between sessions.</h2><p class="muted">Track sleep, gentle movement and recovery habits. Consistency matters more than chasing perfect numbers.</p><div class="recovery-hero-tags"><span>SLEEP</span><span>RECHARGE</span><span>ADAPT</span></div></div><div class="recovery-hero-mark" aria-hidden="true"><span>◒</span><small>REST WITH PURPOSE</small></div></section>
+<div class="recovery-section-intro"><div><p class="eyebrow">YOUR RECOVERY STATUS</p><h2>Recovery Centre</h2><p class="muted">A simple view of your last seven days.</p></div><span class="tag">7-DAY OVERVIEW</span></div>
 <article class="panel recovery-overview-panel">
 <div class="section-head">
 <div><p class="eyebrow">RECOVERY STATUS</p><h3>Your last 7 days</h3></div>
@@ -229,18 +230,19 @@
 <div class="sleep-week-chart" id="sleepWeekChart"></div>
 <p class="tiny muted recovery-guidance">A useful general sleep target for most adults is 7–9 hours. Missing entries are shown as unlogged, not counted as zero sleep.</p>
 </div>
+<div class="recovery-focus-card" id="recoveryFocus" aria-live="polite"><strong>Your recovery focus</strong><p class="muted tiny">Your personalised summary will appear here.</p></div>
 </article>
-<div class="grid two">
-<article class="panel">
-<h3>Log recovery</h3>
+<div class="grid two recovery-log-grid">
+<article class="panel recovery-log-panel">
+<div class="recovery-form-heading"><span class="recovery-form-icon">↗</span><div><p class="eyebrow">ACTIVE RECOVERY</p><h3>Log a session</h3></div></div>
 <label>Activity<select id="recoveryType"><option>Swimming</option><option>Walking</option><option>Cycling</option><option>Sauna</option><option>Turkish bath / steam</option><option>Jacuzzi</option><option>Mobility</option><option>Rest day</option></select></label>
 <label>Duration (minutes)<input id="recoveryMinutes" min="0" placeholder="e.g. 30" type="number"/></label>
 <label>Notes<input id="recoveryNotes" placeholder="How did it feel?" type="text"/></label>
 <button class="primary" id="saveRecovery">Save recovery session</button>
 <p aria-live="polite" class="feedback" id="recoveryFeedback"></p>
 </article>
-<article class="panel">
-<h3>Sleep log</h3>
+<article class="panel recovery-log-panel">
+<div class="recovery-form-heading"><span class="recovery-form-icon">☾</span><div><p class="eyebrow">REST &amp; RESET</p><h3>Sleep log</h3></div></div>
 <label>Night / wake-up date<input id="sleepLogDate" type="date"/></label>
 <label>Hours slept<input id="sleepHours" max="24" min="0.25" placeholder="e.g. 7.5" step="0.25" type="number"/></label>
 <button class="primary sleep-save-button" id="saveSleep">Log sleep</button>
@@ -248,7 +250,7 @@
 <p aria-live="polite" class="feedback" id="sleepFeedback"></p>
 </article>
 </div>
-<article class="panel"><div class="section-head"><h3>Recent recovery</h3><span class="tag">History</span></div><div class="history" id="recoveryHistory"></div></article>
+<article class="panel recovery-history-panel"><div class="section-head"><div><p class="eyebrow">YOUR CONSISTENCY</p><h3>Recent recovery</h3></div><span class="tag">History</span></div><div class="history" id="recoveryHistory"></div></article>
 </section>
 <section class="page" id="progress">
 <section class="progress-command-hero">
