@@ -220,6 +220,18 @@ async function renderJourney(total=null) {
   $("rankTitle").textContent=currentRank(level,theme);
   $("rankDescription").textContent=`Level ${level} · ${total} total XP. Keep training, recovering and showing up.`;
   $("powerLevel").textContent=`POWER LEVEL ${power.toLocaleString()}`;
+  // Character evolution is tied to the existing XP level; it changes presentation only.
+  const evolution=level>=20?{key:"apex",name:"APEX FORM"}:level>=10?{key:"ascended",name:"ASCENDED FORM"}:level>=5?{key:"awakened",name:"AWAKENED FORM"}:{key:"base",name:"BASE FORM"};
+  const hero=document.querySelector(".home-command-hero");
+  if(hero){
+    hero.dataset.evolution=evolution.key;
+    const powerBlock=$("powerLevel")?.closest(".home-power-block");
+    if(powerBlock){
+      let formTag=powerBlock.querySelector(".home-evolution-tag");
+      if(!formTag){formTag=document.createElement("span");formTag.className="home-evolution-tag";formTag.setAttribute("aria-live","polite");$("powerLevel").insertAdjacentElement("afterend",formTag);}
+      formTag.textContent=evolution.name;
+    }
+  }
   $("rankProgress").style.width=`${within}%`;
   $("rankCurrent").textContent=`LEVEL ${level}`;
   $("rankNext").textContent=`${100-within} XP to next level`;

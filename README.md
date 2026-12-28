@@ -299,3 +299,10 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Replaces the damaged male Classic and neutral Blue scene assets with newly generated, complete wide cinematic compositions matching the approved Rose scene direction.
 - Preserves the existing Rose artwork, Stage 33 Android hero layout, Stage 28 navigation fix, and all local data. No database changes.
 - Artwork remains bundled locally for offline use. Service worker cache advanced to v67.
+
+
+## Stage 35 — XP-Linked Character Evolution
+- Adds a live form label to the Home power panel, driven by the existing XP level.
+- Evolution milestones: Base (levels 1–4), Awakened (5–9), Ascended (10–19), Apex (20+).
+- Applies restrained theme-coloured aura intensity progression where the existing aura element is shown; the live scene artwork, navigation and all other features remain intact.
+- Presentation-only; no XP awards, rank calculations, database schema, or stored user data are changed. Offline assets preserved; cache advanced to v68.

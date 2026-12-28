@@ -1382,3 +1382,21 @@ body{padding-bottom:100px!important}
   .home-hero-copy h2{max-width:100%!important;font-size:clamp(1.75rem,8vw,2.25rem)!important}
   .home-power-block{margin-top:20px!important;padding:16px!important}
 }
+
+
+/* Stage 35 — XP-linked character evolution presentation */
+.home-evolution-tag{
+ display:inline-flex;align-items:center;width:max-content;
+ margin:7px 0 2px;padding:4px 9px;border-radius:999px;
+ border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);
+ background:color-mix(in srgb,var(--accent) 10%,transparent);
+ color:var(--accent);font-size:.64rem;font-weight:800;
+ letter-spacing:.12em;
+}
+.home-command-hero[data-evolution="base"] .home-aura{opacity:.35}
+.home-command-hero[data-evolution="awakened"] .home-aura{opacity:.55;filter:blur(15px)}
+.home-command-hero[data-evolution="ascended"] .home-aura{opacity:.72;filter:blur(18px)}
+.home-command-hero[data-evolution="apex"] .home-aura{opacity:.9;filter:blur(21px)}
+.home-command-hero[data-evolution="awakened"]{--evolution-glow:color-mix(in srgb,var(--accent) 12%,transparent)}
+.home-command-hero[data-evolution="ascended"]{--evolution-glow:color-mix(in srgb,var(--accent) 20%,transparent)}
+.home-command-hero[data-evolution="apex"]{--evolution-glow:color-mix(in srgb,var(--accent) 28%,transparent)}
