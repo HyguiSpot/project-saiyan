@@ -309,3 +309,8 @@ Food nutrition values are estimates per 100 g; check product labels and adjust p
 - Added nested navigation and back-to-hub links; nested Settings screens keep Profile highlighted in the five-item dock.
 - No IndexedDB schema, store, record, workout, nutrition, progression or character-art changes.
 - Service worker cache advanced to v68.
+
+
+## Stage 46 — Evidence-informed 5-day default programme
+
+The recommended programme now uses five resistance sessions (Monday, Tuesday, Wednesday, Friday and Saturday), Thursday active recovery, and Sunday full rest. It uses the same balanced split for all profiles. Existing custom plans and locally stored training history are not intentionally modified. Start with the listed beginner set counts and controlled technique; progress reps before load, and take an easier week when fatigue accumulates.

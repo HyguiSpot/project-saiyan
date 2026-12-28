@@ -39,11 +39,12 @@ const achievements = [
 ];
 
 const plans = [
-  {day:"Monday",name:"Push Day",subtitle:"Chest + Shoulders + Triceps",type:"Strength",groups:["chest","shoulders","triceps"],items:[["Machine chest press","2 × 8–12"],["Incline dumbbell press","2 × 8–12"],["Machine shoulder press","2 × 8–12"],["Lateral raise","2 × 12–15"],["Cable triceps pressdown","2 × 10–15"]]},
-  {day:"Tuesday",name:"Zone 2 Conditioning",subtitle:"Easy cardio + mobility",type:"Cardio",groups:[],items:[["Swim, cycle or brisk walk","25–35 min easy pace"],["Gentle mobility","5–10 min optional"]]},
-  {day:"Wednesday",name:"Lower Body + Core",subtitle:"Glutes + Quads + Hamstrings + Calves + Abs",type:"Strength",groups:["glutes","quadriceps","hamstrings","calves","core"],items:[["Leg press","2 × 8–12"],["Light Romanian deadlift","2 × 8–10"],["Hip thrust or glute bridge","2 × 10–12"],["Seated leg curl","2 × 10–15"],["Calf raise","2 × 10–15"],["Dead bug","2 × 8 each side"],["Plank","2 × 20–40 sec"]]},
-  {day:"Thursday",name:"Active Recovery",subtitle:"Easy movement + mobility",type:"Recovery",groups:[],items:[["Easy swim or walk","20–30 min"],["Gentle mobility","5–10 min"]]},
-  {day:"Friday",name:"Pull Day",subtitle:"Back + Biceps + Forearms",type:"Strength",groups:["back","biceps","forearms"],items:[["Lat pulldown","2 × 8–12"],["Seated cable row","2 × 8–12"],["Chest-supported row","2 × 8–12"],["Dumbbell or cable curl","2 × 10–12"],["Hammer curl","2 × 10–12"]]}
+  {day:"Monday",name:"Push — Chest, Shoulders + Triceps",subtitle:"Horizontal and vertical pressing · controlled upper-body strength",type:"Strength",groups:["chest","shoulders","triceps"],restSeconds:90,notes:"Warm up for 5–10 minutes. Start with light practice sets. Keep 1–3 good reps in reserve; stop if technique breaks down.",items:[["Machine chest press","2 × 8–12"],["Incline dumbbell press","2 × 8–12"],["Machine shoulder press","2 × 8–12"],["Cable or dumbbell lateral raise","2 × 12–15"],["Cable triceps pressdown","2 × 10–15"]]},
+  {day:"Tuesday",name:"Pull — Back, Biceps + Core",subtitle:"Rows and pulldowns · arm strength · trunk stability",type:"Strength",groups:["back","biceps","forearms","core"],restSeconds:90,notes:"Use straps only if grip is the limiting factor; otherwise let the pulling work challenge your forearms naturally. Keep every rep controlled.",items:[["Lat pulldown","2 × 8–12"],["Chest-supported row","2 × 8–12"],["Seated cable row","2 × 8–12"],["Dumbbell or cable curl","2 × 10–12"],["Hammer curl","2 × 10–12"],["Dead bug","2 × 8 each side"],["Front plank","2 × 20–40 sec"]]},
+  {day:"Wednesday",name:"Legs A — Squat Focus",subtitle:"Quadriceps and glutes · calves · stable lower-body strength",type:"Strength",groups:["quadriceps","glutes","calves"],restSeconds:120,notes:"Use a range of motion you can control without pain or your lower back lifting. Start conservatively and prioritise balance and smooth reps.",items:[["Goblet squat or supported squat","2 × 8–12"],["Leg press","2 × 8–12"],["Reverse lunge (supported if needed)","2 × 8–10 each side"],["Standing calf raise","2 × 12–15"]]},
+  {day:"Thursday",name:"Active Recovery",subtitle:"Easy swim or walk · mobility · optional gentle heat",type:"Recovery",groups:[],restSeconds:0,notes:"Keep this genuinely easy: you should finish feeling refreshed, not tired. Swimming is optional, not another hard workout.",items:[["Easy swim, walk or cycle","20–30 min conversational pace"],["Gentle mobility","5–10 min"],["Optional sauna or Turkish bath","10–15 min if comfortable; hydrate and leave if dizzy"]]},
+  {day:"Friday",name:"Shoulders + Arms",subtitle:"Shoulder development · biceps and triceps · forearm grip",type:"Strength",groups:["shoulders","biceps","triceps","forearms"],restSeconds:60,notes:"This is a moderate accessory day. Use lighter loads than the main compound days and avoid training to failure.",items:[["Machine shoulder press","2 × 8–12"],["Dumbbell lateral raise","2 × 12–15"],["Cable biceps curl","2 × 10–12"],["Rope triceps pressdown","2 × 10–15"],["Farmer carry","2 × 20–30 m, steady posture"]]},
+  {day:"Saturday",name:"Legs B — Hinge + Posterior Chain",subtitle:"Hamstrings and glutes · back support · calves and core",type:"Strength",groups:["hamstrings","glutes","back","calves","core"],restSeconds:120,notes:"Learn the hip hinge with a light load first. If you cannot keep a neutral, controlled back position, use the machine or glute-bridge option.",items:[["Light Romanian deadlift","2 × 8–10"],["Seated leg curl","2 × 10–15"],["Hip thrust or glute bridge","2 × 10–12"],["Back extension (short comfortable range)","2 × 8–12"],["Seated calf raise","2 × 12–15"],["Pallof press","2 × 10 each side"]]}
 ];
 
 const meals = [
@@ -359,16 +360,9 @@ function dateForPlan(plan,dateString){
  return ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]===plan.day;
 }
 function plansForProfile(profile={}){
- if((profile.gender|| (profile.bodyType==="feminine"?"female":"male"))!=="female") return plans;
- // Female-profile option: glute and core emphasis, while keeping balanced upper-body strength.
- // Fat loss is supported by whole-body training and conditioning; no spot-reduction claims.
- return [
-  {day:"Monday",name:"Glutes + Quads",subtitle:"Glute growth · quadriceps · lower-body strength",type:"Strength",groups:["glutes","quadriceps"],items:[["Hip thrust","3 × 8–12"],["Leg press (glute-biased stance)","3 × 10–12"],["Bulgarian split squat","2 × 8–10 each side"],["Cable glute kickback","2 × 12–15"],["Seated hip abduction","2 × 12–20"]]},
-  {day:"Tuesday",name:"Zone 2 Conditioning",subtitle:"Low-impact cardio to support fitness and fat-loss goals",type:"Cardio",groups:[],items:[["Incline walk, cycle or swim","25–35 min easy pace"],["Gentle mobility","5–10 min optional"]]},
-  {day:"Wednesday",name:"Upper Body + Core",subtitle:"Balanced posture, upper-body strength and trunk stability",type:"Strength",groups:["back","shoulders","chest","biceps","triceps","forearms","core"],items:[["Lat pulldown","2 × 8–12"],["Seated cable row","2 × 8–12"],["Dumbbell chest press","2 × 8–12"],["Dumbbell shoulder press","2 × 10–12"],["Dead bug","3 × 8 each side"],["Pallof press","2 × 10 each side"],["Plank","2 × 20–40 sec"]]},
-  {day:"Thursday",name:"Active Recovery",subtitle:"Easy movement + mobility; recovery supports progress",type:"Recovery",groups:[],items:[["Easy swim or walk","20–30 min"],["Gentle mobility","5–10 min"]]},
-  {day:"Friday",name:"Glutes + Hamstrings + Core",subtitle:"Posterior-chain strength, glute development and core control",type:"Strength",groups:["glutes","hamstrings","calves","core"],items:[["Romanian deadlift","3 × 8–10"],["Hip thrust or glute bridge","3 × 10–12"],["Seated leg curl","2 × 10–15"],["Reverse lunge","2 × 8–10 each side"],["Cable or band hip abduction","2 × 12–15"],["Side plank","2 × 20–30 sec each side"]]}
- ];
+ // One consistent, synergistic recommended programme for every profile.
+ // Custom plans remain separate and continue to be selectable.
+ return plans;
 }
 const EXERCISE_LIBRARY = [
  {name:"Hip thrust",muscles:["glutes"],category:"Glutes",level:"Beginner",how:"Brace your trunk, keep your chin gently tucked and drive through your feet until your hips are extended. Pause briefly without arching your lower back.",mistakes:"Overarching the lower back, pushing through the toes only, or bouncing at the top."},
