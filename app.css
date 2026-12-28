@@ -1400,3 +1400,22 @@ body{padding-bottom:100px!important}
 .profile-settings-entry .section-head{align-items:flex-start}
 .profile-settings-entry p{max-width:620px}
 @media(max-width:680px){.settings-category-grid{grid-template-columns:1fr;gap:10px}.settings-category{min-height:0;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:14px}.settings-category-icon{grid-row:span 2}.settings-category strong,.settings-category small{grid-column:2}.settings-arrow{position:static;grid-column:3;grid-row:1 / span 2}}
+
+
+/* Stage 38 — Home command-centre usability refinement */
+.home-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 2px}
+.home-quick-action{min-width:0;display:flex;align-items:center;gap:11px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;color:var(--text);background:linear-gradient(145deg,color-mix(in srgb,var(--card) 94%,var(--accent) 6%),var(--card));text-align:left;cursor:pointer;transition:border-color .18s ease,transform .18s ease,background .18s ease}
+.home-quick-action:hover,.home-quick-action:focus-visible{border-color:color-mix(in srgb,var(--accent) 58%,var(--line));background:color-mix(in srgb,var(--card) 88%,var(--accent) 12%)}
+.home-quick-action:active{transform:scale(.985)}
+.home-quick-action>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.home-quick-action strong{font-size:.84rem;line-height:1.15}
+.home-quick-action small{font-size:.68rem;color:var(--muted);white-space:nowrap}
+.home-quick-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:var(--accent2);background:color-mix(in srgb,var(--accent) 13%,var(--card));font-size:1.1rem;font-weight:850}
+.home-quick-arrow{margin-left:auto;color:var(--muted);font-size:.9rem}
+.home-stat-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.home-section-card>strong{font-size:clamp(1rem,1.5vw,1.35rem);letter-spacing:-.025em}
+.home-section-card>small{min-height:2.1em;line-height:1.45}
+.home-stat-card .text-action{margin-top:auto;padding-top:7px}
+@media(max-width:900px){.home-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-stat-card:first-child{grid-column:1/-1}}
+@media(max-width:560px){.home-quick-actions{gap:7px}.home-quick-action{gap:7px;padding:10px 8px;border-radius:12px}.home-quick-icon{width:29px;height:29px;flex-basis:29px;font-size:.95rem}.home-quick-action strong{font-size:.74rem}.home-quick-action small{font-size:.59rem;white-space:normal;line-height:1.2}.home-quick-arrow{display:none}}
+@media(prefers-reduced-motion:reduce){.home-quick-action{transition:none}}
